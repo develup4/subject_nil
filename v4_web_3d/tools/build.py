@@ -19,8 +19,8 @@ def fam(pkg,name,ws,txt=txt):
             o+=f"@font-face{{font-family:{name};font-weight:{w};src:url(data:font/woff2;base64,{base64.b64encode(open('/tmp/s.woff2','rb').read()).decode()});unicode-range:{u[1]}}}\n"
     return o
 k='/tmp/fcache';sig=str(hash(''.join(sorted(txt))))
-import hashlib;sig=hashlib.md5((''.join(sorted(txt))+open('src/credits.js').read()).encode()).hexdigest()
-if not(os.path.exists(k) and open(k).read(32)==sig): open(k,'w').write(sig+fam('hahmlet','Hah',[400,700])+fam('ibm-plex-sans-kr','Plex',[400,600])+fam('iceland','Ice',[400],set(map(chr,range(33,127))))+fam('nanum-myeongjo','Myeong',[400],set(map(chr,range(33,127)))|set(re.sub(r'\s','',re.sub(r'//.*','',open('src/credits.js').read())))))
+import hashlib;sig=hashlib.md5((''.join(sorted(txt))+open('src/credits.js').read()+open('src/battle.js').read()).encode()).hexdigest()
+if not(os.path.exists(k) and open(k).read(32)==sig): open(k,'w').write(sig+fam('hahmlet','Hah',[400,700])+fam('ibm-plex-sans-kr','Plex',[400,600])+fam('noto-serif-kr','Hj',[700],set(c for c in open('src/battle.js').read() if '\u4e00'<=c<='\u9fff' or '\uf900'<=c<='\ufaff'))+fam('iceland','Ice',[400],set(map(chr,range(33,127))))+fam('nanum-myeongjo','Myeong',[400],set(map(chr,range(33,127)))|set(re.sub(r'\s','',re.sub(r'//.*','',open('src/credits.js').read())))))
 fonts=open(k).read()[32:]
 subprocess.run(['npx','esbuild','src/main.js','--bundle','--minify','--format=iife','--target=es2020','--outfile=/tmp/w.js','--log-level=warning'],check=True)
 js=open('/tmp/w.js').read().replace('</script','<\\/script')
