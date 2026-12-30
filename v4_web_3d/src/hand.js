@@ -90,7 +90,7 @@ export class Hand{
     // nothing worth spending on: walk nobody, waste nothing
     const idle=free.find(u=>u.hp<u.max*.85&&u.tp>700&&this.near([u.cx,u.cz])>4&&!B.pj.length);if(idle&&down<1)return rest(idle);this.gap=.3;}
   bond(u,us){if(us.length<2)return 0;const n=this.acts||0,mine=u===this.last;return mine?(n<2?1.6:n<3?.5:-1.1):(n>=2?.6:0);}
-  want(q,w){return this.A.dist(q,w)*.5+q.hp/q.max*2.2-(q===this.focus?1.4:0)-(q.d.ai==='caster'||q.d.ai==='bomb'?1:0)-(q.stun>0?.8:0);}
+  want(q,w){return this.A.dist(q,w)*.5+q.hp/q.max*2.2-(q===this.focus?1.4:0)-(q.mark?3:0)-(q.d.ai==='caster'||q.d.ai==='bomb'?1:0)-(q.stun>0?.8:0);}
   // stun or gather them just before the big one
   setup(u,free,s){const A=this.A;for(const q of free){if(q===u)continue;for(const id of['ice','quake'])if(this.can(q,id)){const k=A.think(q,.6,i=>i===id);if(k)return this.skill(q,k,'묶어 두기');}}return null;}
   skill(u,s,why,kind='skill'){const A=this.A,B=this.B,[id,x,z]=s,k=A.SK[id],n=u.d.sk.indexOf(id),f=()=>UI.sb&&UI.sb[n]&&UI.sb[n][0];this.say(u,why&&why!==k.n?`${why}: ${k.n}`:k.n);const job={k:kind,u,id};u.last=id;const w=u.worn||(u.worn={});for(const i in w)w[i]*=.75;w[id]=(w[id]||0)+1;
