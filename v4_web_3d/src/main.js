@@ -1,3 +1,4 @@
+import {drop as uncut} from './cutaway.js';
 import {THREE,initEngine,render,update,Actor,cam,G,post,to,hold,setQuality,project,renderer,view,clamp} from './engine.js';
 import {initWorld,loadMap,cell,map as M0} from './world.js';
 import {UI,$,uiTap,opt,saveOpt,el,btn} from './ui.js';
@@ -42,7 +43,7 @@ async function play(from){await ready();show('#title',0);show('#gear',1);documen
 const seen=()=>{try{return(localStorage.getItem('snw_end')||'').split(',').filter(Boolean);}catch(e){return[];}};
 async function film(k){await ready();show('#title',0);show('#gear',1);show('#skip',1);await epilogue(k);show('#skip',0);show('#gear',0);}
 const roll=async f=>{show('#over',0);show('#title',0);await f();title();};
-function title(){cleanup();loadMap('harbor',{mood:'dusk',ship:5});hold(cam,'x','y','z','dist','pitch','yaw');Object.assign(cam,{x:view.portrait?.2:-1.3,y:1.75,z:-2,dist:7.6,pitch:.0,yaw:-.34,fov:32,raw:0});post.fade=1;post.ink=0;post.red=0;post.dof=1;post.ap=.3;post.focus=null;to(post,{fade:0},1.8);const a=new Actor('syu',view.portrait?.3:.6,-1.7,{dir:1});a.yaw=2.75;a.aim=2.75;to(cam,{yaw:-.2,dist:7.1},16);playBgm('title');
+function title(){uncut();cleanup();loadMap('harbor',{mood:'dusk',ship:5});hold(cam,'x','y','z','dist','pitch','yaw');Object.assign(cam,{x:view.portrait?.2:-1.3,y:1.75,z:-2,dist:7.6,pitch:.0,yaw:-.34,fov:32,raw:0});post.fade=1;post.ink=0;post.red=0;post.dof=1;post.ap=.3;post.focus=null;to(post,{fade:0},1.8);const a=new Actor('syu',view.portrait?.3:.6,-1.7,{dir:1});a.yaw=2.75;a.aim=2.75;to(cam,{yaw:-.2,dist:7.1},16);playBgm('title');
   const t=$('#title'),L=el('h1','logo','Subject'),n=el('span','nilbox');n.setAttribute('aria-label','제목 없음');L.append(n);const m=el('nav'),p=get();const add=(x,f)=>m.append(btn(x,f,''));if(p>0)add('이어하기',()=>play(last()));add(p>0?'처음부터':'시작하기',()=>play(0));if(p>0)add('장면 고르기',select);add('설정',()=>UI.settings(false));UI.carry=carry;m.firstChild.className='f';t.replaceChildren(L,m,el('footer','','팀 유통기한 2003-2005, 2026년에 다시 만듦'));show('#title',1);show('#gear',0);show('#skip',0);}
 // progress lives in this browser only; the code carries it to another one
 function carry(){const o=$('#over'),p=get(),code='SN2-'+btoa(JSON.stringify({c:p,l:last(),d:opt.diff}));const a=el('input','code'),b=el('input','code');a.readOnly=true;a.value=code;a.setAttribute('aria-label','내 저장 코드');b.placeholder='여기에 코드를 붙여 넣으세요';b.setAttribute('aria-label','불러올 저장 코드');a.onfocus=()=>a.select();const m=el('p','','진행 상황은 이 브라우저에만 저장됩니다. 코드를 복사해 두면 다른 기기에서 이어할 수 있어요.');
