@@ -118,10 +118,20 @@ def father():
     garment(c,p,paint,768);pants(c,'#40383c',cut=.43);boots(c,'#4a3024',.46,'#6a4a30','#2e1c14');coat(c,1.085,.72,(.130,.114),(.215,.20),'#404860','#d9b45a',.26,K=8,Rw=2,n=9,tw=.045,H=384,W=768,pat=None);belt(c,1.075,.132,.116,.055,'#6a4a30','#d9b45a',.01)
     y=c.y('neck');cape(c,y-.03,1.16,.145,.36,'#8a2232','#d9b45a',pat='key',K=7,span=1.25,n=9);mantle(c,(y+.03,y,y-.04,y-.10,y-.15),((.075,.075),(.100,.094),(.172,.132),(.222,.170),(.245,.190)),'#8a2232','#d9b45a',pat='dia',tw=.12);export(c,1.03)
 def kid():
-    c=C('kid','m',1280);face(c,('#10306a','#3a88f0','#b4ecff'),'#20386e','#fde3d2',browt=-.02,def_=lambda p,nm:child(p,nm))
-    hair(c,M,hs('#10204e','#2a50a8','#4f84e0','#c0deff'),st=.8);body(c,lambda q,t:((q[:,1]>1.40)&(np.abs(q[:,0])<.10)&(q[:,1]<1.56))|(np.abs(q[:,0])>.57),skin('#fde3d2'),512);p=hoodie(hood=True,waist=.02,cut=0)
-    def paint(P,N,a):x,y,z=P[...,0],P[...,1],P[...,2];ax=np.abs(x);r=a*hx('#fbf3e0');r=mix(r,hx('#e8503c'),(ax>.56)|((y<.915)&(ax<.25)));r=mix(r,hx('#3a78d8'),(np.abs(y-1.30)<.018)&(ax<.16));r=mix(r,hx('#ffd050'),(np.abs(y-1.27)<.005)&(ax<.16));return r
-    garment(c,p,paint,768);pants(c,'#4f84d8',size=512);shoes(c,'#8a5634','#f0e0c0');c.meta['headK']=1.42;export(c,.90)
+    # a mountain child: laced linen tunic, short blue mantle, belt and soft boots; the same ivory, blue and gold his grown-up coat has
+    c=C('kid','m',1280);IV,BL,NV,GD,LE=map(hx,('#f1ead8','#2f5fc4','#26314f','#d8b25a','#6b4730'));face(c,('#10306a','#3a88f0','#b4ecff'),'#20386e','#fde3d2',browt=-.02,def_=lambda p,nm:child(p,nm))
+    hair(c,M,hs('#10204e','#2a50a8','#4f84e0','#c0deff'),st=.8);body(c,lambda q,t:((q[:,1]>1.40)&(np.abs(q[:,0])<.10)&(q[:,1]<1.56))|(np.abs(q[:,0])>.57),skin('#fde3d2'),512);p=hoodie()
+    def paint(P,N,a):
+        x,y,z=P[...,0],P[...,1],P[...,2];ax=np.abs(x);r=a*IV;e=neckline(P,.034,1.45,.20);fr=z>0
+        r=mix(r,hx('#fde3d2')*.93,fr&(e<0)&(ax<.06)&(y>1.25));r=mix(r,BL,fr&(e>=0)&(e<.012)&(y>1.24)&(ax<.07))
+        for k in range(4):
+            yy=1.27+k*.034;w=.010+.007*k;r=mix(r,LE,fr&(ax<w+.012)&(np.abs(y-yy-np.where(k%2,1,-1)*x*.6)<.0035))
+        r=mix(r,LE,ax>.500);r=mix(r,LE*.6,(ax>.500)&(np.abs((ax*46+y*30)%1-.5)<.10));r=mix(r,GD,np.abs(ax-.500)<.0035);r=mix(r,BL,np.abs(ax-.335)<.010);r=mix(r,GD,np.abs(np.abs(ax-.335)-.014)<.0018);return r
+    garment(c,p,paint,768);pants(c,'#33436e',size=512,cut=.43);boots(c,'#5a3a26',.40,'#6b4730','#38231a')
+    robe(c,'#f1ead8','#2f5fc4',1.085,.72,.235,pat='dia',K=8,Rw=2,W=1024,H=384,n=10,r0=(.130,.114),tw=.09)
+    belt(c,1.075,.136,.120,.052,'#6b4730','#d8b25a',.012)
+    y=c.y('neck');mantle(c,(y+.030,y+.002,y-.04,y-.095,y-.145),((.075,.075),(.098,.092),(.165,.130),(.212,.165),(.232,.182)),'#2f5fc4','#d8b25a',pat='dia',tw=.13)
+    c.add(box(0,y-.045,.128,.036,.036,.020,'uchest'),metal(64,64,'#d8b25a','#f4dc98',.16));c.meta['headK']=1.42;export(c,.90)
 def child(p,nm):
     return p
 def robe(c,base,trim,y0,y1,r1,pat='dia',K=9,Rw=3,W=1024,H=640,n=12,seed=41,name='rb',z=.01,r0=(.128,.112),tw=.04):

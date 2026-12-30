@@ -1,7 +1,7 @@
 // The ending roll of the 2003-2005 game: black, three STAFF pages with a picture and the walkers, then "Fin".
 // The pictures are now small scenes played live by the 3D cast.
 import {G,cam,post,to,hold,clearFx} from './engine.js';import {opt,el,$} from './ui.js';import {playBgm} from './audio.js';
-import {A,stage,clear,KEYS} from './scenario.js';import {DOTS,FIN} from './dots.js';
+import {A,stage,clear,KEYS} from './scenario.js';import {DOTS,FIN,GUEST} from './dots.js';
 const K='Kim, Seong-Hu',Y='Yu, Hwan-Guk';
 const shot=(a,b,t=9)=>{if(innerHeight>innerWidth){a={...a,dist:a.dist*2};b=b.dist?{...b,dist:b.dist*2}:b;}hold(cam,...KEYS);Object.assign(cam,{fov:30,raw:1,...a});to(cam,b,t,k=>k);post.ap=.15;post.focus=null;};
 const people=(l)=>l.map(([k,x,z,d],i)=>A('c'+i,k,x,z,d));
@@ -12,21 +12,27 @@ const SC={
  async deck(){await stage('deck','dusk',{d:9});const p=people([['syu',-5.3,2.4,1],['roman',-3.7,1.6,2],['fils',-2.6,2.4,2]]);p[0].aim=3;shot({x:-4,z:1.4,y:1.2,dist:8,pitch:.05,yaw:.2},{yaw:-.1,dist:7});}};
 const CAST=[['슈린츠','syu'],['리엘','riel'],['클로드','claude'],['키시스','kisis'],['필스','fils'],['레나 프리아스','rena'],['슈마르트 카르반','shmar'],['파크','park'],['마엘','mael'],['로만 필립','roman'],['트레일','trail'],['벤','ben'],['류미','ryumi'],['아버지','father'],['어린 슈린츠','kid']];
 const PAGES=[
- {t:'STAFF',s:'market',l:[['Programmers'],['Lead Programmer',K],['Designers'],['Scenario',Y],['Production',K],['Battle Design',Y],['Artists'],['Character Dot',K],['Background Editor',K],['Interface Artists',K]]},
- {t:'STAFF',s:'snow',l:[['Creation'],['Event Creation',Y],['Interface Creation',Y],['Character Creation',Y],['Background Creation',Y],['Quality Assurance'],['Game Tester',Y],['Homepage',Y]]},
- {t:'STAFF',s:'mint',l:[['Developed'],['Engine Developed',K],['Battle Developed',K],['Event Developed',K],['Interface Developed',K],['Production'],['*','팀 유통기한'],['','2003-2005, 2026']],and:'...그리고 이 게임을 플레이 해주신 모든 유저 여러분'}];
-export async function credits(){
+ {t:'STAFF',s:'market',l:[['Programmers'],['Lead Programmer',K],['Battle Programmer',K],['Designers'],['Scenario Writer',Y],['Battle Designer',Y]]},
+ {t:'STAFF',s:'snow',l:[['Artists'],['Character Dot',K],['Interface Artist',K],['Creation'],['Event Creation',Y],['Background Creation',Y]]},
+ {t:'STAFF',s:'mint',l:[['Production'],['Producer',K],['Game Tester',Y],['Developed by'],['*','팀 유통기한']]}];
+export async function credits(from){
   playBgm(null);const cv=$('#c'),o=el('div');o.id='credit';const win=el('div','win'),pg=el('div','pg'),veil=el('div','veil');o.append(win,pg,veil);$('#ui').append(o);let go=null,out=false;o.onclick=e=>{e.stopPropagation();go&&go();};
   const f=opt.fast,rest=(s,tap=1)=>new Promise(r=>{const id=setTimeout(d,f?30:s*1000);function d(){clearTimeout(id);go=null;r();}if(tap)go=d;}),fade=async v=>{veil.style.opacity=v;await new Promise(r=>setTimeout(r,f?20:1150));};
   // the whole 3D view is shrunk into the picture frame; the frame's shadow blacks out the rest
-  const lay=()=>{if(out)return;const W=innerWidth,H=innerHeight,P=H>W,u=Math.min(W/100,H*1.5/100);const w=P?W*.86:u*39,h=P?H*.27:u*30,x=P?W*.07:W/2+u*4.5,y=P?H*.145:u*21;Object.assign(win.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});const k=Math.max(w/W,h/H);cv.style.transformOrigin='50% 50%';cv.style.transform=`translate(${x+w/2-W/2}px,${y+h/2-H/2}px) scale(${k})`;for(const c of pg.querySelectorAll('.cap'))Object.assign(c.style,{left:x+'px',width:w+'px',top:y+h+(P?10:u*1.2)+'px'});};
+  const lay=()=>{if(out)return;const W=innerWidth,H=innerHeight,P=H>W,u=Math.min(W/100,H*1.5/100);const w=P?W*.86:u*39,h=P?H*.27:u*30,x=P?W*.07:W/2+u*4.5,y=P?H*.145:u*21;Object.assign(win.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});const k=Math.max(w/W,h/H);cv.style.transformOrigin='50% 50%';cv.style.transform=`translate(${x+w/2-W/2}px,${y+h/2-H/2}px) scale(${k})`;for(const c of pg.querySelectorAll('.cap'))Object.assign(c.style,{left:x+'px',width:w+'px',top:y+h+(P?10:u*1.2)+'px'});
+    // the list takes what is left between the picture (or the title) and whatever stands below it, and shrinks if that is not enough
+    const l=pg.querySelector('.l');if(l){const cp=pg.querySelector('.cap'),an=pg.querySelector('.and'),dt=pg.querySelector('.dots');l.style.transform='';l.style.top=P?y+h+(cp?W*.115:H*.022)+'px':'';const top=l.offsetTop,end=(an?an.offsetTop:P?dt.offsetTop:H-u*2)-(P?W*.035:u),s=Math.min(1,(end-top)/l.offsetHeight);l.style.transformOrigin=P?'50% 0':'0 0';if(s<1)l.style.transform=`scale(${s})`;else if(P)l.style.top=top+(end-top-l.offsetHeight)*.4+'px';}};
   const dots=()=>{const d=el('div','dots');for(let i=0;i<5;i++){const e=el('i');e.style.backgroundImage=`url(${DOTS})`;e.style.backgroundPositionY=i*25+'%';e.style.animationDelay=-i*.13+'s';d.append(e);}return d;};
   const page=(t,l,x=[])=>{const b=el('div','l');for(const[a,c]of l)if(c===undefined)b.append(el('h3','',a));else if(a==='*')b.append(el('div','team',c));else{const p=el('p');p.append(el('span','',a),el('b','',c));p.lastChild.style.fontWeight=400;b.append(p);}pg.replaceChildren(el('h1','',t),b,...x,dots());lay();};
   addEventListener('resize',lay);G.skip=false;veil.style.opacity=1;await rest(1.5,0);playBgm('credit');
   // 등장인물: one after another in the frame, their names gathering on the left
   const cap=el('div','cap');page('CAST',[['Characters']],[cap]);const list=pg.querySelector('.l');const nm=el('div','cs');list.append(nm);
-  for(let i=0;i<CAST.length;i++){const[n,k]=CAST[i];await stage('blank','blank',{d:8});const a=A(n,k,0,.6,0,k==='kid'?{scale:.62}:{});a.yaw=-1.1;a.aim=.12;const h=k==='kid'?.62:.95;shot({x:0,z:.6,y:h,dist:k==='kid'?3.4:4.7,pitch:.03,yaw:.14},{yaw:-.1},4);post.fade=0;cap.textContent=n;nm.append(el('span','',n));if(i===0)await fade(0);if(['syu','fils','ryumi','shmar','mael','roman','kisis','claude'].includes(k)){setTimeout(()=>{if(G.actors.has(a)){a.arm(true);a.play(['atk0','atk1','strikeH'][i%3],.7);}},f?5:900);}else if(['riel','rena','ben'].includes(k))setTimeout(()=>{if(G.actors.has(a))a.play('cast',1.1);},f?5:900);await rest(2.3);}
+  for(let i=from==='end'?99:0;i<CAST.length;i++){const[n,k]=CAST[i];await stage('blank','blank',{d:8});const a=A(n,k,0,.6,0,k==='kid'?{scale:.62}:{});a.yaw=-1.1;a.aim=.12;const h=k==='kid'?.62:.95;shot({x:0,z:.6,y:h,dist:k==='kid'?3.4:4.7,pitch:.03,yaw:.14},{yaw:-.1},4);post.fade=0;cap.textContent=n;nm.append(el('span','',n));lay();if(i===0)await fade(0);if(['syu','fils','ryumi','shmar','mael','roman','kisis','claude'].includes(k)){setTimeout(()=>{if(G.actors.has(a)){a.arm(true);a.play(['atk0','atk1','strikeH'][i%3],.7);}},f?5:900);}else if(['riel','rena','ben'].includes(k))setTimeout(()=>{if(G.actors.has(a))a.play('cast',1.1);},f?5:900);await rest(2.3);}
   await fade(1);
-  for(const p of PAGES){await SC[p.s]();post.fade=0;page(p.t,p.l,p.and?[el('div','and',p.and)]:[]);await fade(0);await rest(8.5);await fade(1);}
-  out=true;clear();win.style.cssText='left:0;top:0;width:0;height:0;box-shadow:0 0 0 200vmax #000';const im=el('img','fin');im.src=FIN;im.alt='Fin';pg.replaceChildren(im);await fade(0);await rest(5);await fade(1);
+  for(const p of from==='end'?[]:PAGES){await SC[p.s]();post.fade=0;page(p.t,p.l,p.and?[el('div','and',p.and)]:[]);await fade(0);await rest(8.5);await fade(1);}
+  // two dates with twenty years between them: the old walkers alone, one word, then today, with a guest hurrying in to stand beside it
+  out=true;clear();win.style.cssText='left:0;top:0;width:0;height:0;box-shadow:0 0 0 200vmax #000';
+  const yr=el('div','yr'),a=el('div','old','2003-2005'),w=el('div','andw','...그리고'),n=el('div','now'),g=el('i','guest'),to=el('div','you','이 게임을 플레이 해주신 모든 유저 여러분'),dd=dots();n.append(el('b','','2026'),g);g.style.backgroundImage=`url(${GUEST})`;yr.append(a,w,n,to);pg.replaceChildren(yr,dd);
+  const on=(e,s)=>{e.classList.add('on');return rest(s,0);};await fade(0);await on(a,3.4);a.classList.add('dim');await on(w,3);await on(n,4.4);g.classList.add('here');await rest(1.2,0);await on(to,5.5);await fade(1);
+  const im=el('img','fin');im.src=FIN;im.alt='Fin';pg.replaceChildren(im);await fade(0);await rest(5);await fade(1);
   removeEventListener('resize',lay);cv.style.transform='';clearFx();playBgm(null);o.remove();}
