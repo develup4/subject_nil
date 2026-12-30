@@ -31,7 +31,8 @@
 | sad | The Sadness | Leidian (Ins. Mine) | |
 | fair | Songs from Flourish Town | Leidian (Ins. Mine) | |
 | dream, forest | In The Dream, Lights of Forest | Rubie (Ins. Mine) | |
-| happy, ice, night | Be Happy, Fairy of Ice, Lonely Hearts | M2U (Ins. Mine) | |
+| ice, night | Fairy of Ice, Lonely Hearts | M2U (Ins. Mine) | |
+| happy | Happy | Team 1 | |
 | field | Traveller's Adventure | Mr^Lee (Ins. Mine) | |
 | cave | Ice Cave | KOS (Ins. Mine) | |
 | battle2 | Battle Theme | Shafkin | |
