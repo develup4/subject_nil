@@ -1,4 +1,4 @@
-import {drop as uncut} from './cutaway.js';
+import {drop as uncut,shatter} from './cutaway.js';
 import {THREE,initEngine,render,update,Actor,cam,G,post,to,hold,setQuality,project,renderer,view,clamp} from './engine.js';
 import {initWorld,loadMap,cell,map as M0} from './world.js';
 import {UI,$,uiTap,opt,saveOpt,el,btn} from './ui.js';
@@ -10,7 +10,7 @@ const shift=i=>i<19?i:i<21?i+1:i<22?i+2:i+3;try{if(!localStorage.getItem('snw_v'
 let mem=0;const get=()=>{try{return Math.min(CH.length,+localStorage.getItem('snw_ch')||0);}catch(e){return mem;}},set=n=>{mem=Math.max(mem,n);try{localStorage.setItem('snw_ch',Math.max(get(),n));localStorage.setItem('snw_last',n);}catch(e){}},last=()=>{try{return Math.min(CH.length-1,+localStorage.getItem('snw_last')||0);}catch(e){return 0;}};
 const show=(s,v)=>$(s).classList.toggle('v',v);
 opt.auto=false;vol.m=opt.m;vol.s=opt.s;G.quality=opt.q;try{initEngine($('#c'));}catch(e){$('#load span').textContent='이 브라우저에서는 3D 그래픽(WebGL)을 켤 수 없어요. 크롬이나 사파리 최신 버전에서 열어 주세요.';throw e;}initWorld();
-window.SN={THREE,color:c=>new THREE.Color(c),Actor,epilogue,loadMap,settled,ready,UI,G,opt,BT,CH,playBgm,nowPlaying,credits,cam,post,cell,project,mapName:()=>M0&&M0.name,info:()=>{const r=renderer.info.render;return[r.calls,r.triangles];},step:update,draw:render,get B(){return BT.B;},play};
+window.SN={THREE,shatter,color:c=>new THREE.Color(c),Actor,epilogue,loadMap,settled,ready,UI,G,opt,BT,CH,playBgm,nowPlaying,credits,cam,post,cell,project,mapName:()=>M0&&M0.name,info:()=>{const r=renderer.info.render;return[r.calls,r.triangles];},step:update,draw:render,get B(){return BT.B;},play};
 let lt=0,acc=0,slow=0,fr=0;function loop(t){requestAnimationFrame(loop);if(document.hidden)return;const dt=Math.min(.05,(t-lt)/1000||0);lt=t;if(window.HOLD)return;const n=window.FAST||1;for(let i=0;i<n;i++)if(!(BT.B&&BT.B.paused))update(n>1?1/30:dt);if(!window.NORENDER)render();if(n===1&&!opt.qs){fr++;acc+=dt;if(acc>4){const f=fr/acc;if(f<26&&G.quality>0&&++slow>=2){setQuality(G.quality-1);slow=0;}fr=0;acc=0;}}}
 const pt=new Map();let moved=0,pd=0;
 addEventListener('pointerdown',e=>{initAudio();if(BT.B&&BT.B.auto&&e.target.closest&&e.target.closest('.pc,.cb'))BT.B.userT=G.time;if(e.target.closest&&e.target.closest('button,#over.v'))return;const B0=BT.B;if(B0&&!$('#over').classList.contains('v')){B0.userT=G.time;B0.mouse=e.pointerType==='mouse';if(e.button===2){if(B0.aim){B0.aim=null;B0.held=null;return;}BT.order(e.clientX,e.clientY);return;}const a=pt.size?null:BT.allyAt(e.clientX,e.clientY);if(a){BT.select(a);B0.drag={u:a,p:e.pointerId,x:e.clientX,y:e.clientY};B0.cur=null;return;}}pt.set(e.pointerId,[e.clientX,e.clientY]);if(pt.size===1)moved=0;if(pt.size===2){const[a,b]=[...pt.values()];pd=Math.hypot(a[0]-b[0],a[1]-b[1]);moved=99;}});
