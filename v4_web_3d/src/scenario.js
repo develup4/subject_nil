@@ -67,11 +67,11 @@ async function s1(){ // S#1 집
   await T(`리엘|아, 여기 있군요... 이런! 이렇게 귀중한 물건을 거실에 방치해 두다니...`);
   r.pose='cast';r.emo='';look(.8,-.6,6.5,1.2);sfx('magic');r.glow(.3,1.6,.7);const pd=map.group.userData.pendant;for(let k=0;k<26;k++){if(!G.skip){for(let i=0;i<4;i++){const a=rnd(6.28);part({x:.5+Math.cos(a)*1.3,y:1+rnd(-.5,.9),z:Math.sin(a)*.8,vx:-Math.cos(a)*1.5,vz:-Math.sin(a),vy:rnd(-.1,.5),l:.8,s:.3,r:.3,gg:2.2,b:.8,k:i%2?3:0});}light(.5,1.6,.2,0x60ff9a,22,.25);}await W(.08);}
   ring(.5,0,{c:[.6,4,1.6],s:5,d:.8});r.glow(0,0,0);r.pose='stand';look(.6,-.5,10,1);
-  await W(.5);await T(`리엘|게다가... 장치라고는 찾아볼 수도 없군요...\n리엘|그 흔한 보호마법도 없다니... 너무 허술한걸요? ......설마!\n리엘|소년은 아직 아무것도 알지 못하는 건가!?`);
+  await W(.5);await T(`리엘|게다가... 장치라고는 찾아볼 수도 없군요...\n리엘|그 흔한 보호마법도 없다니... 너무 허술한걸요? ......설마!\n리엘|소년은 아직 아무것도 모르는 건가요!?`);
   if(pd)pd.visible=false;await UI.item('리엘, 펜던트 획득!');await out();
   put(r,2,1.9,0);[g1,g2,g3].forEach((a,i)=>put(a,[-.5,.3,1.3][i],[2.5,3.6,4.3][i],3));q.forEach((a,i)=>put(a,[4.5,3.8,2.8][i],[2.4,3.5,4.4][i],2));hold(cam,...KEYS);Object.assign(cam,{x:2,z:3,y:1.1,dist:8.4,pitch:.3,yaw:-.25});to(cam,{yaw:.05},8,t=>t);await W(.6);await inn();
-  await T(`리엘|자... 여러분이 하셔야 할 일에 대해서는 잘 알고 계시겠지요?\n일행|......\n리엘|어쨌거나 일은 제대로 수행해 주시길...\n리엘|그다지 기대하지도 않지만 말이죠. 후후후...\n일행|......`);
-  q.forEach((a,i)=>W(.9-i*.35).then(()=>a.go([[2.6,5],[2,6.8]],2)));await W(.9);await r.go([[2.1,4.2]],1.5);await W(.3);r.gaze(g2);await W(.5);await T(`리엘|쳇! 여전히 기분 나쁜 녀석들이군!`);r.dir=0;sfx('door');r.go([[2,7]],1.8);await out(1);for(let i=0;i<4;i++){sfx('step');await W(.3);}await W(.5);
+  await T(`리엘|자... 여러분이 하셔야 할 일에 대해서는 잘 알고 계시겠지요?\n일행|......\n리엘|어쨌거나 일은 제대로 해 주세요...\n리엘|그다지 기대하지도 않지만요. 후후...\n일행|......`);
+  q.forEach((a,i)=>W(.9-i*.35).then(()=>a.go([[2.6,5],[2,6.8]],2)));await W(.9);await r.go([[2.1,4.2]],1.5);await W(.3);r.gaze(g2);await W(.5);await T(`리엘|쳇! 여전히 기분 나쁜 사람들이네요!`);r.dir=0;sfx('door');r.go([[2,7]],1.8);await out(1);for(let i=0;i<4;i++){sfx('step');await W(.3);}await W(.5);
   await opening(1);}
 async function s2(){ // S#2 시장
   await stage('market','day',{d:13,x:-2,z:-1,bgm:'town'});const m=A('상인','merchant',2.2,-3.5,0),w=A('g','girl',7,-3.2,0),v1=A('v1','man1',-6.4,-2.4,1),v2=A('v2','woman1',-1.4,2.6,0,{speed:1.4}),v3=A('v3','man2',6.4,2.4,0,{speed:1.3});const s=A('슈린츠','syu',7.5,5.4,1);
