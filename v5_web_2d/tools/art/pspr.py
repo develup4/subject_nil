@@ -1,7 +1,7 @@
 import numpy as np,json,sys,os
 from PIL import Image
 from scipy import ndimage as nd
-R='/home/claude/work/g2/';BA=np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])/16-.47
+R=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..'))+'/';BA=np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])/16-.47
 def go(k):
     j=json.load(open(R+f'raw/s_{k}.json'));w,h=j['w'],j['h'];n=len(j['meta']);raw=np.memmap(R+f'raw/s_{k}.raw',np.uint8,'r',shape=(n,h,w,4));q=4;W,H=w//q,h//q;fr=[]
     for i in range(n):
@@ -27,9 +27,9 @@ def go(k):
         pos[i]=seen[key]=(x,y);x+=ww+1;sh=max(sh,hh)
     A=np.zeros((y+sh,AW),np.uint8)
     for i in range(n):a=items[i][0];px,py=pos[i];A[py:py+a.shape[0],px:px+a.shape[1]]=a
-    im=Image.fromarray(A,'P');im.putpalette([0,0,0]+pal.flatten().tolist());im.save(R+f'dist/i/s_{k}.png',transparency=0,optimize=True)
+    im=Image.fromarray(A,'P');im.putpalette([0,0,0]+pal.flatten().tolist());im.save(R+f'assets/s_{k}.png',transparency=0,optimize=True)
     fx={}
     for i in range(n):
         nme,d,fi=items[i][3];a=items[i][0];fx.setdefault(nme,[[] for _ in range(5)])[d].append([*pos[i],a.shape[1],a.shape[0],int(items[i][1]),int(items[i][2])])
-    json.dump(fx,open(R+f'dist/i/s_{k}.json','w'),separators=(',',':'));print(k,n,A.shape,os.path.getsize(R+f'dist/i/s_{k}.png')//1024,'KB',flush=True)
+    json.dump(fx,open(R+f'assets/s_{k}.json','w'),separators=(',',':'));print(k,n,A.shape,os.path.getsize(R+f'assets/s_{k}.png')//1024,'KB',flush=True)
 for k in sys.argv[1:]:go(k)

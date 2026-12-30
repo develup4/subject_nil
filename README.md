@@ -1,6 +1,22 @@
 # Subject Nil
 Subject Nil은 `창세기전`의 영향을 받은 정통 SRPG를 표방할뻔 했습니다. 아버지의 유품인 펜던트를 둘러싼 슈린츠의 모험이 시작될뻔 했습니다. 제목도 지어질뻔 했지만 이제는 고유명사처럼 `Subject Nil`이 되었습니다. 번역하자면 **제목없음**입니다.
 
+## 버전과 폴더
+
+| 버전 | 폴더 | 내용 | 해보기 |
+|---|---|---|---|
+| V5 | [`v5_web_2d`](v5_web_2d) | 2D 턴제 SRPG, 웹 (2026) | [플레이](https://develup4.github.io/subject_nil/2d/) |
+| V4 | [`v4_web_3d`](v4_web_3d) | 3D 실시간 SRPG, 웹 (2026) | [플레이](https://develup4.github.io/subject_nil/) |
+| V3 | [`v3_android_reboot`](v3_android_reboot) | HD-2D 실시간 SRPG, 안드로이드 (2026) | [APK](v3_android_reboot/release) |
+| V2 | [`v2_cpp_dx9`](v2_cpp_dx9) | C++, DirectX 9 텀프로젝트 | |
+| V1 | [`v1_vb_dx7`](v1_vb_dx7) | Visual Basic 6, DirectX 7 원작 (2003~2005) | |
+
+- `documents/` 기획서와 시나리오 원본
+- `scripts/deploy_web.sh` V4와 V5를 빌드해서 웹에 배포
+- [`CHANGELOG.md`](CHANGELOG.md) 버전별 변경 기록
+
+작업은 새 브랜치에서 하고 PR로 `master`에 합칩니다. `gh-pages`는 배포 스크립트가 만드는 브랜치라 직접 고치지 않습니다.
+
 ## 게임의 컨셉
 간단히 말해 리얼타임 SRPG입니다. 보통 TP라 불리는 타임 게이지가 차면 아군 캐릭터를 조작할 수 있고 조작하는 동안은 시간이 정지하지만, 이 게임은 **조작하는 동안에도 시간이 흐릅니다.** SRPG이므로 셀을 눌러 조작하는 형식이지만 날라오는 파이어볼🔥을 피할 수도 있는 것입니다.
 

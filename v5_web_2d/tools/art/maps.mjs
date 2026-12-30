@@ -1,2 +1,2 @@
-import {open,save,fs,R} from './bk.mjs';const{b,p}=await open();const L=JSON.parse(fs.readFileSync(R+'tools/maps.json'));const only=process.argv.slice(2);
+import {open,save,fs,R} from './bk.mjs';const{b,p}=await open();const L=JSON.parse(fs.readFileSync(R+'tools/art/maps.json'));const only=process.argv.slice(2);
 for(const[id,name,mood,o]of L){if(only.length&&!only.includes(id))continue;const r=await p.evaluate(([n,m,o])=>bakeMap(n,m,o),[name,mood,o]);save(id+'.rgb',r.rgb);save(id+'.dep',r.dep);delete r.rgb;delete r.dep;r.o=o;fs.writeFileSync(R+'raw/'+id+'.json',JSON.stringify(r));console.log(id,r.w,r.h,JSON.stringify(r.map).slice(0,140));}await b.close();

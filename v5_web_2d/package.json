@@ -1,1 +1,16 @@
-{"name":"subject-nil-2d","private":true,"dependencies":{"@fontsource/hahmlet":"*","@fontsource/ibm-plex-sans-kr":"*"},"devDependencies":{"esbuild":"*"}}
+{
+  "name": "subject-nil-2d",
+  "version": "5.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "python3 tools/build.py",
+    "test": "node tests/auto.mjs 0 11 1 normal"
+  },
+  "dependencies": {
+    "@fontsource/hahmlet": "^6.0.1",
+    "@fontsource/ibm-plex-sans-kr": "^6.0.1",
+    "esbuild": "^0.28.2"
+  },
+  "devDependencies": { "playwright": "*" }
+}
