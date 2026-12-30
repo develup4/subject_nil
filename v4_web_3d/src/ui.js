@@ -2,7 +2,8 @@ import {G,wait,project,clamp,setQuality,view} from './engine.js';
 import {sfx,vol,setVol,initAudio} from './audio.js';
 import * as BT from './battle.js';
 export const $=s=>document.querySelector(s);
-export const opt=Object.assign({diff:'normal',auto:false,q:1,m:.55,s:.8,fast:false},(()=>{try{return JSON.parse(localStorage.getItem('snw_opt')||'{}');}catch(e){return{};}})());
+// qv marks settings saved since 'best' became the default; an older saved 'normal' was only the old default
+export const opt=Object.assign({diff:'normal',auto:false,q:2,m:.55,s:.8,fast:false},(()=>{try{const o=JSON.parse(localStorage.getItem('snw_opt')||'{}');if(!o.qv&&o.q===1)delete o.q;return o;}catch(e){return{};}})(),{qv:1});
 export const saveOpt=()=>{try{const{fast,qs,...o}=opt;localStorage.setItem('snw_opt',JSON.stringify(o));}catch(e){}};
 export const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e;};
 export const btn=(x,f,c='slip')=>{const b=el('button',c,x);b.onclick=e=>{e.stopPropagation();initAudio();sfx('ok');f(b);};return b;};
