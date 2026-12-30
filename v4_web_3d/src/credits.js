@@ -14,7 +14,7 @@ const CAST=[['슈린츠','syu'],['리엘','riel'],['클로드','claude'],['키�
 const PAGES=[
  {t:'STAFF',s:'market',l:[['Programmers'],['Lead Programmer',K],['Battle Programmer',K],['Designers'],['Scenario Writer',Y],['Battle Designer',Y]]},
  {t:'STAFF',s:'snow',l:[['Artists'],['Character Dot',K],['Interface Artist',K],['Creation'],['Event Creation',Y],['Background Creation',Y]]},
- {t:'STAFF',s:'mint',l:[['Production'],['Producer',K],['Game Tester',Y],['Developed by'],['*','팀 유통기한']]}];
+ {t:'STAFF',s:'mint',l:[['Production'],['Producer',Y],['Game Tester',K],['Developed by'],['*','팀 유통기한']]}];
 export async function credits(from){
   playBgm(null);const cv=$('#c'),o=el('div');o.id='credit';const win=el('div','win'),pg=el('div','pg'),veil=el('div','veil');o.append(win,pg,veil);$('#ui').append(o);let go=null,out=false;o.onclick=e=>{e.stopPropagation();go&&go();};
   const f=opt.fast,rest=(s,tap=1)=>new Promise(r=>{const id=setTimeout(d,f?30:s*1000);function d(){clearTimeout(id);go=null;r();}if(tap)go=d;}),fade=async v=>{veil.style.opacity=v;await new Promise(r=>setTimeout(r,f?20:1150));};
@@ -32,7 +32,7 @@ export async function credits(from){
   for(const p of from==='end'?[]:PAGES){await SC[p.s]();post.fade=0;page(p.t,p.l,p.and?[el('div','and',p.and)]:[]);await fade(0);await rest(8.5);await fade(1);}
   // two dates with twenty years between them: the old walkers alone, one word, then today, with a guest hurrying in to stand beside it
   out=true;clear();win.style.cssText='left:0;top:0;width:0;height:0;box-shadow:0 0 0 200vmax #000';
-  const yr=el('div','yr'),a=el('div','old','2003-2005'),w=el('div','andw','...그리고'),n=el('div','now'),g=el('i','guest'),to=el('div','you','이 게임을 플레이 해주신 모든 유저 여러분'),dd=dots();n.append(el('b','','2026'),g);g.style.backgroundImage=`url(${GUEST})`;yr.append(a,w,n,to);pg.replaceChildren(yr,dd);
+  const yr=el('div','yr'),a=el('div','old','2003-2005'),w=el('div','andw','...그리고'),n=el('div','now'),g=el('i','guest'),to=el('div','you','이 게임을 플레이 해주신 모든 유저 여러분'),dd=dots();n.append(el('b','','2026'),g);g.append(el('small','','Claude'));g.style.backgroundImage=`url(${GUEST})`;yr.append(a,w,n,to);pg.replaceChildren(yr,dd);
   const on=(e,s)=>{e.classList.add('on');return rest(s,0);};await fade(0);await on(a,3.4);a.classList.add('dim');await on(w,3);await on(n,4.4);g.classList.add('here');await rest(1.2,0);await on(to,5.5);await fade(1);
   const im=el('img','fin');im.src=FIN;im.alt='Fin';pg.replaceChildren(im);await fade(0);await rest(5);await fade(1);
   removeEventListener('resize',lay);cv.style.transform='';clearFx();playBgm(null);o.remove();}

@@ -166,7 +166,7 @@ async function s37(){G.tears=0;
   await fight({map:'blank',mood:'blank',lv:15,title:'□',bgm:'resolve',goal:'이름 없는 슬픔과 마주하세요',allies:[['syu',6,7],['riel',7,8]],waves:[[['sorrow',6,2]]]});
   await stage('blank','blank',{d:10,z:0});playBgm('memory');const a=A('슈린츠','syu',-.7,1.4,1),r=A('리엘','riel',.9,1.6,1),k=A('어린 슈린츠','kid',0,-1.2,0,{scale:.62});await inn(1.4);
   await T(`어린 슈린츠|이제 어떻게 할 거야?\n어린 슈린츠|펜던트를 깨면 전부 주인에게 돌아가. 다들 아플 거야. 못 견디는 사람도 있을지 몰라.\n어린 슈린츠|네가 다 안고 가면 아무도 안 아파. 대신... 너는 완전히 비어. 모두가 너를 잊어.\n리엘|......\n리엘|제가 정하면 안 되는 거죠?\n슈린츠|리엘 씨라면 어떻게 하겠습니까?\n리엘|......몰라요. 언니가 울면서 돌아오는 것도 무섭고, 당신이 없어지는 것도... 싫어요.\n슈린츠|고맙습니다. 그 말은... 적어두고 싶군요.`);
-  const e=await UI.choose(['펜던트를 깬다','혼자 안고 간다']);if(e===0)await endName(a,r,k);else await endNil(a,r,k);}
+  const e=await UI.choose(['펜던트를 깬다','혼자 안고 간다']);G.ending=e===0?'name':'nil';try{const s=new Set((localStorage.getItem('snw_end')||'').split(',').filter(Boolean));s.delete(G.ending);s.add(G.ending);localStorage.setItem('snw_end',[...s].join());}catch(q){}if(e===0)await endName(a,r,k);else await endNil(a,r,k);}
 async function endName(a,r,k){
   await T(`슈린츠|돌려드리겠습니다. 전부.\n슈린츠|아픈 것도... 자기 것이니까요.`);a.pose='pend';sfx('charge');light(a.x,1.3,a.z+.4,0x60ffb0,30,1.4);await W(1);sfx('parry');sfx('flash');ring(a.x,a.z,{c:[1,4,2.4],s:14,d:1.4});burst(a.x,1.3,a.z,60,{r:.6,gg:2.6,b:1.6,v:6,g:0,k:3,l:1.6});await k.go([[-.5,.7]],1.6);a.pose='crouch';a.gaze(k);await T(`어린 슈린츠|...나, 이제 그만 울어도 돼?\n슈린츠|응.\n슈린츠|이제... 내가 울게.`);await k.dissolve(1);G.tears=1;a.pose='kneel';a.emo='sad';emo(a,'...','cyan');await W(1);
   if(!G.skip)for(let i=0;i<26;i++){part({x:a.x+rnd(-.12,.12),y:1.0,z:a.z+.2,vy:-.6,l:.9,s:.06,r:.8,gg:1.2,b:2,k:3});await W(.05);}
