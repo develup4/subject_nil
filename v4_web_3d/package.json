@@ -1,12 +1,15 @@
 {
   "name": "subject-nil-web",
-  "version": "4.4.0",
+  "version": "4.5.0",
   "private": true,
   "type": "module",
   "scripts": { "build": "python3 tools/build.py" },
   "dependencies": {
     "@fontsource/hahmlet": "^6.0.1",
     "@fontsource/ibm-plex-sans-kr": "^6.0.1",
+    "@fontsource/iceland": "^6.0.0",
+    "@fontsource/nanum-myeongjo": "^6.0.1",
+    "@fontsource/noto-serif-kr": "^6.0.1",
     "esbuild": "^0.28.2",
     "meshoptimizer": "^1.3.0",
     "three": "^0.188.0"
