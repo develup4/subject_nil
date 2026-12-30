@@ -25,19 +25,18 @@ def syu():
 def riel():
     c=C('riel','f',2048);WN,GD=hx('#8a1c36'),hx('#e0b860')
     face(c,('#0c4030','#22a878','#a8ffd8'),'#1f5a48','#fbe4d8',lash='#2a1420',browt=.12)
-    # inside the hood: only the fringe and the short side hair. What is long is gathered at the nape (tail)
-    hair(c,N,hs('#0d3a30','#1f7a62','#49b392','#c4ffe6'),flt=lambda q,p:not('HAIR_02'in p['mat'])and('HairBack'in p['mat']or q[:,1].min()>-.075 and q[:,2].min()>-.10 and np.abs(q[:,0]).max()<.112),st=.5)
+    hair(c,N,hs('#0d3a30','#1f7a62','#49b392','#c4ffe6'),flt=lambda q,p:not('HAIR_02'in p['mat']),st=.5)
     body(c,lambda q,t:((q[:,1]>1.32)&(np.abs(q[:,0])<.08)&(q[:,1]<1.44))|(np.abs(q[:,0])>.50)|(q[:,1]<.82),lambda a,P,N:np.where((P[...,1]<.9)[...,None],cloth(np.ones_like(a)*hx('#3a1a26'),shade(a@[.3,.59,.11],.62,.95)),np.clip(a*hx('#fbe4d8')/np.array([.975,.87,.8]),0,1)),512)
     p=merge(F.get('Tops'));p=tri(p,lambda q,t:~((q[:,1]<1.02)&(q[:,1]>.6)&(np.abs(q[:,0])<.4)&(t[:,1]>.52)))
     def paint(P,N,a):
         x,y,z=P[...,0],P[...,1],P[...,2];ax=np.abs(x);r=a*WN;r=mix(r,hx('#3a1424'),(z>0)&(ax<.05)&(y<1.33));r=mix(r,GD,(z>0)&(np.abs(ax-.053)<.004)&(y<1.33));r=mix(r,GD,(ax>.548));r=mix(r,GD,np.abs(ax-.485)<.004);r=mix(r,GD,(y>1.378));q=(y-1.02)/.05;r=mix(r,GD,(z>0)&(ax<.04)&(((np.abs(q-np.floor(q)-.5)+ax/.05))<.34));return r
     garment(c,p,paint,1024)
-    def fp(u,v):a=u*2*pi;k=v**.75;w=1+.05*v*math.sin(a*11);return[math.sin(a)*(.098+.245*k)*w,1.045-.985*v,.012+math.cos(a)*(.088+(.235 if math.cos(a)>0 else .235+.075*math.cos(a))*k)*w]
+    def fp(u,v):a=u*2*pi;k=v**.75;w=1+.05*v*math.sin(a*11);return[math.sin(a)*(.098+.245*k)*w,1.045-.985*v,.012+math.cos(a)*(.088+.235*k)*w]
     g=hang(c,'dr','hips',fp,10,4,72,18,.45,.2,.4,.02,wrap=True,col='legs');im=panel(1536,1024,'#8a1c36','#e0b860',.035,'b',15,31,1.,pat='leaf');u,v=grid(1024,1536);f=np.minimum(u,1-u);im2=panel(1536,1024,'#3a1424','#e0b860',.035,'b',22,33,.7,pat='dia');im=mix(im,im2,f<.055);im=mix(im,hx('#e0b860'),np.abs(f-.058)<.0035);c.add(g,im)
     belt(c,1.05,.100,.090,.05,'#5a1a2a','#e0b860',.012);shoes(c,'#3a1a20')
-    y=c.y('neck');cape(c,y-.035,.98,.135,.33,'#8a1c36','#e0b860',pat='leaf',K=7,span=1.35,n=10,out=.155)
+    y=c.y('neck');cape(c,y-.035,.98,.135,.33,'#8a1c36','#e0b860',pat='leaf',K=7,span=1.35,n=10)
     mantle(c,(y+.035,y+.0,y-.045,y-.11,y-.175),((.066,.066),(.088,.084),(.155,.125),(.200,.160),(.222,.180)),'#8a1c36','#e0b860',pat='dia',tw=.12,gap=.0)
-    hoodup(c,'#8a1c36','#e0b860',1.0);c.add(box(0,y-.055,.128,.042,.052,.022,'uchest'),metal(64,64,'#48e0a8','#e0b860',.16));tail(c,y);export(c,1.0)
+    hoodup(c,'#8a1c36','#e0b860',1.0);c.add(box(0,y-.055,.128,.042,.052,.022,'uchest'),metal(64,64,'#48e0a8','#e0b860',.16));export(c,1.0)
 def kisis():
     c=C('kisis','f',2048);PU,DK,GD,PK=map(hx,('#6a3fc0','#2a2040','#f2c84a','#ff7fae'))
     face(c,('#3a1470','#9a48e8','#ffc0ff'),'#c0507c','#fde2d4',lash='#3a1830',browt=.16)
@@ -305,28 +304,6 @@ def syu2():
         x,y,z=P[...,0],P[...,1],P[...,2];ax=np.abs(x);r=a*IV;fr=z>0;e=neckline(P,.085,1.47,.24);v=(ax<.150)&(y<1.425)&~(fr&(e<0));r=mix(r,NV,v);r=mix(r,NL,v&(np.abs(ax-.143)<.0035));r=mix(r,GD,fr&(np.abs(e-.004)<.0028)&(ax<.1)&(y>1.23));r=mix(r,IV*.70,fr&(e<0)&(ax<.0022)&(y>1.25));r=mix(r,NV*.55,fr&(ax<.0024)&(y<1.23))
         q=(y-1.09)/.042;r=mix(r,GD,fr&((ax/.0085)**2+((q-np.floor(q)-.5)*.042/.0085)**2<1)&(y<1.225));r=mix(r,NL,fr&(np.abs(y-1.13)<.004)&(np.abs(ax-.088)<.034));r=mix(r,IV*.80,np.abs(ax-.372)<.0028);r=mix(r,IV*.9,ax>.374);return r
     garment(c,p,paint,1024);pants(c,'#7a5c40',cut=.34);boots(c,'#5a3a26',.40,'#7a5638','#38231a');belt(c,1.065,.130,.114,.040,'#5a3a26','#d8b25a',.012);scarf(c,'#c02634',1,r=.86,len_=.34,dark='#d8b25a');export(c,.955)
-def tail(c,y):
-    """long hair with the hood up: drawn through a gold ring in the nape of the hood, loose over mantle and cape; two locks in front, over the mantle"""
-    k_=Hair(c,hs('#0d3a30','#1f7a62','#49b392','#c4ffe6'),7);h=c.hd;rr=k_.rr;X=lambda x,Y,z:[x,h[1]+Y,h[2]+z];my=y-h[1]
-    RC=np.array(X(0,-.012,-.172));ax=np.array([0,-.62,-1.]);ax/=np.linalg.norm(ax);e1=np.array([1.,0,0]);e2=np.cross(ax,e1)
-    # the ring: a turned gold torus, wider than tall, with a wine cuff behind it that belongs to the hood
-    def tor(u,v):a=u*2*pi;b=v*2*pi;q=e1*math.cos(a)*.052+e2*math.sin(a)*.038;n=q/np.linalg.norm(q);return list(RC+q+(n*math.cos(b)+ax*math.sin(b))*.0115)
-    c.add(sheet(28,8,tor,one('head'),flip=True),cloth(np.ones((64,128,3))*hx('#f0c868'),.80+.24*np.cos(np.linspace(0,12.6,64))[:,None]*np.ones((64,128))))
-    def cuff(u,v):a=u*2*pi;q=e1*math.cos(a)*(.049+.030*v)+e2*math.sin(a)*(.035+.026*v);return list(RC+q-ax*.052*v)
-    for f in(False,True):c.add(sheet(28,4,cuff,one('head'),flip=f),cloth(np.ones((64,128,3))*hx('#8a1c36'),.72+.28*np.cos(np.linspace(0,50,128))[None,:]*np.ones((64,1))))
-    cv=Hair.curve([X(0,.030,-.110),RC,RC+ax*.045,X(0,my-.060,-.262),X(0,my-.180,-.284),X(0,my-.320,-.300),X(0,my-.460,-.322),X(0,my-.600,-.350)])
-    BS=[]
-    for m,dx in enumerate((-.055,0,.055)):BS.append(k_.chain(f'pt{m}',[cv(q)+np.array([dx*min(1,q*1.6),0,0]) for q in(.29,.42,.55,.69,.84,1.)],.50,.24,.42,.03))
-    for lay,n in((0,9),(1,8)):
-        for i in range(n):
-            t=(i/(n-1)-.5)*2;f=k_.along(BS[0 if t<-.4 else 2 if t>.4 else 1],.28);L=(1-.20*abs(t)-.07*rr.rand())*(1 if lay==0 else .90);ph=rr.uniform(0,6)
-            def at(k,t=t,L=L,ph=ph,lay=lay):
-                q=k*L;o=cv(q);g=np.clip((q-.12)/.30,0,1);g=g*g*(3-2*g);sp=.026+.074*g-.030*np.clip((q-.72)/.28,0,1);return o+np.array([t*sp+.010*g*math.sin(ph+k*6),0,(.030*(1-t*t)*(.45+.55*g)*(-1 if lay else -.25))+.012*abs(t)*g+.005*g*math.cos(ph+k*6)])
-            k_.lock(at,.021 if lay==0 else .017,.0085,f,[t*.5,.1,-1],22,g0=.5,g1=.66,im=k_.tx if lay==0 else k_.tb,uv=.03+.44*((i*5%n)/n))
-    for s in(-1,1):
-        for m,(x0,L,w,z1) in enumerate(((.082,.30,.0130,0),(.070,.16,.0092,.006))):
-            C_=Hair.curve([X(s*.080,.140,.050),X(s*x0*1.02,.055,.082),X(s*x0,-.030,.112),X(s*x0*1.02,my-.045,.150+z1),X(s*x0*1.08,my-.120,.186+z1),X(s*x0*1.12,my-.215,.206+z1),X(s*x0*1.02,my-.215-L*.30,.204+z1)]);T=1. if m==0 else .84
-            b=k_.chain(f'fl{"L" if s>0 else "R"}{m}',[C_(q*T) for q in(.34,.52,.68,.84,1.)],.62,.20,.46,.022);k_.lock(lambda k:C_(k*T),w,.0065,k_.along(b,.34),[s*.35,.1,1],20,g0=.3,g1=.66,im=k_.tb)
 class Hair:
     """hand-built hair: waves, braids, ribbons and blossoms, each hung on its own spring bones"""
     def __init__(s,c,H,seed=11):s.c,s.H,s.h=c,H,c.hd;s.rr=np.random.RandomState(seed);s.src=merge(N.get('_HAIR_01'))['tex'].resize((256,512));s.tx=s.tint('#c4ccc8','#fffcea',.8);s.tb=s.tint('#eef4f0','#fffdf0');s.nb=0
