@@ -11,12 +11,22 @@
 
 - `src/` 게임 코드. 외부 엔진 없이 Canvas 2D로 그립니다.
   - `g.js` 엔진, 광원, 효과 / `skin.js` UI 그림 / `ui.js` 대화와 메뉴 / `battle.js` 전투 / `scen.js` 시나리오 / `data.js` 수치 / `main.js` 타이틀, 지도, 파티, 상점
-- `dist/` 배포 파일. `dist/i/`에 배경, 도트, 일러스트가 있습니다.
-- `bake/`, `tools/` 배경, 도트, 일러스트를 만드는 도구. `v4_web_3d`(web-3d 브랜치)의 3D 소스가 필요합니다. 스크립트 안의 경로는 작업 환경 기준입니다.
+- `assets/` 배경, 도트, 일러스트
+- `tests/` 자동 완주(`auto.mjs`)와 화면 확인. Playwright 필요
+- `tools/build.py` 빌드
+- `tools/art/` 배경, 도트, 일러스트를 만드는 도구. `v4_web_3d`의 3D 소스와 모델을 불러와 굽기 때문에 `v4_web_3d`에서도 `npm install`이 필요합니다.
+- `dist/` 빌드 결과(커밋하지 않음)
 
 ## 빌드
 
-`npm install` 뒤 `python3 tools/build.py`. fonttools(brotli 포함)가 필요하고, 스크립트 맨 위의 경로를 현재 폴더로 바꿔야 합니다.
+```
+npm install
+pip install fonttools brotli
+npm run build        # dist/index.html, dist/a/
+npm test             # 처음부터 끝까지 자동 진행
+```
+
+그림을 다시 구울 때: `node tools/art/spr.mjs syu && python3 tools/art/pspr.py syu` (numpy, scipy, Pillow 필요). 결과는 `assets/`에 저장됩니다.
 
 ## 출처
 

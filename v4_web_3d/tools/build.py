@@ -1,5 +1,6 @@
-import base64,re,os,subprocess
+import base64,re,os,subprocess,shutil
 os.chdir(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+shutil.copytree('assets','dist/a',dirs_exist_ok=True)
 src=''.join(open('src/'+f).read() for f in os.listdir('src'));txt=set(src)|set(map(chr,range(32,127)))
 def rng(u):
     for a in u.split(','):

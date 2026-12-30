@@ -1,8 +1,8 @@
 import numpy as np,json,sys,os
 from PIL import Image
 from scipy import ndimage as nd
-sys.path.insert(0,'/home/claude/work/g2/tools')
-R='/home/claude/work/g2/'
+sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
+R=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..'))+'/'
 def paint(a,ink=1.,seed=0,fm=None):
     """render -> brush-and-ink illustration: heavy contour, airbrushed two-tone planes, glossy lights"""
     c,al=a[...,:3],a[...,3];H,W=al.shape;c=c/np.maximum(al,.02)[...,None]*(al>.02)[...,None];l=c@np.array([.3,.59,.11])
@@ -34,15 +34,15 @@ def go(k):
     # expressions as one patch around the face
     df=np.zeros(al.shape,bool)
     for f in fr[1:]:df|=np.abs(np.asarray(f).astype(int)-A).max(-1)>16
-    fr[0].crop(bx).save(R+f'dist/i/b_{k}.webp',quality=90,method=6);m=dict(w=bx[2]-bx[0],h=bx[3]-bx[1],ox=bx[0]-w//4)
+    fr[0].crop(bx).save(R+f'assets/b_{k}.webp',quality=90,method=6);m=dict(w=bx[2]-bx[0],h=bx[3]-bx[1],ox=bx[0]-w//4)
     if len(fr)>1:
         df=nd.binary_opening(df,iterations=1);ys,xs=np.where(df);p=(max(bx[0],xs.min()-3),max(bx[1],ys.min()-3),min(bx[2],xs.max()+4),min(bx[3],ys.max()+4));pw,ph=p[2]-p[0],p[3]-p[1];S=Image.new('RGBA',(pw*5,ph*((len(fr)+3)//5)))
         for i,f in enumerate(fr[1:]):S.paste(f.crop(p),(i%5*pw,i//5*ph))
-        S.save(R+f'dist/i/f_{k}.webp',quality=90,method=6);m.update(fx=int(p[0]-bx[0]),fy=int(p[1]-bx[1]),fw=int(pw),fh=int(ph))
-    json.dump({a:int(b) for a,b in m.items()},open(R+f'dist/i/b_{k}.json','w'));print(k,m,os.path.getsize(R+f'dist/i/b_{k}.webp')//1024,flush=True)
+        S.save(R+f'assets/f_{k}.webp',quality=90,method=6);m.update(fx=int(p[0]-bx[0]),fy=int(p[1]-bx[1]),fw=int(pw),fh=int(ph))
+    json.dump({a:int(b) for a,b in m.items()},open(R+f'assets/b_{k}.json','w'));print(k,m,os.path.getsize(R+f'assets/b_{k}.webp')//1024,flush=True)
 def full(k):
-    j=json.load(open(R+f'raw/a_{k}.json'));w,h=j['w'],j['h'];a=np.frombuffer(open(R+f'raw/a_{k}.raw','rb').read(),np.uint8).reshape(h,w,4)[::-1]/255.;im=Image.fromarray((paint(a,seed=5)*255).astype(np.uint8),'RGBA').resize((w//2,h//2),Image.LANCZOS);A=np.asarray(im)[...,3]>8;ys,xs=np.where(A);im.crop((xs.min(),ys.min(),xs.max()+1,ys.max()+1)).save(R+f'dist/i/a_{k}.webp',quality=88,method=6)
+    j=json.load(open(R+f'raw/a_{k}.json'));w,h=j['w'],j['h'];a=np.frombuffer(open(R+f'raw/a_{k}.raw','rb').read(),np.uint8).reshape(h,w,4)[::-1]/255.;im=Image.fromarray((paint(a,seed=5)*255).astype(np.uint8),'RGBA').resize((w//2,h//2),Image.LANCZOS);A=np.asarray(im)[...,3]>8;ys,xs=np.where(A);im.crop((xs.min(),ys.min(),xs.max()+1,ys.max()+1)).save(R+f'assets/a_{k}.webp',quality=88,method=6)
     # the shouting close-up: hard ink over a two-colour wash
-    w,h=j['fw'],j['fh'];a=np.frombuffer(open(R+f'raw/c_{k}.raw','rb').read(),np.uint8).reshape(h,w,4)[::-1]/255.;p=paint(a,1.25,seed=9);c,al=p[...,:3],p[...,3:];l=c@np.array([.3,.59,.11]);tn=np.array(j['tone']);wash=np.where((l>.62)[...,None],np.array([1,.97,.86]),np.where((l>.34)[...,None],tn*.55+np.array([1,.93,.7])*.45,tn*.62));o=c*.42+wash*.58;o=np.where((l<.16)[...,None],np.array([.07,.05,.06]),o);o=o*al+np.array([1,1,1.])*(1-al);Image.fromarray((np.clip(o,0,1)*255).astype(np.uint8)).resize((w//2,h//2),Image.LANCZOS).save(R+f'dist/i/c_{k}.webp',quality=86,method=6);print('full',k,im.size)
+    w,h=j['fw'],j['fh'];a=np.frombuffer(open(R+f'raw/c_{k}.raw','rb').read(),np.uint8).reshape(h,w,4)[::-1]/255.;p=paint(a,1.25,seed=9);c,al=p[...,:3],p[...,3:];l=c@np.array([.3,.59,.11]);tn=np.array(j['tone']);wash=np.where((l>.62)[...,None],np.array([1,.97,.86]),np.where((l>.34)[...,None],tn*.55+np.array([1,.93,.7])*.45,tn*.62));o=c*.42+wash*.58;o=np.where((l<.16)[...,None],np.array([.07,.05,.06]),o);o=o*al+np.array([1,1,1.])*(1-al);Image.fromarray((np.clip(o,0,1)*255).astype(np.uint8)).resize((w//2,h//2),Image.LANCZOS).save(R+f'assets/c_{k}.webp',quality=86,method=6);print('full',k,im.size)
 if __name__=='__main__':
     for k in sys.argv[1:]:(full(k[1:]) if k[0]=='+' else go(k))

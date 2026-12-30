@@ -1,0 +1,14 @@
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+# 빌드와 도구
+node_modules/
+__pycache__/
+*.pyc
+# 서명 키와 비밀 값은 올리지 않습니다
+*.jks
+*.keystore
+*.p12
+.env
+.env.*

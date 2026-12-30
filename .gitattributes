@@ -1,0 +1,8 @@
+*.sh text eol=lf
+*.webp binary
+*.png binary
+*.bin binary
+*.apk binary
+*.hwp binary
+v4_web_3d/assets/** linguist-generated
+v5_web_2d/assets/** linguist-generated

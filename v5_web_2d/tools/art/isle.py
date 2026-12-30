@@ -1,3 +1,4 @@
+import os
 import numpy as np
 from PIL import Image,ImageDraw
 from scipy import ndimage as nd
@@ -49,4 +50,4 @@ def ship(x,y,s):
 ship(930,478,15);ship(150,560,12);ship(960,180,10)
 b=np.asarray(im.resize((W,H),Image.LANCZOS))/255.;b=np.clip(b+(b-nd.gaussian_filter(b,(1,1,0)))*.7,0,1);l=(b@[.3,.59,.11])[...,None];b=np.clip(l+(b-l)*1.1,0,1)
 d8=np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])/16-.47;D=np.tile(d8,(H//4+1,W//4+1))[:H,:W,None];q=np.array([31,63,31.]);b=np.clip(np.floor(b*q+.5+D*.8)/q,0,1)
-Image.fromarray((b*255).astype(np.uint8)).save('/home/claude/work/g2/dist/i/isle.webp',quality=88,method=6)
+Image.fromarray((b*255).astype(np.uint8)).save(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..','assets','isle.webp'),quality=88,method=6)

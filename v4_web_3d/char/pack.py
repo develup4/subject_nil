@@ -1,7 +1,7 @@
 import os;HERE=os.path.dirname(os.path.abspath(__file__))+'/'
 import sys,json,gzip,struct,io,pickle,os,subprocess,numpy as np
 from PIL import Image
-D=HERE+'out/';O=HERE+'../dist/a/';os.makedirs(O,exist_ok=True)
+D=HERE+'out/';O=HERE+'../assets/';os.makedirs(O,exist_ok=True)
 def oct(n):
     n=n/(np.abs(n).sum(1,keepdims=True)+1e-9);x,y,z=n.T;m=z<0;a=np.where(m,(1-np.abs(y))*np.where(x>=0,1,-1),x);b=np.where(m,(1-np.abs(x))*np.where(y>=0,1,-1),y);return np.stack([a,b],1)
 def lod(P,I,r):

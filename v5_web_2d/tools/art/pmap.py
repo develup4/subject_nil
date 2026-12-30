@@ -1,7 +1,7 @@
 import numpy as np,json,sys,os
 from PIL import Image
 from scipy import ndimage as nd
-R='/home/claude/work/g2/'
+R=os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','..'))+'/'
 def kuwa(a,r):
     """painterly smoothing that keeps edges: each pixel takes the calmest of four neighbouring patches"""
     H,W,_=a.shape;l=a@np.array([.3,.59,.11]);n=r+1;best=None;out=None
@@ -33,9 +33,9 @@ def go(id):
     if j['o'].get('in'):
         cx=np.linspace(x0,x1,w)[None];mw,mh=j['map']['w']/2,j['map']['h']/2;ins=((np.abs(cx)<mw+.28)|((np.abs(cx)<mw+.75)&(y>.3)))&(z<mh+.35)&(z>-mh-1.6);hole=ins&((y<-.12)|((a.min(-1)>.7)&(sa<.08)&(y<.02)&(z>-mh+.6)));HO=np.asarray(Image.fromarray(nd.binary_dilation(hole,iterations=k)).resize((W,H),Image.NEAREST));ii=nd.distance_transform_edt(HO,return_distances=False,return_indices=True);b=b[ii[0],ii[1]];ins=np.asarray(Image.fromarray(ins).resize((W,H),Image.NEAREST));ins=nd.binary_opening(ins,iterations=2);b*=ins[...,None]
     d8=np.array([[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]])/16-.47;D=np.tile(d8,(H//4+1,W//4+1))[:H,:W,None];q=np.array([31,63,31.]);b=np.clip(np.floor(b*q+.5+D*.8)/q,0,1)
-    Image.fromarray((b*255).astype(np.uint8)).save(R+f'dist/i/m_{id}.webp',quality=88,method=6)
+    Image.fromarray((b*255).astype(np.uint8)).save(R+f'assets/m_{id}.webp',quality=88,method=6)
     # occluder rows: anything standing above the floor, by the row its foot is in (half cells)
-    ys=np.asarray(Image.fromarray(y.astype(np.float32)).resize((W,H),Image.NEAREST));zs=np.asarray(Image.fromarray(z.astype(np.float32)).resize((W,H),Image.NEAREST));q=np.clip(np.floor((zs+16)*4)+1,1,250).astype(np.uint8);q[ys<.22]=0;q=nd.median_filter(q,3);Image.fromarray(q,'L').save(R+f'dist/i/z_{id}.png',optimize=True)
-    js=dict(id=id,W=W,H=H,r=j['o']['rect'],top=j['o']['top'],inn=j['o'].get('in',0),**j['map']);json.dump(js,open(R+f'dist/i/m_{id}.json','w'));print(id,W,H,os.path.getsize(R+f'dist/i/m_{id}.webp')//1024,os.path.getsize(R+f'dist/i/z_{id}.png')//1024)
+    ys=np.asarray(Image.fromarray(y.astype(np.float32)).resize((W,H),Image.NEAREST));zs=np.asarray(Image.fromarray(z.astype(np.float32)).resize((W,H),Image.NEAREST));q=np.clip(np.floor((zs+16)*4)+1,1,250).astype(np.uint8);q[ys<.22]=0;q=nd.median_filter(q,3);Image.fromarray(q,'L').save(R+f'assets/z_{id}.png',optimize=True)
+    js=dict(id=id,W=W,H=H,r=j['o']['rect'],top=j['o']['top'],inn=j['o'].get('in',0),**j['map']);json.dump(js,open(R+f'assets/m_{id}.json','w'));print(id,W,H,os.path.getsize(R+f'assets/m_{id}.webp')//1024,os.path.getsize(R+f'assets/z_{id}.png')//1024)
 if __name__=='__main__':
     for k in sys.argv[1:]:go(k)
