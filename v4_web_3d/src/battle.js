@@ -2,7 +2,7 @@ import {THREE,scene,G,Actor,cam,post,hold,view,rnd,clamp,lerp,part,burst,light,s
 import {map,cell,toCell,loadMap} from './world.js';
 import {sfx,playBgm} from './audio.js';
 import {Hand} from './hand.js';
-import {UI,opt,$,saveOpt} from './ui.js';
+import {UI,opt,$,saveOpt,CC} from './ui.js';
 export let B=null;
 const solo=()=>B.auto||!opt.help;
 const DIFF={easy:[.6,.8],normal:[1,1],hard:[1.4,1.18]};
@@ -238,13 +238,15 @@ function stepU(u,dt){const a=u.a;u.inv=Math.max(0,(u.inv||0)-dt);u.dodgeT=Math.m
   if(!manual&&d<=.02&&!u.path.length||(!manual&&B.dz.length+B.pj.length&&!(G.time-(u.man||-9)<3)))if(!(G.time-(u.man||-9)<2.5)||B.auto||u.rageT>0)allyAI(u);
 }
 // ---- tiles
-let tiles,grid;
+let tiles,grid,selM,selK=1;
 function initTiles(){const g=new THREE.PlaneGeometry(.94,.94);g.rotateX(-Math.PI/2);tiles=new THREE.InstancedMesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:{value:0}},vertexShader:'varying vec2 v;varying vec3 c;varying vec3 w;void main(){v=uv;c=instanceColor;vec4 p=modelMatrix*instanceMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',fragmentShader:'varying vec2 v;varying vec3 c;varying vec3 w;uniform float t;void main(){vec2 b=abs(v-.5)*2.-.76;float d=length(max(b,0.))+min(max(b.x,b.y),0.)-.18;float f=smoothstep(.02,-.03,d);float e=smoothstep(.05,0.,abs(d+.04));float a=f*(.36+.06*sin(t*2.4-w.x*.7-w.z*.7))+e*.35;gl_FragColor=vec4(min(c,vec3(1.)),a);}'}),160);tiles.count=0;tiles.setColorAt(0,new THREE.Color());tiles.frustumCulled=false;tiles.renderOrder=3;scene.add(tiles);
   const gg=new THREE.PlaneGeometry(1,1);gg.rotateX(-Math.PI/2);grid=new THREE.Mesh(gg,new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{s:{value:new THREE.Vector2(1,1)}},vertexShader:'varying vec2 v;uniform vec2 s;void main(){v=uv*s;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;void main(){vec2 f=abs(fract(v-.5)-.5);float l=1.-smoothstep(.0,.035,min(f.x,f.y));gl_FragColor=vec4(1.,1.,1.,l*.13);}'}));grid.renderOrder=2;scene.add(grid);}
 const _m=new THREE.Matrix4(),_c=new THREE.Color();
 function drawTiles(){tiles.material.uniforms.t.value=G.time;const L=[];const u=B.sel;if(u&&u.alive&&!B.cine&&u.rageT<=0){
     if(B.aim){const s=SK[B.aim],col=[.62,.34,.02];if(s.t==='line'||s.t==='dir')for(const v of D4)for(let i=1;i<=s.r;i++){const c=[u.cx+v[0]*i,u.cz+v[1]*i];if(blockedCell(...c))break;L.push([c,col]);}else for(let x=0;x<map.w;x++)for(let z=0;z<map.h;z++)if(!blockedCell(x,z)&&Math.abs(x-u.cx)+Math.abs(z-u.cz)<=s.r)L.push([[x,z],s.t==='ally'?[.05,.5,.25]:col]);if(B.cur)for(const c of reach(u,B.aim,...B.cur))L.unshift([c,[1,.95,.45]]);{const seen=new Set();for(let i=0;i<L.length;i++){const k=L[i][0]+'';if(seen.has(k))L.splice(i--,1);else seen.add(k);}}}
     else{const n=Math.min(4,Math.floor(u.tp/COST.step));if(n>0&&u.stun<=0)for(const k of bfs(u,null,n).keys()){const c=k.split(',').map(Number);L.push([c,[.03,.13,.85]]);}if(u.path.length){const e=u.path[u.path.length-1];L.push([e,[.6,.85,1]]);}if(u.order)L.push([[u.order.cx,u.order.cz],[.85,.05,.03]]);if(B.drag&&B.cur&&!blockedCell(...B.cur))L.push([B.cur,occ(...B.cur)&&occ(...B.cur).team?[1,.2,.1]:[.8,1,1]]);}}
+  if(!selM){const g=new THREE.PlaneGeometry(1,1);g.rotateX(-Math.PI/2);selM=new THREE.Mesh(g,new THREE.ShaderMaterial({transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,uniforms:{t:{value:0},c:{value:new THREE.Color()}},vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec2 v;uniform float t;uniform vec3 c;void main(){vec2 q=(v-.5)*2.;float r=length(q),a=atan(q.y,q.x);float o=smoothstep(.05,0.,abs(r-.82))+.8*smoothstep(.03,0.,abs(r-.66))*step(.35,fract((a+t*.9)/6.2832*9.));float w=smoothstep(.12,0.,abs(r-.93))*step(.72,fract((a-t*1.6)/6.2832*4.));float f=smoothstep(.95,.1,r)*.28;gl_FragColor=vec4(c*(o+w*1.4+f)*1.5,1.);}'}));selM.renderOrder=4;scene.add(selM);}
+  selM.visible=!!(u&&u.alive&&!B.cine&&!B.all);if(selM.visible){selK=Math.min(1,selK+.06);const e=1-(1-selK)**3;selM.position.set(u.x,.055,u.z);selM.scale.setScalar(1.75+(1-e)*4.5);selM.material.uniforms.t.value=G.time;selM.material.uniforms.c.value.setRGB(...tone(u).map(v=>v*v*1.15));}
   tiles.count=Math.min(160,L.length);L.slice(0,160).forEach(([c,k],i)=>{const[x,z]=cell(...c);_m.makeTranslation(x,.04,z);tiles.setMatrixAt(i,_m);tiles.setColorAt(i,_c.setRGB(...k));});tiles.instanceMatrix.needsUpdate=true;tiles.instanceColor.needsUpdate=true;}
 // ---- battle flow
 export async function battle(cfg){
@@ -260,12 +262,12 @@ async function run(cfg){
   return new Promise(res=>{let done=false;const T=dt=>{if(!B||done)return;if(B.paused)return;
       if(B.busy){UI.bars(B);return;}B.st.t+=dt;B.tauntT=Math.max(0,B.tauntT-dt);if(B.auto&&!B.hand)B.hand=new Hand(B,{SK,COST,bfs,dist,think,select,command,cast,guard,rest,mint,orderFoe,orderCell});if(!B.auto&&B.hand)B.hand.off();if(!B.cine){if(B.hand)B.hand.step(dt);for(const u of B.u)if(u.alive)stepU(u,dt);zones(dt);projs(dt);}
       for(const u of B.u)if(u.team&&u.d.boss&&!B.bossUI&&u.alive){UI.boss(u);}
-      const s=B.sel;if(s&&!B.cine){let fx=s.x,fz=s.z;if(B.hand){const l=B.u.filter(u=>u.alive&&dist(u,s)<9),n=l.length;fx=fx*.4+l.reduce((a,u)=>a+u.x,0)/n*.6;fz=fz*.4+l.reduce((a,u)=>a+u.z,0)/n*.6;}const cx=clamp(fx+B.px,-map.clamp[0]-1,map.clamp[0]+1),cz=clamp(fz+B.pz-(view.portrait?.6:1.7),map.oz-map.clamp[1]-1.6,map.oz+map.clamp[1]+1);const k=1-Math.exp(-dt*(B.hand?2.4:4));cam.x+=(cx-cam.x)*k;cam.z+=(cz-cam.z)*k;}
+      const s=B.sel;if(s&&!B.cine){let fx=s.x,fz=s.z;if(B.hand){const l=B.u.filter(u=>u.alive&&dist(u,s)<9),n=l.length;fx=fx*.4+l.reduce((a,u)=>a+u.x,0)/n*.6;fz=fz*.4+l.reduce((a,u)=>a+u.z,0)/n*.6;}const cx=clamp(fx+B.px,-map.clamp[0]-1,map.clamp[0]+1),cz=clamp(fz+B.pz-(view.portrait?.6:1.7),map.oz-map.clamp[1]-1.6,map.oz+map.clamp[1]+1);B.snap=Math.max(0,(B.snap||0)-dt*1.6);const k=1-Math.exp(-dt*(B.hand?2.2:4)*(1+2.6*B.snap));cam.x+=(cx-cam.x)*k;cam.z+=(cz-cam.z)*k;}
       if(!s||!s.alive){const n=B.u.find(u=>u.alive&&!u.team);if(n)B.sel=n;B.aim=null;}
       post.red=Math.max(s&&s.hp<s.max*.25?.25:0,post.red-dt*1.3);drawTiles();UI.bars(B);
       const hero=B.u[0];const en=B.u.some(u=>u.alive&&u.team);
       if(!hero.alive){done=true;fin(false);}else if(!en&&!B.cine){if(wave<cfg.waves.length){next();UI.toast('적 증원!',wave+' / '+cfg.waves.length);sfx('charge');}else{done=true;fin(true);}}};
-    async function fin(win){if(B.hand)B.hand.off();B.over=true;B.aim=null;G.updaters.delete(T);B.dz=[];B.pj=[];tiles.count=0;for(const u of B.u){u.a.walking=false;u.a.glow(0,0,0);u.path=[];}G.speed=win?.35:.5;await wait(.35);G.speed=1;to(post,{red:0},.5);await wait(.7);UI.battle(false);tiles.visible=grid.visible=false;
+    async function fin(win){if(B.hand)B.hand.off();B.over=true;B.aim=null;G.updaters.delete(T);B.dz=[];B.pj=[];tiles.count=0;if(selM)selM.visible=false;for(const u of B.u){u.a.walking=false;u.a.glow(0,0,0);u.path=[];}G.speed=win?.35:.5;await wait(.35);G.speed=1;to(post,{red:0},.5);await wait(.7);UI.battle(false);tiles.visible=grid.visible=false;
       if(win){playBgm('win');for(const u of B.u)if(!u.team&&u.alive){u.a.dir=0;}{const h=B.u[0];h.a.stop();h.a.lean=0;h.a.pose='stand';h.a.dir=0;to(cam,{x:h.x,z:h.z,y:1,dist:6.5,pitch:.22,yaw:.3},1.1);post.ap=.7;}for(const u of B.u)if(!u.team&&u.alive&&u.k!=='syu')u.a.pose='victory';sfx('get');await UI.result(B.st,cfg);}
       else{playBgm('over');await UI.lose();}
       for(const u of B.u)u.el.remove();const st=B.st;const pos=B.u.filter(u=>!u.team).map(u=>[u.x,u.z]);B=null;post.dof=1;post.ap=.42;cam.yaw=0;cam.pitch=.5;cam.dist=14;for(const a of[...G.actors])a.remove();res(win?{...st,pos}:null);}
@@ -283,7 +285,12 @@ async function crewTutorial(){const b=B,pc=matchMedia('(pointer:fine)').matches,
   if(await step(pc?'! 표시가 뜬 동료는 위험합니다. 스페이스로 불러 바로 피하세요.':'! 표시가 뜬 동료는 위험합니다. 바로 끌어서 피하세요.',()=>b.st.dodge>0,14))return;UI.hint('');opt.crew=1;saveOpt();}
 // ---- input. Every order counts: ordering a different unit within two seconds builds a chain that feeds it TP.
 export function command(u){if(!B||!u)return;B.st.cmd++;const t=B.st.t,multi=B.u.filter(q=>q.alive&&!q.team).length>1;if(multi){if(u!==B.chU&&t-B.chT<2.2){B.chain++;const g=Math.min(170,50+B.chain*12)*(B.hand?.3:1);u.tp=Math.min(1000,u.tp+g);if(B.chain%8===0){for(const q of B.u)if(q.alive&&!q.team){q.tp=Math.min(1000,q.tp+(B.hand?120:300));ring(q.x,q.z,{c:[1,2.6,4],s:2.6,d:.4});}sfx('get');}else if(B.chain>1)sfx('ready');}else if(t-B.chT>=2.2)B.chain=0;B.chU=u;B.chT=t;B.st.chain=Math.max(B.st.chain,B.chain);UI.chain(B.chain);}u.man=G.time;}
-export function select(u){if(!B||!u||!u.alive||u.team)return;B.sel=u;B.all=false;B.aim=null;B.px=B.pz=0;sfx('tap');ring(u.x,u.z,{c:[1,2.4,3.4],s:2,d:.3});UI.cmd();}
+export function select(u){if(!B||!u||!u.alive||u.team)return;const from=B.sel;B.sel=u;B.all=false;B.aim=null;B.px=B.pz=0;if(from===u){sfx('tap');ring(u.x,u.z,{c:[1,2.4,3.4],s:2,d:.3});}else swapFx(from,u);UI.cmd();}
+// changing hands: light runs from the old character to the new one, a column drops on them, the lens snaps over
+const tone=u=>(CC[u.d.m||u.k]||'90,160,255').split(',').map(v=>v/255);
+function swapFx(from,u){sfx('swap');const c=tone(u),C=c.map(v=>.08+v*v*2.6),hot=!!u.warn;if(from&&from.alive){trail(from.x,from.z,u.x,u.z,C);}ring(u.x,u.z,{c:C.map(v=>v*.7),s:6.5,d:.55});ring(u.x,u.z,{c:[1.2,1.4,1.8],s:2.6,d:.3});pillar(u.x,u.z,{c:C.map(v=>v*.42),s:.62,h:9,d:.6});light(u.x,1.4,u.z,new THREE.Color(...c).getHex(),6,.4);u.a.flash(...c.map(v=>.35+v*.65),.55);u.a.glow(...c.map(v=>v*.7));wait(.45).then(()=>{if(B&&u.alive&&!(u.rageT>0))u.a.glow(0,0,0);});for(let i=0;i<20;i++){const a=i*.314;part({x:u.x+Math.cos(a)*1.5,y:rnd(.1,1.6),z:u.z+Math.sin(a)*1.5,vx:-Math.cos(a)*4,vz:-Math.sin(a)*4,vy:1.2,l:.32,s:.2,r:C[0]*.5,gg:C[1]*.5,b:C[2]*.5,k:3});}
+  B.swT=B.st.t;B.snap=1;UI.swap(u,hot);selK=0;post.ca=1.1;to(post,{ca:0},.4);const d=B.zm??(B.zm=cam.dist);hold(cam,'dist');cam.dist=d*.84;to(cam,{dist:d},.55);if(B.auto&&!B.fast&&!hot){G.speed=.3;clearTimeout(B.slw);B.slw=setTimeout(()=>{if(B&&!B.over&&!B.paused)G.speed=B.sp;},260);}}
+
 export const party=()=>B?B.u.filter(u=>!u.team):[];
 // space bar: whoever is standing in danger, then whoever is hurt the most
 export function alarm(){const l=party().filter(u=>u.alive);const w=l.filter(u=>u.warn&&u!==B.sel)[0]||l.find(u=>u.warn)||l.slice().sort((a,b)=>a.hp/a.max-b.hp/b.max)[0];if(w)select(w);}
@@ -309,7 +316,7 @@ function orderCell(grp,cx,cz,said){if(cx<0||cz<0||cx>=map.w||cz>=map.h)return;if
 export function tap(px,py){if(!B||B.over||B.busy||B.cine||B.paused)return;const s=B.sel;if(B.aim){const id=B.aim,hit=over(px,py),c=hit?[hit.cx,hit.cz]:cellAt(px,py);B.aim=null;UI.cmd();if(c)cast(s,id,c[0],c[1]);return;}
   if(s&&s.rageT>0&&!B.all){UI.toast('폭주 중엔 말을 듣지 않아요','민트로 진정시키세요');return;}order(px,py);}
 export function pan(dx,dy){if(!B)return;B.px=clamp(B.px-dx*.02,-7,7);B.pz=clamp(B.pz-dy*.025,-6,6);}
-export function zoom(k){cam.dist=clamp(cam.dist*k,9,23);}
+export function zoom(k){hold(cam,'dist');cam.dist=clamp(cam.dist*k,9,23);if(B)B.zm=cam.dist;}
 export const cost=COST;
 
 export const inDanger=(c,u)=>hot(c,u);

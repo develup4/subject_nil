@@ -1,4 +1,5 @@
-// Auto battle is one invisible player with one hand. It may only do what a person can do: move the cursor, pick a character,
+// Auto battle is one invisible player with one hand, played like a professional: a few linked moves on one character, a beat,
+// then a decisive change to the next. Only danger breaks that rhythm. It may only do what a person can do: move the cursor, pick a character,
 // drag an order, press a button. So it has to choose what to look at, and that choice is what the viewer gets to watch.
 import {G,clamp,project} from './engine.js';
 import {map,cell} from './world.js';
@@ -12,7 +13,7 @@ export class Hand{
   drop(){const B=this.B;this.q=[];this.job=null;B.aim=null;B.drag=null;B.cur=null;this.from=null;this.e.classList.remove('down');}
   say(u,t){this.log[t]=(this.log[t]||0)+1;this.b.textContent=t;this.b.style.setProperty('--c',({riel:'#ffb0c4',fils:'#ffc890',filsA:'#ffc890',kisisA:'#dcb8ff'})[u.k]||'#bfe4ff');this.e.classList.add('t');this.sayT=1.1;}
   // ---- a small script of cursor moves. at: live screen position, then: what happens on arrival, till: hold until true
-  go(job,steps){this.job=job;this.q=steps;}
+  go(job,steps){this.job=job;this.q=steps;this.begin(job.u);}
   onU=u=>()=>{const p=project(u.x,.85*u.a.scale,u.z);return[p.x,p.y];};
   onC=(x,z)=>()=>{const c=cell(x,z),p=project(c[0],0,c[1]);return[p.x,p.y];};
   onE=f=>()=>{const e=f();if(!e||!e.isConnected)return[this.x,this.y];const r=e.getBoundingClientRect();return[r.x+r.width/2,r.y+r.height/2];};
@@ -21,6 +22,11 @@ export class Hand{
   drag(u,at,cellOf,act,till){return[{at:this.onU(u),then:()=>{this.click();if(this.B.sel!==u)this.A.select(u);this.from=this.onU(u);this.e.classList.add('down');this.B.drag={u,ai:1};}},{at,cur:cellOf,till,then:()=>{this.drop1();this.click();act();}}];}
   drop1(){this.from=null;this.B.drag=null;this.B.cur=null;this.B.aim=null;this.e.classList.remove('down');}
   btn(f,act,till){return{at:this.onE(f),till,then:()=>{this.click(f());act();}};}
+  // links inside a combo are quick; between characters there is a breath
+  tempo(){this.gap=this.B.sel===this.last?.12+Math.random()*.14:.2+Math.random()*.16;}
+  begin(u){if(this.last!==u){this.last=u;this.acts=0;this.held=this.B.st.t;}this.acts++;}
+  // restless clicks on the ground the character is already heading for
+  fidget(dt){const u=this.B.sel;if(!u||!u.alive||this.q.length)return;this.fz=(this.fz||0)-dt;if(this.fz>0)return;this.fz=.2+Math.random()*.26;const e=u.path.length?u.path[u.path.length-1]:u.order?[u.order.cx,u.order.cz]:[u.cx,u.cz],[x,y]=this.onC(e[0]+(Math.random()-.5)*.8,e[1]+(Math.random()-.5)*.8)();if(Math.hypot(x-this.x,y-this.y)>260)return;this.x+=(x-this.x)*.7;this.y+=(y-this.y)*.7;this.click();}
   // ---- the hand's own clock
   step(dt){const B=this.B,A=this.A;if(this.sayT>0&&(this.sayT-=dt)<=0)this.e.classList.remove('t');
     if(G.time-(B.userT??-9)<2.5){if(this.q.length)this.drop();this.e.style.opacity=0;return;}this.e.style.opacity=1;
@@ -28,8 +34,8 @@ export class Hand{
     {const h=B.u[0];if(B.mint>0&&h.alive&&h.hp<h.max*.26&&!(this.sip>B.st.t)&&(!this.job||this.job.k!=='mint')){this.sip=B.st.t+2;this.drop();this.plan();}}
     // someone is about to be hit: let go of whatever this was, and remember it
     if(!this.job||this.job.k!=='save'){const w=this.worst();if(w&&w.eta<(this.job?.72:1)){if(this.job&&this.job.k==='skill')this.resume={...this.job,t:B.st.t};const from=B.sel;this.drop();this.rescue(w);if(this.job){if(!this.home&&from!==w.u)this.home=from;this.gap=0;}}}
-    if(!this.q.length){this.job=null;this.gap-=dt;if(this.gap<=0){this.gap=.03+Math.random()*.07;this.plan();}else return this.draw();}
-    const s=this.q[0];if(s){const[X,Y]=s.at();if(s.k===undefined){s.k=0;s.x=this.x;s.y=this.y;s.d=clamp(Math.hypot(X-this.x,Y-this.y)/2900+.06,.08,.26)*(this.job&&this.job.k==='save'?.7:1);}
+    if(!this.q.length){this.job=null;this.gap-=dt;if(this.gap<=0){this.tempo();this.plan();}else{this.fidget(dt);return this.draw();}}
+    const s=this.q[0];if(s){const[X,Y]=s.at();if(s.k===undefined){s.k=0;s.x=this.x;s.y=this.y;s.d=clamp(Math.hypot(X-this.x,Y-this.y)/1750+.09,.13,.4)*(this.job&&this.job.k==='save'?.55:1);}
       s.k=Math.min(1,s.k+dt/s.d);const e=1-(1-s.k)**3,bow=Math.sin(e*Math.PI)*Math.min(26,Math.hypot(X-s.x,Y-s.y)*.09);this.x=s.x+(X-s.x)*e;this.y=s.y+(Y-s.y)*e-bow;if(s.cur)B.cur=s.cur();
       if(s.k>=1&&s.till&&(s.wait=(s.wait||0)+dt)>1.3)this.drop();else if(s.k>=1&&(!s.till||s.till())){this.q.shift();s.then&&s.then();}}
     this.draw();}
@@ -75,13 +81,15 @@ export class Hand{
     // casters keep their distance
     for(const u of free)if(BACK.has(u.k)&&us.length>1&&u.tp>160&&this.near([u.cx,u.cz])<=1&&!(u.kite>t)){const c=this.open(u,3,(c,d)=>Math.min(4,this.near(c))-d*.4);if(c&&this.near(c)>2){u.kite=t+4;u.order=null;this.say(u,'거리 벌리기');return this.go({k:'move',u},this.drag(u,this.onC(...c),()=>c,()=>A.orderCell([u],...c)));}}
     // the best skill anyone has right now; switching characters keeps the chain alive
-    let b=null;for(const u of free){if(u===this.saver||u.tp<380||u.back>t||u.fill)continue;const s=A.think(u,.62,q=>!A.SK[q].u);if(s){const stay=u.tp-A.SK[s[0]].tp<110&&B.pj.length?.25:0,v=s[3]+(u!==B.chU?.35:0)+(u===home?.5:0)+(u.fresh>t?.7:0)+(u.tp>850?.4:0)-stay;if(!b||v>b[1])b=[u,v,s];}}
+    let b=null;for(const u of free){if(u===this.saver||u.tp<380||u.back>t||u.fill)continue;const s=A.think(u,.62,q=>!A.SK[q].u);if(s){const stay=u.tp-A.SK[s[0]].tp<110&&B.pj.length?.25:0,v=s[3]+this.bond(u,us)+(u===home?.5:0)+(u.fresh>t?.7:0)+(u.tp>850?.4:0)-stay;if(!b||v>b[1])b=[u,v,s];}}
     if(b&&(b[1]>1||b[0].tp>780))return this.skill(b[0],b[2]);
+    {const u=B.sel;if(u&&u===this.last&&(this.acts||0)<3&&free.includes(u)&&!u.order&&!u.path.length&&!u.fill&&u!==this.saver&&u.tp>200&&u.tp<430&&!(u.jk>t)&&en.length){const d=this.near([u.cx,u.cz]),far=BACK.has(u.k)?3:2,c=d<=far&&this.open(u,1,(c)=>-Math.abs(this.near(c)-far));if(c){u.jk=t+3.5;this.say(u,'무빙');return this.go({k:'move',u},this.drag(u,this.onC(...c),()=>c,()=>A.orderCell([u],...c)));}}}
     // send someone in for a couple of blows on the target everybody is working on
-    const w=free.filter(u=>!u.order&&!u.path.length&&!u.fill&&u!==this.saver&&!(u.fell>t)&&u.tp>(BACK.has(u.k)&&us.length>1?760:430)).sort((a,b)=>(TANK.has(b.k)-TANK.has(a.k))*90+b.tp-a.tp)[0];
+    const w=free.filter(u=>!u.order&&!u.path.length&&!u.fill&&u!==this.saver&&!(u.fell>t)&&u.tp>(BACK.has(u.k)&&us.length>1?760:430)).sort((a,b)=>(TANK.has(b.k)-TANK.has(a.k))*90+b.tp-a.tp+(this.bond(b,us)-this.bond(a,us))*220)[0];
     if(w&&en.length){const g=en.slice().sort((a,b)=>this.want(a,w)-this.want(b,w))[0];this.say(w,this.focus===g&&us.length>1?'함께 치기':'공격');this.focus=g;return this.go({k:'hit',u:w},this.drag(w,this.onU(g),()=>[g.cx,g.cz],()=>{if(g.alive){A.orderFoe([w],g);w.oh=g.d.boss?2:1+(Math.random()*2|0);}}));}
     // nothing worth spending on: walk nobody, waste nothing
-    const idle=free.find(u=>u.hp<u.max*.85&&u.tp>700&&this.near([u.cx,u.cz])>4&&!B.pj.length);if(idle&&down<1)return rest(idle);this.gap=.1;}
+    const idle=free.find(u=>u.hp<u.max*.85&&u.tp>700&&this.near([u.cx,u.cz])>4&&!B.pj.length);if(idle&&down<1)return rest(idle);this.gap=.3;}
+  bond(u,us){if(us.length<2)return 0;const n=this.acts||0,mine=u===this.last;return mine?(n<2?1.6:n<3?.5:-1.1):(n>=2?.6:0);}
   want(q,w){return this.A.dist(q,w)*.5+q.hp/q.max*2.2-(q===this.focus?1.4:0)-(q.d.ai==='caster'||q.d.ai==='bomb'?1:0)-(q.stun>0?.8:0);}
   // stun or gather them just before the big one
   setup(u,free,s){const A=this.A;for(const q of free){if(q===u)continue;for(const id of['ice','quake'])if(this.can(q,id)){const k=A.think(q,.6,i=>i===id);if(k)return this.skill(q,k,'묶어 두기');}}return null;}
