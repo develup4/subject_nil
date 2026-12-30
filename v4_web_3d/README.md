@@ -1,0 +1,27 @@
+# Subject Nil 웹 3D 버전
+
+플레이: https://develup4.github.io/subject_nil/
+
+## 만들기
+
+```
+npm install
+pip install fonttools brotli
+npm run build        # dist/index.html, 캐릭터 파일은 dist/a/
+```
+
+`dist/`를 그대로 웹 서버에 올리면 됩니다.
+
+## 구성
+
+- `src/engine.js` 렌더링, 카메라, 배우의 이동·회전·시선
+- `src/model.js` 캐릭터 모델 읽기, 머리카락과 옷의 흔들림
+- `src/scenario.js` 시나리오 S1~S23과 연출
+- `src/battle.js` 실시간 전투
+- `src/world.js` 배경, `src/ui.js` `src/style.css` 화면
+- `char/` 캐릭터 의상을 만드는 스크립트. VRoid 샘플 VRM(CC0)을 `char/vrm/`에 넣고 `char/all.sh syu riel`처럼 실행합니다.
+- `tools/auto.mjs` 자동 완주, `tools/film.mjs` 장면 필름 (Playwright 필요)
+
+## 쓴 것
+
+캐릭터 기본 모델 VRoid 샘플 모델 (pixiv, CC0), three.js (MIT), Hahmlet·IBM Plex Sans KR (OFL 1.1)

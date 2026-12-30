@@ -1,0 +1,2 @@
+import fs from 'fs';import {MeshoptSimplifier as S} from 'meshoptimizer';await S.ready;
+const b=x=>{const d=fs.readFileSync(x);return d.buffer.slice(d.byteOffset,d.byteOffset+d.length)};const P=new Float32Array(b('/tmp/lp')),I=new Uint32Array(b('/tmp/li'));const t=Math.floor(I.length*+process.argv[2]/3)*3;const[r]=S.simplify(I,P,3,t,.02);fs.writeFileSync('/tmp/lo',Buffer.from(r.buffer,r.byteOffset,r.byteLength));

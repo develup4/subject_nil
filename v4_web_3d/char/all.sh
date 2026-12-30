@@ -1,0 +1,3 @@
+#!/bin/sh
+# usage: char/all.sh syu riel ...
+cd "$(dirname "$0")" && mkdir -p out && for k in "$@"; do python3 cast.py $k || echo FAIL $k; done; python3 pack.py "$@"
