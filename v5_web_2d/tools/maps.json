@@ -1,0 +1,12 @@
+[["house","house","indoor",{"rect":[-9,9,-7,8],"top":3.4,"in":1,"mo":{"pendant":1}}],
+["house0","house","indoor",{"rect":[-9,9,-7,8],"top":3.4,"in":1}],
+["housen","house","indoorNight",{"rect":[-9,9,-7,8],"top":3.4,"in":1}],
+["cabin","cabin","indoorNight",{"rect":[-7,7,-5,6],"top":3.4,"in":1}],
+["cemetery","cemetery","gray",{"rect":[-13,13,-11,12],"top":3}],
+["hilld","hill","dusk",{"rect":[-13,13,-11,11],"top":4}],["hilln","hill","night",{"rect":[-13,13,-11,11],"top":4}],["hill","hill","day",{"rect":[-13,13,-11,11],"top":4}],
+["market","market","day",{"rect":[-13,13,-7,10],"top":4}],
+["street","street","dusk",{"rect":[-12,12,-13,12],"top":4}],
+["harbor","harbor","day",{"rect":[-14,14,-10,8],"top":3,"mo":{"ship":1}}],["harbord","harbor","dusk",{"rect":[-14,14,-10,8],"top":3,"mo":{"ship":1}}],
+["plaza","plaza","day",{"rect":[-13,13,-8,10],"top":4}],["plazad","plaza","dusk",{"rect":[-13,13,-8,10],"top":4}],
+["forest","forest","forest",{"rect":[-14,14,-9,10],"top":4}],["forestn","forest","night",{"rect":[-14,14,-9,10],"top":4}],
+["mountain","mountain","memory",{"rect":[-13,13,-9,9],"top":4}]]
