@@ -5,7 +5,7 @@ src=''.join(open('src/'+f).read() for f in os.listdir('src'));txt=set(src)|set(m
 def rng(u):
     for a in u.split(','):
         p=a.strip()[2:].split('-');yield int(p[0],16),int(p[-1],16)
-def fam(pkg,name,ws):
+def fam(pkg,name,ws,txt=txt):
     o=''
     for w in ws:
         css=open(f'node_modules/@fontsource/{pkg}/{w}.css').read()
@@ -19,8 +19,8 @@ def fam(pkg,name,ws):
             o+=f"@font-face{{font-family:{name};font-weight:{w};src:url(data:font/woff2;base64,{base64.b64encode(open('/tmp/s.woff2','rb').read()).decode()});unicode-range:{u[1]}}}\n"
     return o
 k='/tmp/fcache';sig=str(hash(''.join(sorted(txt))))
-import hashlib;sig=hashlib.md5(''.join(sorted(txt)).encode()).hexdigest()
-if not(os.path.exists(k) and open(k).read(32)==sig): open(k,'w').write(sig+fam('hahmlet','Hah',[400,700])+fam('ibm-plex-sans-kr','Plex',[400,600]))
+import hashlib;sig=hashlib.md5((''.join(sorted(txt))+open('src/credits.js').read()).encode()).hexdigest()
+if not(os.path.exists(k) and open(k).read(32)==sig): open(k,'w').write(sig+fam('hahmlet','Hah',[400,700])+fam('ibm-plex-sans-kr','Plex',[400,600])+fam('iceland','Ice',[400],set(map(chr,range(33,127))))+fam('nanum-myeongjo','Myeong',[400],set(map(chr,range(33,127)))|set(re.sub(r'\s','',re.sub(r'//.*','',open('src/credits.js').read())))))
 fonts=open(k).read()[32:]
 subprocess.run(['npx','esbuild','src/main.js','--bundle','--minify','--format=iife','--target=es2020','--outfile=/tmp/w.js','--log-level=warning'],check=True)
 js=open('/tmp/w.js').read().replace('</script','<\\/script')
