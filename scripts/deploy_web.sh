@@ -16,9 +16,10 @@ git -C "$ROOT" fetch -q origin gh-pages
 git -C "$ROOT" worktree add -q --detach "$OUT/site" FETCH_HEAD
 trap 'git -C "$ROOT" worktree remove --force "$OUT/site"' EXIT
 cd "$OUT/site"
-mkdir -p a 2d/a
+mkdir -p a m 2d/a
 cp "$ROOT/v4_web_3d/dist/index.html" index.html
 cp "$ROOT"/v4_web_3d/dist/a/* a/
+cp "$ROOT"/v4_web_3d/dist/m/* m/
 cp "$ROOT/v5_web_2d/dist/index.html" 2d/index.html
 cp "$ROOT"/v5_web_2d/dist/a/* 2d/a/
 git add -A

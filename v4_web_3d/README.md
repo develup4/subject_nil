@@ -13,6 +13,30 @@
 | 위험한 동료 부르기 | 스페이스 | ! 표시가 뜬 인물 누르기 |
 | 모두 선택 | F | 모두 선택 |
 
+## 음악
+
+`music/`의 곡은 2004년 아마추어 게임 제작 사이트 창조도시(ACOC)가 공개한 음악 모음(ACOC RTP)에서 왔습니다. 저작권은 만든 분들에게 있습니다.
+
+| 파일 | 곡 | 만든 사람 | 원작에서 |
+|---|---|---|---|
+| battle | Chaos | Blood Moon (Ins. Mine) | 전투 |
+| credit | Lunar Tears | Blood Moon (Ins. Mine) | 크레딧 |
+| tension | Above Rubies | Rubie (Ins. Mine) | 집, 묘지 |
+| town | 출처 확인 못 함 | | 시장 |
+| panic | 출처 확인 못 함 | | 낯선 여행자 |
+| title | Sadness Theme | Team 1 | C++ 리메이크 타이틀 |
+| boss | The Goddess of Victory | Blood Moon (Ins. Mine) | |
+| resolve | Defiance Rhapsody | Blood Moon (Ins. Mine) | |
+| win, over | Symphony of Victory, Eternar Life | Blood Moon (Ins. Mine) | |
+| sad | The Sadness | Leidian (Ins. Mine) | |
+| fair | Songs from Flourish Town | Leidian (Ins. Mine) | |
+| dream, forest | In The Dream, Lights of Forest | Rubie (Ins. Mine) | |
+| happy, ice, night | Be Happy, Fairy of Ice, Lonely Hearts | M2U (Ins. Mine) | |
+| field | Traveller's Adventure | Mr^Lee (Ins. Mine) | |
+| cave | Ice Cave | KOS (Ins. Mine) | |
+| battle2 | Battle Theme | Shafkin | |
+| memory, dread | Sadness Theme (sunbi), Tension Theme | Team 3 | |
+
 ## 만들기
 
 ```

@@ -1,4 +1,5 @@
-// All music and sound effects are synthesised at run time.
+// Music: the tracks the 2003-2005 original used, plus others from the same collection (see README). Sound effects are synthesised;
+// SONG below is only a fallback for when a music file cannot be loaded.
 let ac,master,mus,sfxB,rev,cur=null,timer=0;export const vol={m:.55,s:.8};
 export function initAudio(){if(ac){if(ac.state!=='running')ac.resume();return;}try{ac=new(window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
   const cp=ac.createDynamicsCompressor();cp.threshold.value=-16;cp.ratio.value=5;cp.connect(ac.destination);master=ac.createGain();master.connect(cp);
@@ -7,8 +8,9 @@ export function initAudio(){if(ac){if(ac.state!=='running')ac.resume();return;}t
   noiseB=ac.createBuffer(1,ac.sampleRate,ac.sampleRate);const d=noiseB.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
   if(want)playBgm(want,true);}
 let noiseB,want=null;
-export function setVol(){if(!ac)return;mus.gain.setTargetAtTime(vol.m,ac.currentTime,.05);sfxB.gain.setTargetAtTime(vol.s,ac.currentTime,.05);}
-export function suspend(v){if(ac)v?ac.suspend():ac.resume();}
+export function setVol(){if(!ac)return;if(vol.m&&!cur&&want)playBgm(want,true);if(!vol.m)stop();mus.gain.setTargetAtTime(vol.m,ac.currentTime,.05);sfxB.gain.setTargetAtTime(vol.s,ac.currentTime,.05);}
+export function suspend(v){if(!ac)return;v?ac.suspend():ac.resume();if(cur&&cur.e){if(v)cur.e.pause();else if(!cur.e.ended){const r=cur.e.play();r&&r.catch(()=>{});}}}
+export const nowPlaying=()=>cur&&{k:cur.k||'synth',t:cur.e?cur.e.currentTime:-1,paused:cur.e?cur.e.paused:false,err:cur.e&&cur.e.error&&cur.e.error.code};
 const f=m=>440*Math.pow(2,(m-69)/12);
 function voice(out,t,m,d,g,o={}){const a=ac.createGain(),l=ac.createBiquadFilter();l.type='lowpass';const at=o.a??.01,rl=o.r??.15;l.frequency.setValueAtTime(o.f0??o.f??2400,t);if(o.f0)l.frequency.exponentialRampToValueAtTime(o.f??600,t+d*.8);l.Q.value=o.q??.6;a.gain.setValueAtTime(0,t);a.gain.linearRampToValueAtTime(g,t+at);if(o.pl)a.gain.exponentialRampToValueAtTime(.0008,t+d+rl);else{a.gain.setValueAtTime(g,t+Math.max(at,d-.02));a.gain.linearRampToValueAtTime(0,t+d+rl);}
   for(const dt of o.det||[0]){const s=ac.createOscillator();s.type=o.w||'triangle';s.frequency.value=f(m);s.detune.value=dt;if(o.vib){const v=ac.createOscillator(),vg=ac.createGain();v.frequency.value=5;vg.gain.setValueAtTime(0,t);vg.gain.linearRampToValueAtTime(o.vib,t+.35);v.connect(vg);vg.connect(s.detune);v.start(t);v.stop(t+d+rl);}s.connect(l);s.start(t);s.stop(t+d+rl+.02);}
@@ -34,7 +36,15 @@ const SONG={
  sea:{b:80,t:[['pad','d3/f+3/a3:12 g2/d3/b3:12 e3/g3/b3:12 a2/e3/c+4:12 b2/d3/f+3:12 g2/d3/b3:12 a2/e3/a3:12 d3/f+3/a3:12',.8],['harp',arp(['d4/f+4/a4','g3/b3/d4','e4/g4/b4','a3/c+4/e4','b3/d4/f+4','g3/b3/d4','a3/c+4/e4','d4/f+4/a4'],'012121',2),.6],['flute','a5:6 f+5:4 e5:2 d5:6 b4:6 g5:6 f+5:4 e5:2 c+5:10 .:2 d5:6 c+5:4 b4:2 b4:4 d5:2 g5:6 f+5:4 e5:2 c+5:6 d5:10 .:2',.8]]}
 };
 for(const k in SONG){const s=SONG[k];s.t=s.t.map(([i,n,g])=>[INS[i],parse(n),g]);s.len=Math.max(...s.t.map(x=>x[1].len));}
-export function playBgm(n,force){if(want===n&&!force)return;want=n;if(!ac)return;if(cur){const c=cur;clearInterval(timer);c.g.gain.setTargetAtTime(0,ac.currentTime,.35);setTimeout(()=>c.g.disconnect(),2500);cur=null;}if(!n)return;
+// file: [gain to level the loudness, loop end in seconds, 1 = play once, synth fallback]
+const FILE={title:[1],battle:[.52],battle2:[.82],boss:[.78,205.5],resolve:[.76],tension:[.88],panic:[1.5,147],dread:[.8,206],town:[1],fair:[.48,152],field:[.68,0,0,'sea'],forest:[.94,145.5,0,'town'],cave:[.78,0,0,'tension'],ice:[.53,146,0,'title'],night:[1.05,166,0,'sea'],happy:[1.05,145,0,'comic'],memory:[1.1,163],sad:[.75,121,0,'memory'],dream:[1.6,162,0,'memory'],credit:[1.15],win:[.55,0,1,'title'],over:[.7,0,1,'memory']};
+const PLAY=[];const HUSH='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=';
+// two players so that tracks can cross-fade; both are started once inside the first tap, which phones require
+function players(){for(let i=0;i<2;i++){const e=new Audio();e.preload='auto';e.playsInline=true;const g=ac.createGain();g.gain.value=0;ac.createMediaElementSource(e).connect(g);g.connect(mus);const p={e,g,k:null};e.ontimeupdate=()=>{const F=FILE[p.k];if(F&&F[1]&&!F[2]&&e.currentTime>F[1])e.currentTime=0;};e.onended=()=>{if(p===cur&&want==='win')playBgm('title');};e.onerror=()=>{if(p.k&&p===cur){const k=p.k;p.k=null;cur=null;synth(FILE[k][3]||k);}};e.src=HUSH;const r=e.play();r&&r.catch(()=>{});PLAY.push(p);}}
+const stop=()=>{if(!cur)return;const c=cur;cur=null;if(c.e){const k=c.k;c.g.gain.cancelScheduledValues(ac.currentTime);c.g.gain.setTargetAtTime(0,ac.currentTime,.3);setTimeout(()=>{if(c!==cur&&c.k===k){c.e.pause();c.k=null;}},1600);}else{clearInterval(timer);c.g.gain.setTargetAtTime(0,ac.currentTime,.35);setTimeout(()=>c.g.disconnect(),2500);}};
+export function playBgm(n,force){if(want===n&&!force)return;want=n;if(!ac)return;const old=cur;stop();if(!n||!vol.m)return;const F=FILE[n];if(!F||window.ASSETS||!window.Audio)return synth(F&&F[3]||n);
+  if(!PLAY.length)players();const p=PLAY.find(p=>p!==old&&!p.k)||PLAY.find(p=>p!==old);cur=p;p.k=n;p.e.loop=!F[2];p.e.src='m/'+n+'.mp3';p.g.gain.cancelScheduledValues(ac.currentTime);p.g.gain.setValueAtTime(0,ac.currentTime);p.g.gain.setTargetAtTime(F[0],ac.currentTime+.1,.35);const r=p.e.play();r&&r.catch(()=>{});}
+function synth(n){if(!SONG[n])return;
   const s=SONG[n],g=ac.createGain();g.gain.value=0;g.gain.setTargetAtTime(1,ac.currentTime,.4);g.connect(mus);cur={g};const st=60/s.b/4;let t0=ac.currentTime+.12,p=0;
   const tick=()=>{if(ac.state!=='running')return;if(t0+p*st<ac.currentTime-1)t0=ac.currentTime+.1-p*st;while(t0+p*st<ac.currentTime+.45){const t=t0+p*st;for(const[ins,nt,gg]of s.t){const q=p%nt.len;for(const e of nt)if(e[0]===q)for(const m of e[1])ins(g,t,m,e[2]*st*.96,gg);}if(s.d){const c=s.d[0][p%s.d[0].length];if(DR[c]){const v=ac.createGain();v.gain.value=s.d[1];v.connect(g);DR[c](v,t);}if(s.d[1]>.8&&p%(s.len)===0)DR.c(g,t);}p++;}};tick();timer=setInterval(tick,110);}
 const rl={};

@@ -253,7 +253,7 @@ async function run(cfg){
   B={u:[],dz:[],pj:[],lv:cfg.lv||0,df:(q=>opt.help||opt.auto||cfg.allies.length<2?q:[q[0],q[1]*.84])(DIFF[opt.diff]||DIFF.normal),mint:3,st:{t:0,dodge:0,parry:0,kill:0,use:{},cmd:0,chain:0},chain:0,chT:-9,chU:null,sel:null,all:false,auto:opt.auto,sp:1,blk:new Set((map.block||[]).map(q=>q+'')),px:0,pz:0,noRage:!!cfg.noRage,over:false,tauntT:0,cfg,fast:opt.fast};if(!tiles)initTiles();tiles.visible=grid.visible=true;grid.scale.set(map.w,1,map.h);grid.position.set(0,.03,map.oz);grid.material.uniforms.s.value.set(map.w,map.h);
   cfg.allies.forEach(([k,x,z])=>B.u.push(new Unit(k,x,z,0)));B.sel=B.u[0];cam.yaw=0;cam.raw=0;hold(cam,'x','y','z','dist','pitch','yaw');cam.fov=30;cam.pitch=.76;cam.dist=view.portrait?16:17;cam.x=B.sel.x;cam.z=B.sel.z-1;cam.y=.6;post.fade=0;
   let wave=0;const next=()=>{const w=cfg.waves[wave++];for(const[k,x,z]of w)spawn(k,null,x,z);UI.obj(cfg.goal||'적을 모두 물리치세요',wave,cfg.waves.length);};
-  playBgm(cfg.bgm||'battle');UI.battle(true,B);post.dof=1;post.ap=.2;post.focus=null;post.ink=0;next();const bs=B.u.find(u=>u.d.boss);if(bs)UI.boss(bs);
+  playBgm(cfg.bgm||(cfg.lv>8?'battle2':'battle'));UI.battle(true,B);post.dof=1;post.ap=.2;post.focus=null;post.ink=0;next();const bs=B.u.find(u=>u.d.boss);if(bs)UI.boss(bs);
   B.busy=true;await UI.banner(cfg.title||'전투');B.busy=false;
   if(cfg.tut)tutorial(cfg);else if(cfg.allies.length>1&&!opt.crew&&!opt.auto)crewTutorial();
   return new Promise(res=>{let done=false;const T=dt=>{if(!B||done)return;if(B.paused)return;
@@ -265,8 +265,8 @@ async function run(cfg){
       const hero=B.u[0];const en=B.u.some(u=>u.alive&&u.team);
       if(!hero.alive){done=true;fin(false);}else if(!en&&!B.cine){if(wave<cfg.waves.length){next();UI.toast('적 증원!',wave+' / '+cfg.waves.length);sfx('charge');}else{done=true;fin(true);}}};
     async function fin(win){B.over=true;B.aim=null;G.updaters.delete(T);B.dz=[];B.pj=[];tiles.count=0;for(const u of B.u){u.a.walking=false;u.a.glow(0,0,0);u.path=[];}G.speed=win?.35:.5;await wait(.35);G.speed=1;to(post,{red:0},.5);await wait(.7);UI.battle(false);tiles.visible=grid.visible=false;
-      if(win){playBgm('title');for(const u of B.u)if(!u.team&&u.alive){u.a.dir=0;}{const h=B.u[0];h.a.stop();h.a.lean=0;h.a.pose='stand';h.a.dir=0;to(cam,{x:h.x,z:h.z,y:1,dist:6.5,pitch:.22,yaw:.3},1.1);post.ap=.7;}for(const u of B.u)if(!u.team&&u.alive&&u.k!=='syu')u.a.pose='victory';sfx('get');await UI.result(B.st,cfg);}
-      else{await UI.lose();}
+      if(win){playBgm('win');for(const u of B.u)if(!u.team&&u.alive){u.a.dir=0;}{const h=B.u[0];h.a.stop();h.a.lean=0;h.a.pose='stand';h.a.dir=0;to(cam,{x:h.x,z:h.z,y:1,dist:6.5,pitch:.22,yaw:.3},1.1);post.ap=.7;}for(const u of B.u)if(!u.team&&u.alive&&u.k!=='syu')u.a.pose='victory';sfx('get');await UI.result(B.st,cfg);}
+      else{playBgm('over');await UI.lose();}
       for(const u of B.u)u.el.remove();const st=B.st;const pos=B.u.filter(u=>!u.team).map(u=>[u.x,u.z]);B=null;post.dof=1;post.ap=.42;cam.yaw=0;cam.pitch=.5;cam.dist=14;for(const a of[...G.actors])a.remove();res(win?{...st,pos}:null);}
     G.updaters.add(T);B.T=T;});
 }
