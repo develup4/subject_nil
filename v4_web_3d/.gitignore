@@ -1,0 +1,7 @@
+node_modules
+one/
+shots/
+char/out/
+char/vrm/
+__pycache__/
+dist/index.html

@@ -1,0 +1,6 @@
+// contact sheet: node tools/film.mjs <ch> <seconds|text to start after> <seconds> <stepSec> <out> [choice]
+import {open} from './h.mjs';const[c,t0,dur,st,out,ch='0']=process.argv.slice(2);const{b,p}=await open({w:640,h:300});await p.evaluate(c=>{Object.assign(SN.opt,{fast:true,auto:true,diff:'easy',qs:1});window.LN=0;SN.play(c)},+c);let n=0;
+const tick=(s,hold,until)=>p.evaluate(async([s,H,U,ch])=>{const q=s=>document.querySelector(s);let k=0,bt=0;for(;k<s*30;k++){const B=SN.B;if(B)k--;if(++bt>900)return'';SN.step(1/30);await 0;await 0;await 0;await 0;if(q('#over').classList.contains('v'))q('#over .slip').click();if(q('#choice').classList.contains('v'))q('#choice').children[ch].click();if(q('#card').classList.contains('v')||q('#item').style.display==='flex')TAP();if(q('#dlg').classList.contains('v')){if(U&&q('#dt').textContent.includes(U))return'hit';if(++window.LN>H*30){TAP();window.LN=0;}}else window.LN=0;}return'';},[s,hold,until,+ch]);
+if(isNaN(+t0)){const z=Date.now();while(Date.now()-z<150000){if(await tick(3,.1,t0)==='hit')break;await p.waitForTimeout(4);}}else for(let T=0;T<+t0;T+=.5){await tick(.5,.2);await p.waitForTimeout(4);}
+for(let u=0;u<+dur;u+=+st){await tick(+st,.7);await p.waitForTimeout(5);await p.shot(`f_${out}_${String(n++).padStart(2,'0')}`);if(p.errs.length)break;}
+console.log(out,n,p.errs.length,p.errs.slice(0,2));await b.close();
