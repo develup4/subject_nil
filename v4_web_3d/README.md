@@ -16,7 +16,7 @@ npm run build        # assets/를 dist/a/로 복사하고 dist/index.html을 만
 
 - `src/engine.js` 렌더링, 카메라, 배우의 이동·회전·시선
 - `src/model.js` 캐릭터 모델 읽기, 머리카락과 옷의 흔들림
-- `src/scenario.js` 시나리오 S1~S23과 연출
+- `src/scenario.js` 시나리오와 연출. S1~S23은 원작, 3화부터는 새로 쓴 이야기
 - `src/battle.js` 실시간 전투
 - `src/world.js` 배경, `src/ui.js` `src/style.css` 화면
 - `assets/` 게임에 들어가는 캐릭터 모델

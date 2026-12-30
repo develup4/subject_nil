@@ -182,6 +182,31 @@ def roman():
     c.add(sheet(36,10,crown,one('head')),cloth(np.ones((64,64,3))*NV,np.ones((64,64))*.85))
     def brim(u,v):a=u*2*pi;t=math.cos(a*3);r=1+v*(.62+.10*t);up=v*v*(.095-.075*t);return[math.sin(a)*.128*r,h[1]+.128+up,h[2]-.012+math.cos(a)*.142*r]
     im=cloth(np.ones((128,512,3))*NV,np.ones((128,512))*.8);u,v=grid(128,512);im=mix(im,GD,v>.88);c.add(sheet(48,6,brim,one('head')),im);c.add(box(0,h[1]+.182,h[2]+.168,.05,.05,.012,'head'),metal(64,64,'#e8bc58','#fff0c0',.14));c.meta['wide']=1.05;export(c,1.0)
+def fils():
+    c=C('fils','m',2048);BR,TQ,GD,SH_,DK=map(hx,('#6b2f2c','#2f9a94','#e0b050','#efe2c8','#2c2430'))
+    def sc(r,P,N):
+        x,y,z=P[...,0],P[...,1]-1.545,P[...,2];q=(x-.034)+(y-.012)*.55;return mix(facehair(r,P,N,'#6a4a30',.22),hx('#b8604c'),(np.abs(q)<.0016)&(y>-.016)&(y<.040)&(z>.03))
+    face(c,('#3a2410','#c07a28','#ffd890'),'#7a5228','#eebf9a',browk=1.35,browt=.14,def_=jaw(.05),paint=sc)
+    hair(c,S,hs('#5a3416','#b07a3a','#dcae68','#fff0c0'),st=.75,sc=1.02)
+    body(c,lambda q,t:((q[:,1]>1.36)&(np.abs(q[:,0])<.11)&(q[:,1]<1.56))|(np.abs(q[:,0])>.55),lambda a,P,N:np.where(((np.abs(P[...,0])>.5)&(np.abs(P[...,0])<.66))[...,None],leather_like(a),np.clip(a*hx('#eebf9a')/np.array([.975,.885,.8]),0,1)),512)
+    p=hoodie()
+    def paint(P,N,a):
+        x,y,z=P[...,0],P[...,1],P[...,2];ax=np.abs(x);r=a*BR;e=neckline(P,.085,1.45,.44);r=mix(r,SH_,(z>0)&(e<0)&(ax<.10));r=mix(r,SH_*.72,(z>0)&(np.abs(ax-.002-.022*np.clip((y-1.22)/.2,0,1))<.0022)&(e<0)&(y>1.12));r=mix(r,GD,(z>0)&(np.abs(e-.004)<.005)&(ax<.12))
+        r=mix(r,DK,(ax>.505)&(ax<.60));r=mix(r,GD,(np.abs(ax-.505)<.004)|(np.abs(ax-.60)<.004));r=mix(r,hx('#f08aa0'),(np.abs(ax-.30)<.011)&(x>0));return r
+    garment(c,p,paint,1024);pants(c,'#3a4258',cut=.43);boots(c,'#4a2c1e',.47,'#6b4230','#22140e')
+    coat(c,1.085,.36,(.130,.114),(.27,.26),'#6b2f2c','#e0b050',.34,K=10,Rw=3,n=10,tw=.03,H=640,pat='wave')
+    belt(c,1.065,.133,.117,.085,'#2f9a94',None,.01);belt(c,1.005,.142,.126,.035,'#3a2418','#e0b050',.008)
+    for i,(l,x) in enumerate(((.40,-.085),(.32,-.115))):
+        fp=lambda u,v,x=x,l=l:[x+(u-.5)*2*(.022+.016*v)-.02*v,1.05-l*v,.135+.05*v];g=hang(c,f'sa{i}_','hips',fp,1,3,4,8,.2,.35,.3,.02,col='legs');c.add(g,panel(96,384,'#2f9a94','#f0e0b0',.03,'b',2,20+i))
+    y=c.y('neck');mantle(c,(y+.055,y+.03,y-.01,y-.045),((.090,.090),(.108,.102),(.118,.108),(.150,.118)),'#6b2f2c','#e0b050',n=6,tw=.12);export(c,1.03)
+def leather_like(a):return cloth(np.ones_like(a)*hx('#3a2418'),shade(a@[.3,.59,.11],.62,.95))
+def pirate():
+    c=simple('pirate',1,iris=('#201c18','#5c5040','#b8a888'),brow='#2a1c14',skin='#c98f68',jaw=.10,bk=1.9,bt=.16,fp=lambda r,P,N:facehair(r,P,N,'#2c1e16',.5))
+    p=hoodie(waist=.10,arm=.95,cut=0)
+    def paint(P,N,a):
+        x,y,z=P[...,0],P[...,1],P[...,2];ax=np.abs(x);k=y/.052;r=a*hx('#e8dcc4');r=mix(r,hx('#3f6a86'),((k-np.floor(k))<.42)&(ax<.20));k2=ax/.052;r=mix(r,hx('#3f6a86'),((k2-np.floor(k2))<.42)&(ax>=.20));vest=(ax<.17)&~((z>0)&(neckline(P,.10,1.46,.60)<0));r=mix(r,a*hx('#4c3a30'),vest);r=mix(r,hx('#8a6a40'),(np.abs(ax-.17)<.004));return r
+    garment(c,p,paint,768);pants(c,'#5a4a44',cut=.36);boots(c,'#2c221c',.36,'#40322a');belt(c,1.055,.150,.132,.08,'#a8442f',None,.008);belt(c,1.0,.150,.132,.03,'#2c1c14','#b8a070',.008)
+    headwrap(c,'#a8442f','#6e2a1e',1.05);export(c,.99)
 def man1():
     c=simple('man1',1,iris=('#3a2416','#7e5636','#d8b088'),brow='#6a4224',skin='#f0c9a8',hair=(S,hs('#4a2a14','#8e5c34','#c08c58','#f0d0a4'),dict(st=1.)));p=hoodie(waist=.12,arm=.9,cut=0);GN=hx('#5f9474')
     def paint(P,N,a):x,y,z=P[...,0],P[...,1],P[...,2];ax=np.abs(x);r=a*hx('#f0e4c8');r=mix(r,GN,(ax<.16)&~((z>0)&(neckline(P,.07,1.45,.25)<0)));r=mix(r,GN*.6,np.abs(ax-.16)<.003);return r
