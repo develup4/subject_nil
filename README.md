@@ -5,3 +5,6 @@
 - 캐릭터 기본 모델: VRoid 샘플 모델 (pixiv, CC0). 의상과 색은 이 게임에 맞게 새로 만들었습니다.
 - 글꼴: Hahmlet, IBM Plex Sans KR (SIL OFL 1.1)
 - three.js (MIT)
+
+- 3D 버전: https://develup4.github.io/subject_nil/
+- 2D 턴제 버전: https://develup4.github.io/subject_nil/2d/ (three.js를 쓰지 않습니다)
