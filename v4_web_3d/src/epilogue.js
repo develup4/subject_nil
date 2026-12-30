@@ -1,68 +1,55 @@
-// 크레딧이 끝난 뒤의 짧은 영화. 엔딩 '이름'은 함께 맞는 세 번째 봄, 엔딩 '무제'는 서로를 잊은 두 사람이 다시 만나는 날
+// 엔딩 '이름'의 후일담: 함께 맞는 세 번째 봄. 두 사람은 싸울 때와 다른 옷을 입는다. 엔딩 '무제'의 후일담은 reunion.js
 import {G,cam,post,to,hold,tween,part,burst,light,rnd,THREE,wait as W} from './engine.js';
 import {UI} from './ui.js';import {sfx,playBgm} from './audio.js';
+import {reunion} from './reunion.js';
 import {A,stage,clear,out,inn,cine,KEYS} from './scenario.js';
 const cut=(o,p,t=8,e=k=>k)=>{hold(cam,...KEYS);cam.raw=1;Object.assign(cam,{fov:30,...o});post.focus=null;return to(cam,p,t,e);};
-const SY='#a9d0ff',RI='#ffb9cb',NIL='#8ff0cf';
-let me='슈린츠';const s=(a,t,d)=>{const n=a.k==='syu'?me:'리엘';if(!G.skip)a.talk=Math.min(3.4,t.replace(/[.\s]/g,'').length*.07);return UI.sub(n,t,{c:a.k==='syu'?(me==='□'?NIL:SY):RI,p:a.k,d}).then(()=>{a.talk=0;});},note=(t,d)=>UI.sub('',t,{note:1,d});
+const SY='#a9d0ff',RI='#ffb9cb';
+const me='슈린츠';const s=(a,t,d)=>{const n=a.k==='syu2'?me:'리엘';if(!G.skip)a.talk=Math.min(3.4,t.replace(/[.\s]/g,'').length*.07);return UI.sub(n,t,{c:a.k==='syu2'?SY:RI,p:a.k.slice(0,-1),d}).then(()=>{a.talk=0;});},note=(t,d)=>UI.sub('',t,{note:1,d});
 // ---- props and small acting
 const book=a=>{const g=new THREE.Group(),m=(c,e=0)=>new THREE.MeshStandardMaterial({color:c,roughness:.8,emissive:c,emissiveIntensity:e}),cv=m(0x2f5cc0,.12),pp=m(0xf6efdc,.18);for(const d of[-1,1]){const h=new THREE.Group(),c=new THREE.Mesh(new THREE.BoxGeometry(.125,.012,.18),cv),p=new THREE.Mesh(new THREE.BoxGeometry(.115,.016,.168),pp);c.position.set(d*.0635,0,0);p.position.set(d*.06,.012,0);h.add(c,p);h.rotation.z=d*.2;g.add(h);}g.userData.pose=()=>{const L=a.r.b.handL.getWorldPosition(new THREE.Vector3()),R=a.r.b.handR.getWorldPosition(new THREE.Vector3());g.position.copy(L).lerp(R,g.userData.k??.42);g.position.y+=.045;g.rotation.set(g.userData.rx??.55,a.yaw,0,'YXZ');};g.traverse(q=>{q.castShadow=true;});return g;};
-const blush=a=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),q=x.createRadialGradient(32,32,2,32,32,31);q.addColorStop(0,'rgba(255,70,80,1)');q.addColorStop(.5,'rgba(255,86,94,.55)');q.addColorStop(1,'rgba(255,110,110,0)');x.fillStyle=q;x.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c),m=new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4});const f=a.k==='riel';for(const d of[-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.044,.024),m);p.position.set(d*.040,.036,f?.0955:.0985);p.rotation.y=d*.42;p.renderOrder=2;a.r.b.head.add(p);}return(v,t=.8)=>to(m,{opacity:v},t);};
+const blush=a=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),q=x.createRadialGradient(32,32,2,32,32,31);q.addColorStop(0,'rgba(255,70,80,1)');q.addColorStop(.5,'rgba(255,86,94,.55)');q.addColorStop(1,'rgba(255,110,110,0)');x.fillStyle=q;x.fillRect(0,0,64,64);const t=new THREE.CanvasTexture(c),m=new THREE.MeshBasicMaterial({map:t,transparent:true,opacity:0,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4});const f=a.k==='riel2';for(const d of[-1,1]){const p=new THREE.Mesh(new THREE.PlaneGeometry(.044,.024),m);p.position.set(d*.040,.036,f?.0955:.0985);p.rotation.y=d*.42;p.renderOrder=2;a.r.b.head.add(p);}return(v,t=.8)=>to(m,{opacity:v},t);};
 const fixTo=(a,f,t=1)=>{const o=a.fix||(a.fix={}),b=a.r.b,st={};for(const k in f){o[k]=o[k]||[b[k].rotation.x,b[k].rotation.y,b[k].rotation.z];st[k]=[...o[k]];}return tween(t,k=>{for(const n in f)o[n]=f[n].map((v,i)=>st[n][i]+(v-st[n][i])*k);});};
-const head=a=>a.r.b.head.getWorldPosition(new THREE.Vector3());
-const tears=(a,n=5)=>{if(G.skip)return;let i=0;const f=()=>{if(i++>=n||!G.actors.has(a))return;const h=head(a),q=a.yaw+(a.hy||0),d=i%2?1:-1;part({x:h.x+Math.sin(q)*.09+Math.cos(q)*.036*d,y:h.y+.035,z:h.z+Math.cos(q)*.09-Math.sin(q)*.036*d,vy:-.22,l:1.1,s:.03,r:.9,gg:1.3,b:2,k:3});W(.5).then(f);};f();};
 const petals=(x,z,n=60,p=1)=>{if(!G.skip)for(let i=0;i<n;i++)part({x:x+rnd(-5,3),y:rnd(.2,2.6),z:z+rnd(-3,3),vx:rnd(1.2,3)*p,vy:rnd(-.2,.7),vz:rnd(-.6,.6),l:rnd(2.4,4.6),s:rnd(.05,.1),r:rnd(1,1.2),gg:rnd(1,1.25),b:rnd(1.05,1.3),k:4,w:rnd(6),fi:1,rv:rnd(-4,4)});};
 const SIT={legL:[-1.02,0,.05],shinL:[1.0,0,0],legR:[-1.06,0,-.05],shinR:[1.05,0,0]},HOLD={armL:[-.78,0,.10],foreL:[-1.02,0,-.42],armR:[-.74,0,-.06],foreR:[-1.02,0,.40],spine:[.10,0,0],head:[.24,0,0]};
-let live=[];const every=f=>{G.updaters.add(f);live.push(f);};
-function pair(sx=-.27,rx=.27){const y=A(me,'syu',sx,-1.12,0),r=A('리엘','riel',rx,-1.12,0);for(const a of[y,r]){a.pose='sit';a.yaw=a.aim=0;}hush(y,r);return[y,r];}
+let shut=null,live=[];const every=f=>{G.updaters.add(f);live.push(f);};
+function pair(sx=-.27,rx=.27){const y=A(me,'syu2',sx,-1.12,0),r=A('리엘','riel2',rx,-1.12,0);for(const a of[y,r]){a.pose='sit';a.yaw=a.aim=0;}hush(y,r);r.r.sp.fat=1.3;return[y,r];}
 const hush=(...l)=>{for(const a of l){a.arm(false);for(const w of[a.r.w,a.r.sh])if(w)w.visible=false;}};
 const sit=a=>{a.path=null;a.z=-1.12;a.pose='sit';a.aim=0;a.free=0;};
 function hold_(r){const b=book(r);r.g.parent.add(b);const f=()=>{if(!G.actors.has(r)){b.removeFromParent();G.updaters.delete(f);return;}b.userData.pose();};G.updaters.add(f);f();return b;}
 const scribble=(r,on)=>{r.wr=on;if(r.wf)return;r.wf=1;every(()=>{if(!r.fix||!r.wr)return;const t=G.time*9;r.fix.foreR=[HOLD.foreR[0]+Math.sin(t)*.05,0,HOLD.foreR[2]+Math.sin(t*.37)*.07];r.fix.handR=[.2+Math.sin(t*1.3)*.08,0,0];});};
-// one head on one shoulder
-const lean=(y,r,t=1.6)=>Promise.all([fixTo(r,{spine:[.07,0,.15],head:[.03,-.12,.40]},t),fixTo(y,{spine:[.05,0,-.03],head:[.05,.12,-.15]},t*1.2)]);
+// one line down the cheek, slowly
+const streak=(a,d=-1,t=2.4)=>{const f=a.k==='riel2',m=new THREE.MeshBasicMaterial({color:new THREE.Color(1.25,1.4,1.6),transparent:true,opacity:.78,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6}),g=new THREE.Group(),l=new THREE.Mesh(new THREE.PlaneGeometry(.0042,1).translate(0,-.5,0),m),o=new THREE.Mesh(new THREE.CircleGeometry(.0048,12),m);g.add(l,o);g.position.set(d*.034,.050,f?.0985:.1010);g.rotation.y=d*.30;l.renderOrder=o.renderOrder=3;a.r.b.head.add(g);return tween(t,k=>{const L=.002+.042*k;l.scale.y=L;o.position.y=-L;o.scale.y=1.35;},k=>k*k);};
+// a folded handkerchief in the right hand
+const cloth=a=>{const m=new THREE.Mesh(new THREE.BoxGeometry(.075,.012,.075),new THREE.MeshStandardMaterial({color:0xfffaf0,roughness:.9,emissive:0xfff4e0,emissiveIntensity:.15}));m.castShadow=true;a.g.parent.add(m);const f=()=>{if(!G.actors.has(a)||a.noCloth){m.removeFromParent();G.updaters.delete(f);return;}m.position.copy(a.r.b.handR.getWorldPosition(new THREE.Vector3()));m.position.y+=.012;m.position.x-=.05;m.position.z+=.03;m.rotation.set(.35,.5,.1);};G.updaters.add(f);f();};
+// his hands on his knees, hers folded on the closed book (angles: tools/hands.mjs 2)
+const HY={armL:[-0.16,-0.013,-0.083],foreL:[-1.105,-1.404,-0.236],handL:[0.017,-0.289,0.587],armR:[-0.098,0.194,0.036],foreR:[-0.993,1.159,-0.012],handR:[0.062,0.362,-0.633]},
+ HR={armL:[-0.076,-0.363,0.145],foreL:[-1.207,-0.819,-0.137],handL:[-0.82,-0.494,0.102],armR:[-0.65,0.655,-0.448],foreR:[-1.123,0.441,1.348],handR:[0.057,0.552,-1.01]};
+const SP=[.05,0,-.03];
 export async function epilogue(kind){
-  G.skip=false;G.tears=0;UI.log.length=0;me=kind==='nil'?'□':'슈린츠';document.getElementById('ui').classList.add('film');post.fade=1;const adv=UI.adv;UI.adv=true;
-  try{await(kind==='nil'?again:third)();await dusk(kind);}finally{UI.adv=adv;for(const f of live)G.updaters.delete(f);live=[];document.getElementById('ui').classList.remove('film');cam.raw=0;UI.sub();await out(1.2);G.skip=false;cine(false);clear();playBgm(null);}}
+  if(kind==='nil')return reunion();
+  G.skip=false;G.tears=0;UI.log.length=0;document.getElementById('ui').classList.add('film');post.fade=1;const adv=UI.adv;UI.adv=true;
+  try{await third();await dusk();}finally{UI.adv=adv;for(const f of live)G.updaters.delete(f);live=[];document.getElementById('ui').classList.remove('film');cam.raw=0;UI.sub();await out(1.2);G.skip=false;cine(false);clear();shut?.removeFromParent();shut=null;playBgm(null);}}
 const field=async(o={})=>{await stage('mint','spring',{d:12,log:1,far:1,...o});cam.raw=1;};
 // ===================================================================== 이름: 세 번째 봄
 async function third(){
-  await field({bgm:'dream'});let[y,r]=pair(-.27,.27);const by=blush(y),br=blush(r);y.pose='crouch';y.x=-2.2;y.z=.5;y.yaw=y.aim=-2.5;y.fix={armR:[-1.25,0,.1],foreR:[-.2,0,0],head:[.18,0,0]};r.fix={...SIT,...HOLD};const b=hold_(r);scribble(r,1);
-  cut({x:-1,y:4.6,z:-3,dist:17,pitch:.16,yaw:.75,fov:32},{x:-.95,y:1.0,z:-.4,dist:7.4,pitch:.07,yaw:.12},8.5,k=>1-(1-k)**2.4);await inn(2.4);UI.place('이스테니아','그리고, 세 번째 봄');await W(3.2);await note('봄. 이스테니아. 바람 좋음.',3);await note('슈린츠, 아까부터 꽃을 세고 있음.',3.2);
-  cut({x:-2.15,y:.72,z:.4,dist:3.5,pitch:.03,yaw:.35},{yaw:.2,dist:3.1},7);y.aim=-.9;await W(.7);await UI.sub('리엘','몇 송이예요?',{c:RI,p:'riel'});y.aim=.95;y.emo='wide';await s(y,'사백삼십이... 아.');y.emo='sad';y.aim=-.4;await s(y,'...나비가 와서, 까먹었습니다.');y.emo='';
-  cut({x:.3,y:1.0,z:-1.1,dist:2.7,pitch:.04,yaw:-.45},{dist:2.35,yaw:-.3},7);r.emo='joy';r.wr=0;await fixTo(r,{head:[.02,-.5,.08]},.5);await s(r,'후후. 그것도 적어야지.');r.emo='';fixTo(r,{head:HOLD.head},.5);r.wr=1;
-  // he comes to look; she shuts the book against her chest
-  y.fix=null;y.pose='stand';y.aim=undefined;y.go([[-1.9,.2],[-.72,-1.0]],1.7);cut({x:-.15,y:1.0,z:-1,dist:4.4,pitch:.05,yaw:.42},{dist:3.4,yaw:.28},7);await W(1.9);y.aim=1.35;await fixTo(y,{spine:[.44,0,0],head:[-.10,.1,.06]},.7);await s(y,'뭐라고 적었습니까?',1.7);
-  r.wr=0;b.userData.rx=1.35;fixTo(r,{armL:[-.72,0,-.12],foreL:[-1.85,0,-.62],armR:[-.72,0,.12],foreR:[-1.85,0,.62],head:[-.10,-.42,0],spine:[-.06,0,0]},.28);r.emo='wide';sfx('step');await W(.5);await s(r,'비밀이에요!',1.4);r.emo='';fixTo(y,{spine:[.12,0,0],head:[0,0,0]},.6);await s(y,'...제가 또 뭘 했습니까?');
-  cut({x:.26,y:1.02,z:-1.1,dist:2.1,pitch:.02,yaw:.3},{dist:1.8},6);await s(r,'아침에 양파 썰다가 울었잖아요.');cut({x:-.62,y:1.36,z:-1,dist:2.2,pitch:-.02,yaw:.5},{dist:1.9},6);y.aim=1.0;await s(y,'그건 양파 때문입니다.');cut({x:.26,y:1.02,z:-1.1,dist:1.8,pitch:.02,yaw:.25},{dist:1.65},5);r.emo='joy';await s(r,'그것도 적었어요.');r.emo='';
-  // side by side
-  await out(.5);y.path=null;y.fix=null;y.x=-.27;sit(y);y.yaw=0;b.userData.rx=.55;Object.assign(r.fix,HOLD);post.fade=1;cut({x:0,y:.95,z:-1.1,dist:5.2,pitch:.05,yaw:.32},{dist:4.4,yaw:.16},11);petals(-2,0,50);await inn(.7);await W(1.2);y.fix={head:[-.05,.1,0]};await s(y,'......많군요.');fixTo(r,{head:[.02,-.35,.04]},.6);await s(r,'또 그 말.');await W(.5);await s(y,'그리고.');
-  cut({x:.28,y:1.04,z:-1.1,dist:1.8,pitch:.02,yaw:-.36},{dist:1.55},5);await s(r,'......그리고?',1.8);cut({x:-.27,y:1.10,z:-1.1,dist:1.8,pitch:0,yaw:.28},{dist:1.5},7);await W(.6);await s(y,'예쁩니다.');await UI.sub('리엘','꽃이요?',{c:RI,p:'riel'});y.aim=.45;await fixTo(y,{head:[.02,.62,.03]},1);y.emo='smile';by(.45);await s(y,'......아니요.',2.2);
-  cut({x:.28,y:1.04,z:-1.1,dist:1.6,pitch:.02,yaw:-.2},{dist:1.45},6);r.emo='wide';fixTo(r,{head:[-.03,-.3,0]},.2);br(1,1);sfx('get');await W(1.5);y.aim=0;r.emo='joy';b.userData.rx=1.3;fixTo(r,{armL:[-1.12,0,-.10],foreL:[-1.75,0,-.40],armR:[-1.12,0,.10],foreR:[-1.75,0,.40],head:[.22,.12,0]},.32);await s(r,'저, 적어 둘게요! 그런 건 제가 알아서 적으니까!');
-  // the petal
-  cut({x:0,y:1.05,z:-1.1,dist:2.7,pitch:.03,yaw:.12},{dist:2.35,yaw:.02},9);r.emo='';y.emo='';b.userData.rx=.55;fixTo(r,{...HOLD,head:[.06,-.45,0]},.8);await W(.9);await s(y,'리엘 씨. 잠깐만요.',1.7);y.aim=.55;fixTo(y,{armL:[-1.62,0,-.05],foreL:[-.62,0,-.25],spine:[.05,.35,0],head:[0,.35,0]},1.1);await W(.6);r.emo='wide';await W(.7);r.eyes=0;r.emo='';fixTo(r,{head:[-.10,-.5,0]},.5);await W(1.7);sfx('ok');petals(.2,-1,5,.4);fixTo(y,{armL:[-1.1,0,.05],foreL:[-1.3,0,-.3]},.6);await s(y,'꽃잎입니다.',1.6);r.eyes=1;r.emo='wide';await W(.5);await s(r,'......그게 다예요?',1.8);y.emo='wide';await s(y,'예?',1.1);r.emo='angry';fixTo(r,{head:[.05,.5,0]},.3);await s(r,'......바보.',1.5);
-  // she decides for both of them
-  r.emo='smile';y.fix={head:[0,.2,0],armL:[-.62,0,-.02],foreL:[-.72,0,-.22]};y.aim=0;cut({x:0,y:1.0,z:-1.1,dist:2.5,pitch:.04,yaw:-.1},{dist:2.0,yaw:.1},14);r.x=.225;y.x=-.235;fixTo(r,{armL:[-.62,0,0],foreL:[-.9,0,-.36],armR:[-.62,0,0],foreR:[-.9,0,.34]},1);await lean(y,r,1.5);r.eyes=0;y.emo='wide';by(.9,.5);await W(1.3);y.emo='smile';await W(1.4);y.emo='sad';tears(y,8);await W(1.2);await s(r,'또 울죠?',1.7);await s(y,'......이건 양파가 아닙니다.',2.6);r.emo='smile';await s(r,'알아요.',2);y.emo='smile';await W(1);}
-// ===================================================================== 무제: 다시, 처음 뵙겠습니다
-async function again(){
-  await field({bgm:'dream'});const r=A('리엘','riel',.1,8.4,1),y=A(me,'syu',1.9,-3.4,1);hush(r,y);const by=blush(y),br=blush(r);y.visible=false;y.yaw=y.aim=2.7;
-  cut({x:0,y:4.4,z:1,dist:16,pitch:.14,yaw:-.7,fov:32},{x:.1,y:1.1,z:3,dist:8,pitch:.05,yaw:-.1},9,k=>1-(1-k)**2.2);r.go([[-.1,1.5]],1.15);await inn(2.6);UI.place('이스테니아','그리고, 몇 번째인지 모를 봄');await W(2.6);await note('파란 책에 적힌 곳을 하나씩 걸어 보기로 했다.',3.4);await note('산장. 강가. 그리고, 여기.',3.2);
-  cut({x:.05,y:1.35,z:2,dist:3.4,pitch:.02,yaw:2.6},{dist:2.9},7);await W(1.6);r.path=null;r.aim=Math.PI;r.fix={...HOLD};const b=hold_(r);await W(.8);if(!G.skip)await UI.book([['민트 꽃밭. □와 같이 봤다.','같이 봐서 다행이라고, □가 말함.']]);
-  r.emo='sad';await s(r,'......이 사람은, 누구였을까.',2.8);r.emo='';
-  // the wind, and a voice
-  sfx('wave');petals(-2,1,90,1.3);r.x=-.1;r.z=1.4;y.visible=true;y.appear(.1);cut({x:-.05,y:1.42,z:1.4,dist:2.6,pitch:.02,yaw:2.75},{dist:2.2},6);await W(1.4);await UI.sub('□','......많군요.',{c:NIL,p:'syu',d:2.4});r.emo='wide';await fixTo(r,{head:[-.02,0,0]},.25);await W(1.2);
-  cut({x:.9,y:1.2,z:-1,dist:7.6,pitch:.04,yaw:.16},{dist:6.2,yaw:.05},9);await W(1);r.aim=2.72;await W(1.2);petals(-1,-2,40);
-  await s(r,'......방금, 뭐라고 했어요?');y.aim=-.35;await W(.9);cut({x:1.9,y:1.42,z:-3.4,dist:2.8,pitch:0,yaw:.28},{dist:2.3},7);await s(y,'꽃 말입니다. 많다고.');cut({x:-.1,y:1.40,z:1.4,dist:2.4,pitch:.02,yaw:2.45},{dist:2.1},6);r.emo='';await s(r,'......그리고?',2);await note('왜 그렇게 물었는지는, 나도 모르겠다.',3);
-  cut({x:1.9,y:1.44,z:-3.4,dist:2.2,pitch:0,yaw:.1},{dist:1.8},8);await W(.8);await s(y,'......',1.4);await s(y,'그리고. 같이 봐서, 다행입니다.',3.2);cut({x:-.1,y:1.42,z:1.4,dist:2.1,pitch:.02,yaw:2.6},{dist:1.75},8);r.emo='sad';tears(r,12);await W(2.6);
-  cut({x:.8,y:1.1,z:-.9,dist:6.4,pitch:.04,yaw:-.35},{x:.3,z:.2,dist:4.4,yaw:-.12},7);y.aim=undefined;y.go([[.5,.35]],1.5);await W(1.6);await s(y,'왜 우십니까?',1.8);r.aim=2.6;await s(r,'모르겠어요. ...하나도, 모르겠는데.',2.8);y.aim=-.52;
-  await fixTo(y,{armR:[-1.05,0,.08],foreR:[-.7,0,0],spine:[.08,0,0]},.9);{const h=y.r.b.handR.getWorldPosition(new THREE.Vector3());if(!G.skip)burst(h.x,h.y,h.z,8,{r:.5,gg:1.6,b:.9,k:4,v:.6,g:-.2,s:.07,l:1.4});}cut({x:.5,y:1.38,z:.35,dist:2.6,pitch:0,yaw:.32},{dist:2.3},8);await s(y,'민트입니다. 씹으면 좀 나아요.');y.emo='smile';await s(y,'저도 툭하면 울거든요.');y.emo='';
-  cut({x:.2,y:1.2,z:.9,dist:3.8,pitch:.03,yaw:1.0},{dist:3.4,yaw:.85},9);r.emo='smile';fixTo(y,{armR:[-.1,0,-.14],foreR:[-.2,0,0],spine:[0,0,0]},1);await s(r,'......이름이 뭐예요?');await s(y,'없습니다.');cut({x:.5,y:1.38,z:.35,dist:2.3,pitch:0,yaw:.2},{dist:2},8);await s(y,'눈을 떠 보니 이 꽃밭이었습니다. 그 앞은... 전부 빈칸이에요.',3.8);
-  cut({x:-.1,y:1.38,z:1.4,dist:2.3,pitch:.02,yaw:2.45},{dist:1.95},9);r.emo='wide';await fixTo(r,{head:[.30,0,0]},.7);await W(1);r.emo='smile';fixTo(r,{head:[-.02,0,0]},.7);await s(r,'저한테, 빈칸만 잔뜩 있는 책이 한 권 있는데요.',3.2);await s(r,'......제가 적어도 돼요?',2.6);cut({x:.5,y:1.40,z:.35,dist:2.1,pitch:0,yaw:.12},{dist:1.85},6);await W(.7);y.emo='smile';await s(y,'네.',2);
-  // on the log
-  await out(.9);clear();G.stage=true;const[y2,r2]=pair(-.27,.27),by2=blush(y2),br2=blush(r2);r2.fix={...SIT,...HOLD};hold_(r2);scribble(r2,1);y2.fix={head:[.12,.42,.04],spine:[.1,.12,0]};post.fade=1;cut({x:0,y:.98,z:-1.1,dist:4.2,pitch:.05,yaw:.3},{dist:3.5,yaw:.12},12);await inn(.9);await W(1);await s(y2,'글씨가... 낯이 익습니다.');fixTo(r2,{head:[.05,-.4,.03]},.6);r2.wr=0;await s(r2,'저는, 목소리가요.',2.2);br2(.6);await W(.8);await s(y2,'뭐라고 적었습니까?',1.9);r2.emo='smile';if(!G.skip)await UI.book([['그의 이름은 □.'],['그의 이름은 슈린츠.']]);me='슈린츠';
-  cut({x:-.27,y:1.10,z:-1.1,dist:2.2,pitch:0,yaw:.3},{dist:1.85},9);y2.emo='wide';await W(1.4);y2.emo='smile';await s(y2,'......좋은 이름이네요.',2.6);await s(y2,'누가 지었을까요.',2.2);cut({x:.28,y:1.04,z:-1.1,dist:2.2,pitch:.02,yaw:-.32},{dist:1.8},9);r2.emo='sad';tears(r2,6);await W(.8);r2.emo='joy';await s(r2,'글쎄요. 아주 많이 울던 사람이요.',3.2);
-  cut({x:0,y:1.0,z:-1.1,dist:3.1,pitch:.04,yaw:-.12},{dist:2.6,yaw:.1},11);r2.emo='smile';y2.emo='sad';tears(y2,8);r2.x=.225;y2.x=-.235;fixTo(r2,{armL:[-.62,0,0],foreL:[-.9,0,-.36],armR:[-.62,0,0],foreR:[-.9,0,.34]},1);await W(.8);await lean(y2,r2,1.8);r2.eyes=0;by2(.8);y2.emo='smile';await W(2.2);}
-// ===================================================================== both films end on the same evening
-async function dusk(kind){await out(1.4);await stage('mint','dusk',{d:12,log:1,far:1});const[y,r]=pair(-.235,.225);y.fix={spine:[.05,0,-.03],head:[.05,.12,-.15]};r.fix={...SIT,spine:[.07,0,.15],head:[.03,-.12,.40],armL:[-.62,0,0],foreL:[-.9,0,-.36],armR:[-.62,0,0],foreR:[-.9,0,.34]};r.eyes=0;y.emo=r.emo='smile';blush(y)(.5,0);blush(r)(.5,0);post.fade=1;
-  cut({x:0,y:1.05,z:-1.1,dist:3.4,pitch:.05,yaw:.5},{x:0,y:2.4,z:-2,dist:15,pitch:.10,yaw:-.12,fov:32},17,k=>k*k*(3-2*k));petals(-2,-1,60,.7);await inn(1.8);await W(2.4);
-  const L=kind==='nil'?['‘꽃이 많다고 함. 그리고, 같이 봐서 다행이라고 함.’','‘내일도 같이 보기로 했다.’']:['‘세 번째 봄. 꽃이 많았음. 그리고 예뻤다고 함.’','‘같이 봐서 다행이라고, 이번에는 내가 말했다.’'];for(const t of L)await note(t.slice(1,-1),4);petals(-3,-1,60,.8);await W(2);if(!G.skip)await UI.book([kind==='nil'?['다음 장부터는','빈칸이 없음.']:['다음 장부터는','둘이 같이 적기로 함.']]);await out(2.6);}
+  await field({bgm:'dream'});const[y,r]=pair(-.27,.27),by=blush(y),br=blush(r);y.pose='stand';y.x=-2.3;y.z=.7;y.yaw=y.aim=2.7;y.fix={head:[.16,.1,0]};r.fix={...SIT,...HOLD};const bk=hold_(r);scribble(r,1);
+  // 1. the field, two people apart
+  cut({x:-1,y:4.6,z:-3,dist:17,pitch:.16,yaw:.75,fov:32},{x:-.95,y:1.0,z:-.4,dist:7.4,pitch:.07,yaw:.12},9,k=>1-(1-k)**2.4);await inn(2.4);UI.place('이스테니아','그리고, 세 번째 봄');await W(3.4);await note('봄. 이스테니아. 바람 좋음.',3.2);
+  // 2. he comes over and sits down without a word
+  y.fix=null;y.aim=undefined;cut({x:-.1,y:.98,z:-1,dist:4.9,pitch:.05,yaw:.3},{dist:4.2,yaw:.18},9);y.go([[-1.4,.5],[-.3,-.62]],1.5);await W(2.3);fixTo(r,{head:[.10,-.3,0]},.6);y.path=null;y.aim=0;await W(.7);y.pose='sit';y.x=-.27;tween(.5,k=>{y.z=-.62-.5*k;});fixTo(y,{...HY,spine:SP},.9);await W(.8);fixTo(r,{head:HOLD.head},.8);await W(1.4);
+  // 3. both look at the flowers
+  cut({x:0,y:.95,z:-1.1,dist:4.3,pitch:.05,yaw:-.16},{dist:3.7,yaw:-.04},10);petals(-2,0,50);y.fix={...HY,spine:SP,head:[-.05,.05,0]};await W(1.6);await s(y,'......많군요.',2.2);await W(.3);await s(r,'또 그 말.',1.8);await W(.6);
+  // 4. her profile, the pen
+  cut({x:.27,y:1.03,z:-1.08,dist:2.0,pitch:.02,yaw:.95},{dist:1.75,yaw:.85},8);await W(.5);await UI.sub(me,'그리고.',{c:SY,p:'syu',d:1.6});r.wr=0;await W(.7);await fixTo(r,{head:[.10,-.05,0]},.6);await s(r,'......그리고?',1.8);
+  // 5. he is not looking at the flowers
+  y.aim=.42;y.fix={...HY,spine:SP,head:[.03,.55,.02]};cut({x:-.2,y:1.09,z:-1.1,dist:1.9,pitch:0,yaw:.02},{dist:1.6,yaw:-.06},8);await W(1.3);await s(y,'예쁩니다.',2.2);await W(.5);
+  // 6. she looks down; the pen does not move
+  cut({x:.28,y:1.03,z:-1.1,dist:1.8,pitch:.02,yaw:-.25},{dist:1.5,yaw:-.16},9);r.emo='wide';await W(.7);br(1,1.4);r.emo='';fixTo(r,{head:[.34,.10,0]},1.1);await W(1.7);await s(r,'......적어 둘게요.',2.4);await W(1);
+  // 7. a tear he has not noticed
+  y.aim=0;y.fix={...HY,spine:SP,head:[-.03,.05,0]};cut({x:-.26,y:1.11,z:-1.1,dist:1.8,pitch:0,yaw:-.18},{dist:1.5,yaw:-.08},9);by(.35);await W(.8);await streak(y,-1,2.6);await W(.4);cut({x:0,y:1.0,z:-1.1,dist:3.0,pitch:.04,yaw:.1},{dist:2.6,yaw:0},11);cloth(r);bk.userData.k=.12;r.fix.armL=[-.62,0,0];r.fix.foreL=[-.9,0,-.36];fixTo(r,{head:[.04,-.55,.03],armR:[-1.02,0,-.42],foreR:[-.55,0,.16],handR:[0,0,0]},.9);await W(.9);await s(r,'또 우네요.',2);fixTo(y,{head:[.05,.5,0]},.5);await W(.6);y.emo='smile';await s(y,'네.',1.3);await s(y,'좋아서요.',2.4);r.emo='smile';await W(1.6);}
+// ===================================================================== the same evening
+async function dusk(){await out(1.4);await stage('mint','dusk',{d:12,log:1,far:1});const[y,r]=pair(-.235,.175);y.fix={spine:[.05,0,-.03],head:[.05,.12,-.15],...HY};r.fix={...SIT,spine:[.07,0,.15],head:[.03,-.12,.40],...HR};r.eyes=0;y.emo=r.emo='smile';post.fade=1;
+  {const g=new THREE.Group(),m=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8,emissive:c,emissiveIntensity:.12}),b=(w,h,d,c,x,y,z)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m(c));q.position.set(x,y,z);q.castShadow=true;g.add(q);};b(.19,.007,.15,0x2f5cc0,0,.0135,0);b(.19,.007,.15,0x2f5cc0,0,-.0135,0);b(.008,.034,.15,0x2f5cc0,-.095,0,0);b(.178,.020,.140,0xf6efdc,.002,0,0);g.position.set(.175,.524,-.870);g.rotation.x=.22;r.g.parent.add(g);shut=g;}
+  cut({x:0,y:1.05,z:-1.1,dist:3.6,pitch:.05,yaw:.42},{x:0,y:2.4,z:-2,dist:15,pitch:.10,yaw:-.12,fov:32},14,k=>k*k*(3-2*k));petals(-2,-1,60,.7);await inn(1.8);await W(2.6);
+  await W(1.6);await note('같이 봐서 다행이라고, 이번에는 내가 말했다.',4.6);petals(-3,-1,60,.8);await W(3);await out(2.8);}

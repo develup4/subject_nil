@@ -41,12 +41,13 @@ const COL={body:[['hips',0,.02,.0,.125],['chest',0,.04,0,.125],['uchest',0,.02,0
 class Springs{constructor(js,B,g){this.B=B;this.g=g;this.j=[];this.on=true;const P={};js.bones.forEach(x=>P[x[0]]=new V3(x[2],x[3],x[4]));
   for(const h of js.ch){const pts=[...h.b.map(n=>P[n]),new V3(...h.e)];h.b.forEach((n,i)=>{const ax=pts[i+1].clone().sub(pts[i]),l=ax.length();if(l<1e-4)return;const o=B[n];this.j.push({o,p:o.parent,ax:ax.normalize(),l,st:h.s,g:h.g,d:h.d,r:h.r,c:h.c,cur:new V3(),prv:new V3(),pos:o.position,k:i});});}
   this.col={};for(const k in COL)this.col[k]=COL[k].filter(x=>B[x[0]]).map(x=>({o:B[x[0]],v:new V3(x[1],x[2],x[3]),r:x[4],w:new V3(),wr:0}));this.fresh=true;this.lp=new V3();}
- run(dt,wind,t){const g=this.g;g.updateWorldMatrix(true,true);const S=g.matrixWorld.getMaxScaleOnAxis();a.setFromMatrixPosition(this.B.hips.matrixWorld);if(a.distanceToSquared(this.lp)>.8)this.fresh=true;const mvx=a.x-this.lp.x;this.lp.copy(a);
-  for(const k in this.col)for(const x of this.col[k]){x.w.copy(x.v).applyMatrix4(x.o.matrixWorld);x.wr=x.r*S*(x.o.scale.x||1);}
+ run(dt,wind,t){const g=this.g;g.updateWorldMatrix(true,true);const S=g.matrixWorld.getMaxScaleOnAxis();a.setFromMatrixPosition(this.B.hips.matrixWorld);if(a.distanceToSquared(this.lp)>.8)this.fresh=true;const mvx=a.x-this.lp.x,mvz=a.z-this.lp.z;this.lp.copy(a);
+  for(const k in this.col)for(const x of this.col[k]){x.w.copy(x.v).applyMatrix4(x.o.matrixWorld);x.wr=x.r*S*(x.o.scale.x||1)*(k==='legs'&&this.fat||1);}
   const h=Math.min(dt,.05),f=h*60;const wx=(Math.sin(t*1.7)+Math.sin(t*3.1+1)*.6)*.5*wind,wz=Math.sin(t*2.3+2)*.35*wind;
   for(const j of this.j){const o=j.o,p=j.p;o.quaternion.identity();o.matrix.compose(o.position,o.quaternion,o.scale);o.matrixWorld.multiplyMatrices(p.matrixWorld,o.matrix);o.matrixWorld.decompose(pv,pq,sc);const len=j.l*sc.x;a.copy(j.ax).applyQuaternion(pq);
    if(this.fresh||!dt){if(this.fresh){j.cur.copy(pv).addScaledVector(a,len);j.prv.copy(j.cur);}}
-   else{b.copy(j.cur).sub(j.prv).multiplyScalar(Math.pow(1-j.d,f*.9));const m=len*.35;if(b.lengthSq()>m*m)b.setLength(m);c.copy(j.cur).add(b);
+   else{const kf=this.loose?0:j.c==='legs'?.90:.74,fx=mvx*kf,fz=mvz*kf;j.cur.x+=fx;j.cur.z+=fz;j.prv.x+=fx;j.prv.z+=fz; // most of the walk is carried along; what is left over is the breeze of walking, so a gown sways instead of flying
+    b.copy(j.cur).sub(j.prv).multiplyScalar(Math.pow(1-j.d,f*.9));const m=len*.35;if(b.lengthSq()>m*m)b.setLength(m);c.copy(j.cur).add(b);
     c.addScaledVector(a,j.st*h*1.9*len*4);c.y-=j.g*h*.55;c.x+=wx*h*.10*(1-j.st*.6)*(1+j.k*.5);c.z+=wz*h*.10*(1-j.st*.6);
     b.copy(c).sub(pv).setLength(len);c.copy(pv).add(b);
     for(const x of this.col[j.c]||[]){const R=x.wr+j.r*S;b.copy(c).sub(x.w);const e=b.lengthSq();if(e<R*R&&e>1e-9){c.copy(x.w).addScaledVector(b,R/Math.sqrt(e));b.copy(c).sub(pv).setLength(len);c.copy(pv).add(b);}

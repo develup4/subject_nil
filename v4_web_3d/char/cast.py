@@ -294,5 +294,106 @@ def masked(k,base,trim,mask,mark,eye,robe_=False):
     c.add(sheet(24,24,fm,one('head')),im,line=.8,mat='s');export(c,1.0)
 def thug():masked('thug','#525c70','#8c2a30','#f2efe8','#a82630','#20202a')
 def mage():masked('mage','#6a2426','#e08a34','#6e463c','#f0a040','#ffc050',True)
+def syu2():
+    """after the credits: no sword, no battle coat. Rolled linen sleeves, a navy waistcoat, and the red scarf worn thin"""
+    c=C('syu2','m',2048);IV,NV,NL,GD,LE=map(hx,('#f7f2e6','#2a3860','#4a64a4','#d8b25a','#6b4730'));sk='#f9dfcd'
+    face(c,('#10306a','#2f74d8','#9fe0ff'),'#1c2c56',sk,browk=1.10,browt=.04);hair(c,M,hs('#0e1a3e','#213f8a','#3f6cc4','#a9ccff'),st=.8)
+    body(c,lambda q,t:((q[:,1]>1.38)&(np.abs(q[:,0])<.11)&(q[:,1]<1.56))|(np.abs(q[:,0])>.385),skin(sk),768)
+    p=tri(hoodie(arm=.92),lambda q,t:np.abs(q[:,0])<.415)
+    def paint(P,N,a):
+        x,y,z=P[...,0],P[...,1],P[...,2];ax=np.abs(x);r=a*IV;fr=z>0;e=neckline(P,.085,1.47,.24);v=(ax<.150)&(y<1.425)&~(fr&(e<0));r=mix(r,NV,v);r=mix(r,NL,v&(np.abs(ax-.143)<.0035));r=mix(r,GD,fr&(np.abs(e-.004)<.0028)&(ax<.1)&(y>1.23));r=mix(r,IV*.70,fr&(e<0)&(ax<.0022)&(y>1.25));r=mix(r,NV*.55,fr&(ax<.0024)&(y<1.23))
+        q=(y-1.09)/.042;r=mix(r,GD,fr&((ax/.0085)**2+((q-np.floor(q)-.5)*.042/.0085)**2<1)&(y<1.225));r=mix(r,NL,fr&(np.abs(y-1.13)<.004)&(np.abs(ax-.088)<.034));r=mix(r,IV*.80,np.abs(ax-.372)<.0028);r=mix(r,IV*.9,ax>.374);return r
+    garment(c,p,paint,1024);pants(c,'#7a5c40',cut=.34);boots(c,'#5a3a26',.40,'#7a5638','#38231a');belt(c,1.065,.130,.114,.040,'#5a3a26','#d8b25a',.012);scarf(c,'#c02634',1,r=.86,len_=.34,dark='#d8b25a');export(c,.955)
+class Hair:
+    """hand-built hair: waves, braids, ribbons and blossoms, each hung on its own spring bones"""
+    def __init__(s,c,H,seed=11):s.c,s.H,s.h=c,H,c.hd;s.rr=np.random.RandomState(seed);s.src=merge(N.get('_HAIR_01'))['tex'].resize((256,512));s.tx=s.tint('#c4ccc8','#fffcea',.8);s.tb=s.tint('#eef4f0','#fffdf0');s.nb=0
+    def tint(s,lo,hi,p=1.):
+        """root to tip: deep at the scalp, light and warm where the sun has been"""
+        a=hairimg(s.src,s.H);v=np.linspace(0,1,a.shape[0])[:,None]**p;return np.clip((a*(1+.55*v[...,None]*np.clip(1-a,0,1)))*(hx(lo)*(1-v)[...,None]+hx(hi)*v[...,None])+.10*v[...,None]**2*hx('#bff5e0'),0,1)
+    def chain(s,name,P,s_=.42,g_=.22,d_=.38,r_=.030,par='head'):
+        b=[]
+        for j,q in enumerate(P[:-1]):n=f'{name}_{j}';s.c.bone(n,[float(x) for x in q],b[-1] if b else par);b.append(n)
+        s.c.ch.append(dict(b=b,e=[float(x) for x in P[-1]],s=s_,g=g_,d=d_,r=r_,c='body'));return b
+    def along(s,b,lead=.08,root='head'):
+        n=len(b)
+        def f(k):
+            if k<=lead:return[(root,1.)]
+            y=(k-lead)/(1-lead)*n;j=int(min(n-1,y));t=min(1,y-j);o=[(b[j],1-.5*t if j<n-1 else 1.)]+([(b[j+1],.5*t)] if j<n-1 else[])
+            if j==0:o=[(root,1-t)]+[(m,w*t) for m,w in o]
+            return o
+        return f
+    def lock(s,at,w,t,f,ref,n=20,uv=None,g0=.55,g1=.62,im=None):
+        P=[np.array(at(i/n),float) for i in range(n+1)];V_,T_,J,W,I=[],[],[],[],[];S_=6;u0=uv if uv is not None else .02+.45*s.rr.rand();ref=np.array(ref,float)
+        for i,q in enumerate(P):
+            k=i/n;d=P[min(n,i+1)]-P[max(0,i-1)];d/=np.linalg.norm(d)+1e-9;rf=ref if ref.ndim==1 else ref[i];u=np.cross(d,rf);u/=np.linalg.norm(u)+1e-9;m=np.cross(u,d);g=max(.04,min(1,g0+k*1.8)*(1-max(0,(k-g1)/(1-g1+1e-6))**2.2))
+            for z in range(S_+1):x=z/S_*2*pi;V_.append(q+u*math.cos(x)*w*g+m*math.sin(x)*t*g);T_.append((u0+.42*z/S_,.04+.92*k));jj,ww=W4(f(k));J.append(jj);W.append(ww)
+        for i in range(n):
+            for z in range(S_):x=i*(S_+1)+z;I+=[(x,x+S_+1,x+1),(x+1,x+S_+1,x+S_+2)]
+        g=geo(V_,T_,I,J,W);C_=np.repeat(np.array(P),S_+1,0)
+        if np.einsum('ij,ij->i',g['nor'],g['pos']-C_).mean()<0:g['idx']=g['idx'][:,::-1];g['nor']=normals(g['pos'],g['idx'])
+        s.c.add(g,s.tx if im is None else im,mat='h')
+    @staticmethod
+    def curve(C_):
+        C_=[np.array(q,float) for q in C_]
+        def cv(k):
+            x=np.clip(k,0,1)*(len(C_)-1);i=int(min(len(C_)-2,x));t=x-i;p0,p1,p2,p3=C_[max(0,i-1)],C_[i],C_[i+1],C_[min(len(C_)-1,i+2)];return .5*((2*p1)+(p2-p0)*t+(2*p0-5*p1+4*p2-p3)*t*t+(3*p1-p0-3*p2+p3)*t**3)
+        return cv
+    def braid(s,cv,out,bf,n,wd,taper=.38):
+        """three strands: pairs of lobes that cross in front of one another. out(k): which way the braid faces"""
+        for i in range(n):
+            for t in(-1,1):
+                k0=(i+(.5 if t>0 else 0))/(n+.4);k1=min(1.02,k0+1.9/n);p,q=cv(k0),cv(k1);T_=q-p;T_/=np.linalg.norm(T_);O=np.array(out(k0),float);O-=T_*(O@T_);O/=np.linalg.norm(O);S_=np.cross(T_,O);w=wd*(1-taper*k0)*(.62+.38*min(1,k0*7));A_=p+S_*t*w*.92-O*.004;E_=q-S_*t*w*.30+O*.004;ln=np.linalg.norm(E_-A_)
+                s.c.add(strand([A_,A_+S_*t*w*.42+T_*ln*.24+O*w*.62,E_+S_*t*w*.42-T_*ln*.30+O*w*.60,E_],w*.60,w*.56,lambda k,a=k0,b=k1:bf(a+(b-a)*k),O,8,8,uvx=(.06+.1*(i%3),.44+.1*(i%3))),s.tb,mat='h')
+    def bow(s,p,b,k,ang=0.,tail=.27,col='#8e2644',trim='#e0b860',tilt=0.):
+        rb=cloth(np.ones((96,96,3))*hx(col),.70+.30*np.cos(np.linspace(0,9,96))[None,:]*np.ones((96,1)));ca,sa,ct,st=math.cos(ang),math.sin(ang),math.cos(tilt),math.sin(tilt);s.nb+=1
+        def rot(v):x,y=v[0]*ct-v[1]*st,v[0]*st+v[1]*ct;return[p[0]+x*ca+v[2]*sa,p[1]+y,p[2]-x*sa+v[2]*ca]
+        for q in(-1,1):
+            def loop(u,v,q=q):a=u*2*pi;return rot([q*(.006+.060*k*v*(1-.10*math.cos(a))),math.sin(a)*(.005+.027*k*math.sin(min(1,v*1.15)*pi*.62))+.014*k*v,.010+math.cos(a)*.010*(1-.4*v)])
+            s.c.add(sheet(14,8,loop,one(b),flip=q>0),rb)
+            fp=lambda u,v,q=q:rot([q*(.008+.034*k*v)+(u-.5)*(.018+.016*v)*max(.7,k),-.008-tail*v,.012+.022*v]);g=hang(s.c,f'bw{s.nb}{"L" if q>0 else "R"}_',b,fp,1,3,4,9,.25,.3,.35,.010);s.c.add(g,panel(64,256,col,trim,.05,'b',2,40+q))
+        s.c.add(box(*rot([0,0,.014]),.020*k+.004,.022*k+.004,.018,b,ang),rb)
+    def bloom(s,p,n,sz,b):
+        pw=cloth(np.ones((32,32,3))*hx('#fffdf6'),np.linspace(.70,1.05,32)[:,None]*np.ones((32,32)));n=np.array(n,float);n/=np.linalg.norm(n);u=np.cross(n,[0,1,.02]);u/=np.linalg.norm(u);v=np.cross(n,u);p=np.array(p,float);r0=s.rr.uniform(0,6)
+        for i in range(5):a=r0+i*2*pi/5;d=u*math.cos(a)+v*math.sin(a);s.c.add(strand([p,p+d*sz*.4+n*sz*.10,p+d*sz*.8+n*sz*.22,p+d*sz+n*sz*.20],sz*.40,sz*.09,b,n,5,6),pw)
+        s.c.add(box(*(p+n*sz*.16),sz*.34,sz*.34,sz*.24,b),flatimg('#f0c24c'))
+RIELHAIR=('#0d3f34','#1f7f66','#46b496','#c8ffe8')
+def riel2():
+    """after the credits: the hood is gone. All the hair is drawn up behind and plaited once, thick, over her left shoulder"""
+    H=hs(*RIELHAIR);c=C('riel2','f',2048);IV,WN,GD,MT=map(hx,('#f8f1e2','#8e2644','#e0b860','#8fd4b8'))
+    face(c,('#0c4030','#22a878','#a8ffd8'),'#1f5a48','#fbe4d8',lash='#2a1420',browt=.12)
+    hair(c,N,H,flt=lambda q,p:not('HAIR_02'in p['mat'])and('HairBack'in p['mat']or q[:,2].min()>-.03 and np.abs(q[:,0]).max()<.115),st=.95)
+    k_=Hair(c,H);h=c.hd;rr=k_.rr;TIE=np.array([0,h[1]+.168,h[2]-.122])
+    # drawn back over the skull, from the hairline to the tie
+    O_=np.array([0,h[1]+.100,h[2]-.006]);R_=np.array([.1035,.1270,.1200]);line=Hair.curve([[0,h[1]-.014,h[2]-.098],[.050,h[1]-.004,h[2]-.092],[.086,h[1]+.034,h[2]-.058],[.103,h[1]+.090,h[2]-.012],[.102,h[1]+.142,h[2]+.034],[.082,h[1]+.186,h[2]+.052],[.044,h[1]+.214,h[2]+.050],[0,h[1]+.224,h[2]+.048]])
+    def swept(q,r,vol):
+        a=(np.array(q)-O_)/R_;la=np.linalg.norm(a);a=a/la;b=(TIE-O_)/R_;lb=np.linalg.norm(b);b=b/lb;w=math.acos(np.clip(a@b,-1,1))
+        def at(k):d=(a*math.sin((1-k)*w)+b*math.sin(k*w))/math.sin(w);return O_+d*R_*(r+vol*math.sin(pi*k)+(lb-1)*k**3)
+        return at
+    for lay,(n,r,vol,w) in enumerate(((21,.985,.030,.0205),(20,1.012,.052,.0165))):
+        for sd in(-1,1):
+            for i in range(n):
+                k=(i+(.5 if lay else 0))/(n-(0 if lay else 1));p=line(k)*[sd,1,1];at=swept(p,r,vol);P=np.array([at(j/14)-O_ for j in range(15)]);k_.lock(at,w,.0062,lambda q:[('head',1.)],P,14,g0=.72 if k<.75 else .35,g1=.86,im=k_.tb,uv=.03+.44*((i*7%n)/n))
+    # thin locks in front of the ears
+    for s in(-1,1):
+        for m,(x0,z0,L,w,am,ph) in enumerate(((.086,.056,.30,.0105,.013,.4),(.090,.040,.21,.0085,.010,1.9))):
+            R0=np.array([s*x0,h[1]+.150,h[2]+z0]);at=lambda k,R0=R0,L=L,am=am,ph=ph,s=s:R0+np.array([s*(.024*math.sin(min(1,k*2.6)*pi/2)-.012*k+am*k**.7*math.sin(ph+k*7.5)),-(L+.04)*k,.028*k+am*.6*k*math.cos(ph+k*7.5)]);b=k_.chain(f'fr{"L" if s>0 else "R"}{m}',[at(f) for f in(.16,.45,.74,1.)],.55,.16,.40,.012);k_.lock(at,w,.006,k_.along(b,.20),[s*.6,0,.8],18,g0=.10,im=k_.tb)
+    # the plait: up out of the tie, down behind, forward over the shoulder
+    X=lambda x,y,z:[x,h[1]+y,h[2]+z];cv=Hair.curve([X(0,.168,-.128),X(.012,.150,-.196),X(.052,.062,-.216),X(.108,-.022,-.158),X(.142,-.052,-.040),X(.130,-.118,.078),X(.108,-.205,.142),X(.098,-.300,.160),X(.092,-.385,.172),X(.090,-.455,.182)])
+    B=k_.chain('br',[cv(q) for q in(.26,.40,.53,.66,.79,1.03)],.66,.24,.46,.032);bf=k_.along(B,.24)
+    def out(k):
+        # the face of the plait turns from the back of the head to the front of the chest
+        t=np.clip((k-.22)/.36,0,1);t=t*t*(3-2*t);return np.array([.35,.25,-1.])*(1-t)+np.array([.55,.10,1.])*t+np.array([.9,.5,0])*4*t*(1-t)*.6
+    k_.braid(cv,out,bf,19,.0345,.40);e0=cv(1.)+[0,0,.004];b_=B[-1]
+    for i in range(10):a=i/10*2*pi;d=np.array([math.cos(a),0,math.sin(a)*.7]);c.add(strand([e0+d*.004+[0,.012,0],e0+d*.020-[0,.03,0],e0+d*.022-[0,.075,0],e0+d*(.006+.012*rr.rand())-[0,.115+.02*rr.rand(),-.004]],.0110,.0075,b_,[d[0],0,d[2]+1e-3],7,uvx=(.1,.5)),k_.tx,mat='h')
+    k_.bow(X(0,.172,-.146),'head',1.12,pi,.24);k_.bow([e0[0],e0[1]+.004,e0[2]+.014],b_,.60,.25,.10)
+    for x,y,z,sz in((.070,.206,-.092,.024),(.086,.178,-.076,.019),(.052,.226,-.080,.016)):k_.bloom(X(x,y,z),[1,.75,.15],sz,'head')
+    # spring dress, short wine bolero
+    body(c,lambda q,t:((q[:,1]>1.30)&(np.abs(q[:,0])<.09)&(q[:,1]<1.44))|(np.abs(q[:,0])>.50)|(q[:,1]<.82),lambda a,P,N:np.where((P[...,1]<.9)[...,None],cloth(np.ones_like(a)*hx('#efe2d2'),shade(a@[.3,.59,.11],.62,.95)),np.clip(a*hx('#fbe4d8')/np.array([.975,.87,.8]),0,1)),512)
+    p=merge(F.get('Tops'));p=tri(p,lambda q,t:~((q[:,1]<1.02)&(q[:,1]>.6)&(np.abs(q[:,0])<.4)&(t[:,1]>.52)))
+    def paint(P,N,a):
+        x,y,z=P[...,0],P[...,1],P[...,2];ax=np.abs(x);r=a*IV;ed=.052+.62*np.clip(1.31-y,0,1)**1.6;bo=((z<0)|(ax>ed))&(y>1.155);r=mix(r,WN,bo);r=mix(r,GD,bo&(((z>0)&(ax<ed+.007))|(np.abs(y-1.160)<.0045)));r=mix(r,IV,ax>.500);r=mix(r,GD,np.abs(ax-.497)<.0035);r=mix(r,MT,np.abs(ax-.520)<.003)
+        fr=(z>0)&(ax<ed);q=(y-1.03)/.04;r=mix(r,MT*.85,fr&((ax/.007)**2+((q-np.floor(q)-.5)*.04/.007)**2<1)&(y<1.33));r=mix(r,IV*.82,fr&(np.abs(ax-.026)<.0014)&(y<1.36));return r
+    garment(c,p,paint,1024);gown(c,'#f8f1e2','#8e2644','#eaf6ee','#8fd4b8',r1=.215,pat='leaf',seed=19,y1=.86);fs=c.fits;c.fits=[];belt(c,1.050,.112,.101,.036,'#8e2644',None,.012);c.fits=fs;shoes(c,'#6a4632')
+    y=c.y('neck');c.add(box(0,y-.050,.096,.024,.030,.014,'uchest'),metal(64,64,'#48e0a8','#e0b860',.16));export(c,1.0)
 if __name__=='__main__':
     for n in sys.argv[1:]:globals()[n]()
