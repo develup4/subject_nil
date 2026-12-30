@@ -28,7 +28,7 @@ export class Foes{
   // ---- where to stand
   score(u,c,d,t,turn){const B=this.B,iq=this.iq,ai=u.d.ai,far=ai==='caster'||ai==='bomb',m=Math.abs(c[0]-t.cx)+Math.abs(c[1]-t.cz);let w=WANT[ai]??1;if(!far&&!turn)w=2.4;if(t.rageT>0&&!far)w=3+iq;if(u.back>B.st.t)w=6;let s=-Math.abs(m-w)*(m<w&&far?1.1:1.5)-d*.3;
     const mates=this.crew().filter(q=>q!==u);for(const q of mates){const g=q.goal||[q.cx,q.cz],e=Math.max(Math.abs(g[0]-c[0]),Math.abs(g[1]-c[1]));if(!e)s-=5;else if(e<2)s-=(.25+this.spread*.22)*iq;if(!far&&m<=2&&q.tgt===t&&Math.abs(g[0]-t.cx)+Math.abs(g[1]-t.cz)<=2){const dot=((g[0]-t.cx)*(c[0]-t.cx)+(g[1]-t.cz)*(c[1]-t.cz))/(Math.hypot(g[0]-t.cx,g[1]-t.cz)*Math.hypot(c[0]-t.cx,c[1]-t.cz)||1);s+=-dot*1.1*iq;}}
-    if(far){for(const q of this.us()){const e=Math.abs(q.cx-c[0])+Math.abs(q.cz-c[1]);if(e<3)s-=(3-e)*1.5*(.4+iq);}if(m>7)s-=2;if(ai==='caster'&&!this.clear(u,c,t))s-=2.2*iq;}
+    if(far){for(const q of this.us()){const e=Math.abs(q.cx-c[0])+Math.abs(q.cz-c[1]);if(e<3)s-=(3-e)*1.5*(.4+iq);}if(m>7&&!u.mark)s-=2;if(ai==='caster'&&!this.clear(u,c,t))s-=2.2*iq;}
     else if(m===1){const v=[[0,1],[0,-1],[-1,0],[1,0]][t.a.dir]||[0,1];if((c[0]-t.cx)*v[0]+(c[1]-t.cz)*v[1]<0)s+=.7*iq;}
     // out of the row and column of anyone who is ready to throw something down it
     for(const q of this.us())if(q.tp>430&&(q.cx===c[0]||q.cz===c[1])){const e=Math.abs(q.cx-c[0])+Math.abs(q.cz-c[1]);if(e>1&&e<5&&q.d.sk.some(k=>{const S=this.A.SK[k];return(S.t==='dir'||S.t==='line')&&q.mp>=S.mp;}))s-=.55*iq;}
@@ -48,6 +48,8 @@ export class Foes{
       if(!slow&&this.iq>.55&&B.lv>2&&this.roll(.45))A.wait(.86).then(()=>{if(B.over||!u.alive||u.stun>0||!t.alive||A.dist(u,t)>1||!this.fair(t,[[t.cx,t.cz]]))return;u.till=B.st.t+.75;u.tp=Math.max(0,u.tp-150);A.melee(u,t,.8,.5);});
       return true;}
     if(ai==='caster'){
+      // the one who leads the pack stays behind it and keeps calling more
+      if(u.mark&&!(u.callT>B.st.t)&&this.crew().length<5){u.callT=B.st.t+8;u.tp-=700;u.busy=1;u.a.face(t);u.a.play('cast',1);sfx('magic');ring(u.x,u.z,{c:[2.4,1,3.6],s:4,d:.7});A.spawn(B.cfg.call[Math.random()*B.cfg.call.length|0],u);return true;}
       const hurtMate=this.crew().find(q=>q!==u&&q.d.ai!=='caster'&&q.hp<q.max*.6&&!(q.guardT>0)&&A.dist(u,q)<=5);
       if(u.k==='mage'&&B.lv>2&&hurtMate&&!(u.aidT>B.st.t)&&this.roll(.8)){u.aidT=B.st.t+10;u.tp-=700;u.busy=.7;u.a.face(hurtMate);u.a.play('cast',.7);sfx('magic');hurtMate.guardT=4.5;this.st.shield++;UI.pop(hurtMate,'보호막','warn');pillar(hurtMate.x,hurtMate.z,{c:[2.4,1,3.4],s:.7,h:3.4});return true;}
       if(d>7||!this.clear(u,[u.cx,u.cz],t))return false;if(d<=2&&this.roll(.8)&&this.move(u,t,true))return true;
@@ -66,7 +68,7 @@ export class Foes{
   // ---- what comes at us. A thrown thing can be side-stepped; not every time, and never twice in a row
   dart(u,bad,why){const B=this.B;if(u.d.boss||u.busy>0||u.stun>0||u.dart>B.st.t||u.tp<140||u.path.length)return false;let b=null,bs=-1e9;for(const[k,d]of this.A.bfs(u,null,1)){if(!d)continue;const c=k.split(',').map(Number);if(bad(c))continue;const s=rnd(0,1)-this.crew().filter(q=>Math.max(Math.abs(q.cx-c[0]),Math.abs(q.cz-c[1]))<2).length*.3;if(s>bs){bs=s;b=c;}}
     if(!b)return false;u.path=[b];u.goal=b;u.tp-=140;u.dart=B.st.t+4;u.quick=.45;this.st.dodge++;this.say(u,why||'피했다!');sfx('dodge');return true;}
-  watch(dt){this.spread=Math.max(0,this.spread-dt*.35);for(const p of this.B.pj)if(!p.team&&!p.refl)for(const u of this.crew()){if(p.hit.has(u)||p.eyed?.has(u))continue;const dx=u.x-p.x,dz=u.z-p.z,q=dx*p.vx+dz*p.vz;if(q<.4||q/p.sp>.75||Math.abs(dx*p.vz-dz*p.vx)>.7)continue;(p.eyed=p.eyed||new Set()).add(u);if(this.roll(.42))this.dart(u,c=>{const[x,z]=this.A.cell(...c);return Math.abs((x-p.x)*p.vz-(z-p.z)*p.vx)<.72;});}}
+  watch(dt){for(const u of this.crew())if(u.mark&&(u.rt=(u.rt||0)-dt)<0){u.rt=1.1;ring(u.x,u.z,{c:[4,2.4,.5],s:2.6,d:.9});}this.spread=Math.max(0,this.spread-dt*.35);for(const p of this.B.pj)if(!p.team&&!p.refl)for(const u of this.crew()){if(p.hit.has(u)||p.eyed?.has(u))continue;const dx=u.x-p.x,dz=u.z-p.z,q=dx*p.vx+dz*p.vz;if(q<.4||q/p.sp>.75||Math.abs(dx*p.vz-dz*p.vx)>.7)continue;(p.eyed=p.eyed||new Set()).add(u);if(this.roll(.42))this.dart(u,c=>{const[x,z]=this.A.cell(...c);return Math.abs((x-p.x)*p.vz-(z-p.z)*p.vx)<.72;});}}
   // a marked area is about to be hit (cannon, thunder)
   warn(cells){for(const u of this.crew())if(cells.some(q=>q[0]===u.cx&&q[1]===u.cz)&&this.roll(.38))this.dart(u,c=>cells.some(q=>q[0]===c[0]&&q[1]===c[1]));}
   // ---- being hit teaches: step apart after an area hit, raise a guard under a flurry, fall back when nearly dead
