@@ -1,0 +1,1 @@
+<?xml version="1.0" encoding="utf-8"?><resources><string name="app_name">Subject Nil</string><color name="ic_bg">#3a2542</color><style name="Game" parent="@android:style/Theme.Material.NoActionBar.Fullscreen"><item name="android:windowBackground">@android:color/black</item></style></resources>

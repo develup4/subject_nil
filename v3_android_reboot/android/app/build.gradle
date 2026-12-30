@@ -1,0 +1,8 @@
+plugins { id 'com.android.application' version '8.7.3' }
+android {
+    namespace 'com.teamdetail.subjectnil'
+    compileSdk 35
+    defaultConfig { applicationId 'com.teamdetail.subjectnil'; minSdk 26; targetSdk 34; versionCode 1; versionName '1.0' }
+    buildTypes { release { minifyEnabled false } }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_11; targetCompatibility JavaVersion.VERSION_11 }
+}
