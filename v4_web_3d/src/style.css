@@ -126,3 +126,8 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;pointer-eve
 #credit:has(.yr) .dots{right:0;left:0;justify-content:center;bottom:8%}
 @media(orientation:portrait){#credit .yr{font-size:9vw;gap:5vw}#credit .now{font-size:2em;margin-right:.35em}#credit .you{font-size:4.5vw}#credit .andw{font-size:6.4vw}}
 @media(prefers-reduced-motion:reduce){#credit .now.on .guest{animation:gw .01s both}#credit .now.on,#credit .old.on,#credit .andw.on,#credit .you.on{animation-name:fa;animation-fill-mode:both;opacity:1}}
+/* the short film after the credits */
+.film #lb1,.film #lb2,.film.cine #lb1,.film.cine #lb2{height:11.5vh;background:#000}.film #skip{opacity:.55}#sub{position:absolute;left:0;right:0;bottom:calc(13.5vh + var(--sb));display:grid;justify-items:center;gap:3px;pointer-events:none;text-align:center}#sub>*{animation:fa .22s both}#sub b{font:600 14px/1.4 Plex,sans-serif;color:var(--c);text-shadow:0 1px 3px #000,0 0 8px rgba(0,10,30,.9)}#sub b.nil{width:.86em;height:.86em;margin:.3em 0;border:1.6px solid var(--c)}#sub p{margin:0;max-width:min(88vw,34em);font:600 clamp(17px,2.5vmin + 9px,26px)/1.45 Plex,sans-serif;color:#fff;word-break:keep-all;text-shadow:0 0 3px #000,0 1px 3px #000,0 0 14px rgba(0,10,30,.95)}#sub.note p{font:400 clamp(18px,2.6vmin + 9px,27px)/1.5 Hah,serif;color:#f4ead2}
+@media(max-aspect-ratio:9/10){.film #lb1,.film #lb2,.film.cine #lb1,.film.cine #lb2{height:17vh}#sub{bottom:calc(18.5vh + var(--sb))}}
+#credit .guest{width:.62em;height:1.015em;bottom:.02em}#credit .guest small{position:absolute;left:50%;top:102%;transform:translateX(-50%);font:400 .2em/1 Ice,sans-serif;color:#ffc48e;letter-spacing:.06em;opacity:0;transition:opacity 1s .6s}#credit .guest.here small{opacity:1}
+.film #book p{font-size:1.35em}
