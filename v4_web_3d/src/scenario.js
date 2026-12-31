@@ -68,22 +68,23 @@ async function s1(){ // S#1 집
   // a thing thrown out of its place
   const toss=(x,y,z,tx,tz,c,w,h,d,snd='thud')=>{const m=c.isObject3D?c:box(c,w,h,d),a=rnd(-2,2),b=rnd(-3,3);return tween(.55,k=>{m.position.set(x+(tx-x)*k,y+(h/2+.03-y)*k*k+Math.sin(k*Math.PI)*.35,z+(tz-z)*k);m.rotation.set(a*k*(1-k)*4,b*k,0);},k=>k).then(()=>{sfx(snd);dusty(tx,.08,tz,5);});};
   const{lid,cup,loose}=map.group.userData,tall=view.portrait;
-  UI.place('르노 섬','슈린츠의 집');Object.assign(cam,{x:.9,y:1.1,z:2.6,dist:tall?12.6:10.4,pitch:.24,yaw:.2});hold(cam,...KEYS);to(cam,{yaw:.06,dist:tall?11.4:9.4},8,t=>t);
-  const come=walk(r,[[1.95,3.3]],1.6);[[g2,.5,4.7],[g1,3.1,4.8],[g3,1.2,5.6],[q0,-.4,5.7],[q1,3.8,5.9],[q2,2.3,6.3]].forEach(([a,x,z],i)=>W(.2+i*.16).then(()=>walk(a,[[x,z]],1.7)));await inn(1.2);await come;await scan(r,1);await T(`리엘|자, 어서 일을 시작하도록 하죠.`);await W(.1);
-  // a wave of the hand, and they part. One long look from above: each walks to his place, opens it and turns it out,
-  // while she goes between them and touches nothing. An upright screen looks down the length of the room, so that all of it fits
-  playBgm('tension');r.pose='point';await W(.7);r.pose='stand';
-  if(tall)cut({x:.9,y:.4,z:-.55,dist:23,pitch:.86,yaw:1.6,fov:37},{x:.5,yaw:1.44,dist:21.4},8.4);else cut({x:-.4,y:.9,z:-.6,dist:16.2,pitch:.5,yaw:.24,fov:34},{yaw:.02,dist:14.6},8.4);
+  UI.place('르노 섬','슈린츠의 집');cut({x:tall?1.3:.9,y:1.1,z:2.6,dist:tall?12.6:10.4,pitch:.24,yaw:.2,fov:30},{yaw:.08,dist:tall?11.4:9.4},6);
+  const come=walk(r,[[1.95,3.3]],1.6);[[g2,.5,4.7],[g1,3.1,4.8],[g3,1.2,5.6],[q0,-.4,5.7],[q1,3.8,5.9],[q2,-1.3,5]].forEach(([a,x,z],i)=>W(.2+i*.16).then(()=>walk(a,[[x,z]],1.7)));await inn(1.2);await come;await scan(r,.7);
+  // she turns to them, and the same shot moves in on her and then goes up without a cut
+  hold(cam,...KEYS);to(cam,{x:1.75,y:1.25,z:3.2,dist:tall?7.4:6.2,pitch:.14,yaw:.12},1.5);r.dir=0;await W(.8);r.talk=1;await UI.say('리엘','자, 어서 일을 시작하도록 하죠.',{p:'riel',pitch:PIT.riel});r.talk=0;
+  // a wave of the hand, and they part. Seen from above, each walks to his place, opens it and turns it out,
+  // while she goes between them and touches nothing
+  playBgm('tension');r.pose='point';hold(cam,...KEYS);to(cam,tall?{x:-.15,y:.3,z:-.35,dist:21.5,pitch:.74,yaw:.76,fov:39}:{x:-.2,y:.8,z:-.5,dist:16,pitch:.52,yaw:.46,fov:34},3);await W(.7);r.pose='stand';W(2.4).then(()=>{if(!G.skip)to(cam,{yaw:tall?.68:.36,dist:tall?20.8:14.8},5);});
   const go=(a,t,p,v,f)=>W(t).then(()=>walk(a,p,v)).then(()=>{if(!G.skip)return f();}),thr=(n,d,f)=>(async()=>{for(let i=0;i<n&&!G.skip;i++){f(i);await W(d);}})();
   void [
    go(g1,.1,[[4,3.4],[4.75,2.5]],1.7,async()=>{leap('tension',34.3);g1.dir=3;g1.pose='crouch';sfx('creak');if(lid)tween(.4,k=>lid.rotation.x=-1.35*k);await W(.3);dusty(6,.65,2.6,12);g1.play('dig',1.6);await thr(7,.2,i=>toss(5.8,.8,2.6,3.6+(i%4)*.5,3.3+rnd(-.5,.9),[0xe8e4da,0x8a3a42,0x6d8fb0,0xb08a5a,0x7c3038,0xe8e4da,0x4f8f7a][i],.42,.05,.34,'rustle'));g1.play('dig',1.6);}),
-   go(q0,.35,[[-3.4,3.6],[-6.5,2.3]],2.4,async()=>{q0.dir=2;q0.play('strikeH',.5);await W(.25);await thr(3,.26,i=>toss(-7.4,1.385+i*.36,2.3,-6.1+i*.6,1.5+i*.6,loose.sword[i],0,.07,0,'clink'));q0.play('windup',.5);await W(.5);q0.play('strike',.5);sfx('thud');dusty(-7,.6,2.3,8);}),
-   go(q2,.5,[[3,2.2],[4.6,-.4]],2.4,async()=>{q2.dir=3;q2.play('windup',.45);await W(.35);sfx('rustle');toss(6,.7,-.6,4,.5,0x8a3a42,1.1,.05,.9,'rustle');q2.play('dig',1.4);await W(.5);toss(6,.75,-1.2,3.7,-.9,0xe8e4da,.6,.16,.4,'rustle');}),
-   go(q1,.2,[[3.7,3.4],[3.6,-1.6],[4.65,-3.1]],2.7,async()=>{q1.dir=3;q1.play('windup',.45);await W(.3);toss(6,.75,-4.2,4.1,-2.1,0xe8e4da,.72,.16,.4,'rustle');await W(.3);q1.play('strike',.5);toss(6,.7,-3,3.7,-3.4,0x6d8fb0,1.1,.05,.9,'rustle');await W(.5);q1.play('dig',1.2);}),
+   go(q0,.35,[[-.9,3],[-.5,1.75]],1.8,async()=>{q0.dir=1;q0.play('windup',.45);await W(.35);q0.play('strikeH',.5);await thr(4,.12,i=>toss(-.9+i*.45,.85,.2,-1.7+i*.7,2.2+rnd(-.2,.7),[0xe8e4da,0x3f64a8,0xc89a52,0x7c3038][i],.24,.08,.24,i%2?'smash':'clink'));await W(.5);q0.play('dig',1.3);}),
+   go(q2,.5,[[-2.6,3],[-2.7,.3]],2.2,async()=>{q2.dir=3;q2.play('windup',.45);await W(.35);await thr(3,.2,i=>toss(-1.2,.85,-.2+i*.2,-3.2+i*.5,-1.2+i*.5,[0xb08a5a,0x4f8f7a,0xe8e4da][i],.3,.06,.24,i%2?'thud':'rustle'));q2.play('dig',1.4);}),
+   go(q1,.2,[[3.9,1.6],[4.6,-.4]],2.2,async()=>{q1.dir=3;q1.play('windup',.45);await W(.3);sfx('rustle');toss(6,.7,-.6,3.9,.6,0x8a3a42,1.1,.05,.9,'rustle');await W(.3);q1.play('strike',.5);toss(6,.75,-1.2,3.6,-1.1,0xe8e4da,.72,.16,.4,'rustle');await W(.5);q1.play('dig',1.2);}),
    go(g2,0,[[-3.2,3.1],[-5.2,.9],[-6.5,-1.7]],2.8,async()=>{g2.dir=2;g2.play('windup',.45);await W(.3);thr(1,.1,()=>g2.play('strike',.5));await thr(9,.15,i=>{const p=i%2,m=p&&loose.jar[i>>1];toss(-7.3,m?m.position.y:1.75,m?m.position.z:-2.4+i*.24,-6.3+rnd(0,1.5),-2.6+i*.34,m||[0x7c3038,0x4f8f7a,0x3f64a8,0xc89a52,0x7c3038][i>>1],.2,m?m.h:.05,.27,m?'smash':'thud');if(i===5)g2.play('strike',.5);});}),
    go(g3,.15,[[-2.7,2.7],[-4.4,-1.4],[-5.5,-3.5]],3,async()=>{g3.dir=1;g3.aim=-2.6;g3.pose='crouch';sfx('creak');if(cup)tween(.35,k=>cup.rotation.y=-1.75*k);await W(.3);g3.play('dig',1.5);await thr(6,.2,i=>toss(-6.1,.45,-4.2,-6.7+i*.5,-2.9+rnd(-.4,.6),[0xd8c8a0,0xc0653f,0x5f7f8c,0xe6dcc8,0x8a7a4a,0xc0653f][i],.2,.14,.2,i%2?'smash':'thud'));})];
-  W(1).then(()=>walk(r,[[3,1.9],[1.9,-1.5]],1.1)).then(()=>{if(!G.skip)r.go([[1.3,-3.4]],1);});
-  await W(G.skip?0:7.4);
+  W(1).then(()=>walk(r,[[2.7,1.9],[2.3,-1.7]],1.15)).then(()=>{if(!G.skip)r.go([[1.2,-3.5]],1);});
+  await W(G.skip?0:7.6);
   // then it is her turn. She only looks along the mantelpiece, and the fire catches on something
   r.stop();put(r,.75,-3.8,2);r.go([[-.7,-4.1]],1.6);cut({x:-.9,y:1.4,z:-4.4,dist:4.9,pitch:.06,yaw:.62,fov:31},{yaw:.46,dist:4.2},3.4);await W(1);r.dir=1;r.gaze({x:-1.2,z:-5.3});await scan(r,.5);
   const pd=map.group.userData.pendant,U=pd&&pd.userData,spark=n=>{for(let i=0;i<n;i++)part({x:-1.94+rnd(-.05,.05),y:1.9+rnd(-.06,.06),z:-5.05,vx:rnd(-.2,.2),vy:rnd(-.1,.3),l:rnd(.4,.9),s:rnd(.05,.16),r:.5,gg:2.2,b:1.2,k:3});};
