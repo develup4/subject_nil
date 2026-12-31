@@ -16,17 +16,21 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import java.io.ByteArrayInputStream;
+import java.io.File;
+import java.io.FileInputStream;
 import java.io.FilterInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Shows the same web build that is on the site. Every file is inside the app; no network permission is requested. */
+/** Shows the same web build that is on the site. A whole version is inside the app, so it opens with no connection; newer files come from the site and are used from the next start. */
 public class MainActivity extends Activity {
     // a made-up https address: files opened from it may be fetched and played, which file:// does not allow
     private static final String HOST = "game.subjectnil.invalid";
+    private static final String SITE = "https://develup4.github.io/subject_nil/";
     private WebView web;
+    private Store store;
 
     private static String type(String p) {
         return p.endsWith(".html") ? "text/html" : p.endsWith(".mp3") ? "audio/mpeg" : "application/octet-stream";
@@ -44,16 +48,17 @@ public class MainActivity extends Activity {
         Uri u = q.getUrl();
         if (!HOST.equals(u.getHost())) return none();
         String p = u.getPath() == null || u.getPath().length() < 2 ? "index.html" : u.getPath().substring(1);
-        if (p.contains("..")) return none();
+        if (store != null ? !store.has(p) : p.contains("..")) return none();
+        File own = store == null ? null : store.file(p);
         try {
             Map<String, String> h = new HashMap<String, String>();
             h.put("Cache-Control", "no-store");
             String range = null;
             for (Map.Entry<String, String> e : q.getRequestHeaders().entrySet()) if ("range".equalsIgnoreCase(e.getKey())) range = e.getValue();
             if (p.endsWith(".mp3")) { // stored as they are, so their length is known and a player may seek
-                AssetFileDescriptor fd = getAssets().openFd("www/" + p);
-                long len = fd.getLength(), a = 0, b = len - 1;
-                InputStream in = fd.createInputStream();
+                AssetFileDescriptor fd = own == null ? getAssets().openFd("www/" + p) : null;
+                long len = own == null ? fd.getLength() : own.length(), a = 0, b = len - 1;
+                InputStream in = own == null ? fd.createInputStream() : new FileInputStream(own);
                 h.put("Accept-Ranges", "bytes");
                 boolean part = range != null && range.startsWith("bytes=") && range.indexOf(',') < 0;
                 if (part) {
@@ -67,7 +72,7 @@ public class MainActivity extends Activity {
                 h.put("Content-Length", String.valueOf(b - a + 1));
                 return new WebResourceResponse(type(p), null, part ? 206 : 200, part ? "Partial Content" : "OK", h, new Slice(in, b - a + 1));
             }
-            return new WebResourceResponse(type(p), p.endsWith(".html") ? "utf-8" : null, 200, "OK", h, getAssets().open("www/" + p));
+            return new WebResourceResponse(type(p), p.endsWith(".html") ? "utf-8" : null, 200, "OK", h, own == null ? getAssets().open("www/" + p) : new FileInputStream(own));
         } catch (Exception e) { return none(); }
     }
 
@@ -86,6 +91,11 @@ public class MainActivity extends Activity {
                 getWindow().setAttributes(p);
             } catch (Exception ignored) { }
         }
+        try {
+            store = new Store(new File(getFilesDir(), "www"), new Store.Bundled() {
+                @Override public InputStream open(String p) throws IOException { return getAssets().open("www/" + p); }
+            });
+        } catch (IOException e) { store = null; }
         web = new WebView(this);
         web.setBackgroundColor(Color.BLACK);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -105,6 +115,10 @@ public class MainActivity extends Activity {
         setContentView(web, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         web.loadUrl("https://" + HOST + "/index.html");
         immersive();
+        if (store != null) {
+            Thread t = new Thread() { @Override public void run() { try { store.update(SITE); } catch (Exception ignored) { } } };
+            t.setPriority(Thread.MIN_PRIORITY); t.start();
+        }
     }
 
     private void immersive() {
