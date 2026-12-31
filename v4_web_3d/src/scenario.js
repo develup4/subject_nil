@@ -58,9 +58,8 @@ const unflash=(t=1.2)=>to(post,{flash:0},t);
 // =====================================================================  1화
 async function s1(){ // S#1 집
   post.fade=1;await stage('house','indoorDusk',{pendant:1,d:15,x:0,z:.4});playBgm(null);
-  await W(.6);sfx('door');await W(.9);for(let i=0;i<5;i++){sfx('step');await W(.28);}
-  await T(`리엘|흠... 아직 소년은 돌아오지 않았군요.`);await W(.4);await T(`리엘|자, 어서 일을 시작하도록 하죠.`);
-  for(let i=0;i<4;i++){sfx('step');await W(.22);}
+  await W(.6);sfx('door');await W(1);
+  await T(`리엘|흠... 아직 소년은 돌아오지 않았군요.`);
   // they come in after her, spread out and walk to their places. At first they look the way one looks in someone's home;
   // finding nothing, they stop being careful. She only looks, and finds nothing either
   const r=A('리엘','riel',2,7.3,1),g1=A('괴한','thug',3,8.4,1),g2=A('g2','thug',.6,8.2,1),g3=A('g3','thug',1.3,9,1),q=[[-.3,9],[3.7,9.3],[2.2,9.8]].map(([x,z],i)=>A('q'+i,'thug',x,z,1)),[q0,q1,q2]=q;
@@ -73,7 +72,7 @@ async function s1(){ // S#1 집
   const lift1=async(m,p,h,t=.9)=>{const f=(a,b,d)=>tween(d,k=>m.position.set(a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k));m.position.set(...p);sfx('clink');await f(p,h,.6);await tween(t,k=>m.rotation.y=Math.sin(k*3.1)*.9);await f(h,p,.6);sfx('clink');};
   const{lid,cup,loose}=map.group.userData,tall=view.portrait;
   UI.place('르노 섬','슈린츠의 집');Object.assign(cam,{x:.9,y:1.1,z:2.6,dist:tall?12.6:10.4,pitch:.24,yaw:.2});hold(cam,...KEYS);to(cam,{yaw:.06,dist:tall?11.4:9.4},8,t=>t);
-  const come=walk(r,[[1.95,3.3]],1.6);[[g2,.5,4.7],[g1,3.1,4.8],[g3,1.2,5.6],[q0,-.4,5.7],[q1,3.8,5.9],[q2,2.3,6.3]].forEach(([a,x,z],i)=>W(.2+i*.16).then(()=>walk(a,[[x,z]],1.7)));await inn(1.2);await come;await scan(r,1);await W(.2);
+  const come=walk(r,[[1.95,3.3]],1.6);[[g2,.5,4.7],[g1,3.1,4.8],[g3,1.2,5.6],[q0,-.4,5.7],[q1,3.8,5.9],[q2,2.3,6.3]].forEach(([a,x,z],i)=>W(.2+i*.16).then(()=>walk(a,[[x,z]],1.7)));await inn(1.2);await come;await scan(r,1);await T(`리엘|자, 어서 일을 시작하도록 하죠.`);await W(.1);
   // a wave of the hand, and they part
   playBgm('tension');r.pose='point';await W(.75);r.pose='stand';walk(g2,[[-3.2,3.1],[-5.2,.9],[-6.45,-1.25]],1.9);W(.15).then(()=>walk(g1,[[4,3.4],[4.75,2.5]],1.5));W(.35).then(()=>walk(q1,[[3.7,3.4],[3.6,-1.6],[4.7,-3.2]],1.9));W(.5).then(()=>walk(g3,[[-2.7,2.7],[-4.4,-1.4],[-5.5,-3.5]],2));W(.7).then(()=>walk(q0,[[-3.4,3.6],[-6.5,2.3]],1.7));W(.9).then(()=>{q2.dir=0;});await W(1.3);walk(r,[[2.9,1.9],[1.75,-1.35]],1.2);await W(2.3);
   // the shelf: one jar comes down, is looked into, and goes back
