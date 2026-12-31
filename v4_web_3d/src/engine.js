@@ -81,6 +81,8 @@ const POSE={
  dead:{_y:.1,_p:-1.5,spine:[-.05,0,.1],head:[0,.5,0],armR:[-.2,0,-1.0],armL:[.1,0,.6],foreL:[-.6,0,0],legL:[-.15,0,.14],shinL:[.35,0,0],legR:[.05,0,-.1]},
  victory:{spine:[-.06,0,0],head:[-.05,0,0],armR:[-2.6,0,-.25],foreR:[-.15,0,0],armL:[.1,0,.5],foreL:[-1.5,0,-.5],legL:[-.05,0,.09],legR:[.05,0,-.09]},
  pend:{armR:[-1.05,0,.22],foreR:[-1.1,0,.35],armL:[-.2,0,.12],foreL:[-.3,0,0],head:[.28,0,0]},
+ dg0:{_y:-.42,spine:[.42,.22,0],head:[.10,-.12,0],armR:[-1.25,0,.10],foreR:[-.25,0,0],armL:[-.62,0,.12],foreL:[-1.25,0,-.2],legL:[-1.5,0,.12],shinL:[1.5,0,0],legR:[.1,0,-.08],shinR:[1.45,0,0]},
+ dg1:{_y:-.40,spine:[.42,-.22,0],head:[.10,.14,0],armL:[-1.25,0,-.10],foreL:[-.25,0,0],armR:[-.62,0,-.12],foreR:[-1.25,0,.2],legL:[-1.5,0,.12],shinL:[1.5,0,0],legR:[.1,0,-.08],shinR:[1.45,0,0]},
  think:{armL:[-.62,0,.02],foreL:[-1.98,0,-.52],armR:[-.45,0,.22],foreR:[-1.35,0,.5],head:[.12,0,.06]},
  hips:{armL:[.35,0,.62],foreL:[-1.3,0,-1.0],armR:[.35,0,-.62],foreR:[-1.3,0,1.0],spine:[-.06,0,0],head:[-.04,0,0]},
  point:{_t:-.15,armR:[-1.5,0,-.1],foreR:[-.1,0,0],armL:[.05,0,.2],foreL:[-.3,0,0],spine:[.06,-.12,0]},
@@ -92,7 +94,7 @@ const POSE={
  a21:{_y:-.22,spine:[.62,0,0],head:[-.35,0,0],armR:[-.95,0,.15],foreR:[-.08,0,0],armL:[-.95,0,-.15],foreL:[-.12,0,0],legL:[-1.05,0,.14],shinL:[1.15,0,0],legR:[.7,0,-.12],shinR:[.5,0,0]},
  dash:{_y:-.2,_p:.35,spine:[.4,-.3,0],head:[-.5,.2,0],armR:[.7,0,-.6],foreR:[-.2,0,0],armL:[-.6,0,.4],foreL:[-1.2,0,0],legL:[-1.3,0,.1],shinL:[1.2,0,0],legR:[.8,0,-.1],shinR:[.9,0,0]}
 };
-const ACT={atk0:[['a00',.0,.32],['a01',.42,.75],['ready',1]],atk1:[['a10',0,.32],['a11',.42,.75],['ready',1]],atk2:[['a20',0,.36],['a21',.46,.8],['ready',1]],wind:[['a00',.0,1]],windup:[['a20',.0,1]],strike:[['a21',0,.6],['ready',1]],strikeH:[['a01',0,.6],['ready',1]],hurt:[['hurt',0,.55],['ready',1]],cast:[['cast',0,1]],dash:[['dash',0,.7],['ready',1]],guard:[['guard',0,1]],smash:[['a20',0,.5],['a21',.62,1]]};
+const ACT={atk0:[['a00',.0,.32],['a01',.42,.75],['ready',1]],atk1:[['a10',0,.32],['a11',.42,.75],['ready',1]],atk2:[['a20',0,.36],['a21',.46,.8],['ready',1]],wind:[['a00',.0,1]],windup:[['a20',.0,1]],strike:[['a21',0,.6],['ready',1]],strikeH:[['a01',0,.6],['ready',1]],hurt:[['hurt',0,.55],['ready',1]],cast:[['cast',0,1]],dash:[['dash',0,.7],['ready',1]],guard:[['guard',0,1]],smash:[['a20',0,.5],['a21',.62,1]],dig:[['dg0',0,.16],['dg1',.25,.41],['dg0',.5,.66],['dg1',.75,1]]};
 const GOWN=['riel','rena','trail'],LOWP=['sit','kneel','crouch','down'];
 const CLOTH=['skF','skB','skL','skR','cape','cape2','cape3','tail','tail2','scA','scB','scC'];
 const blobT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(10,14,34,.6)');g.addColorStop(.55,'rgba(10,14,34,.28)');g.addColorStop(1,'rgba(10,14,34,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);})();const blobG=new THREE.PlaneGeometry(1,1);blobG.rotateX(-PI/2);

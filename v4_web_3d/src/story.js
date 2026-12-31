@@ -4,7 +4,7 @@ import {UI} from './ui.js';import {keep,flags,lines} from './memory.js';import {
 import {mill,graves,names,past1,past2,past3,alone,eve} from './more.js';
 import {A,C,T,W,emo,flashW,unflash,stage,clear,out,away,engage,inn,look,cine,follow,scan,KEYS,PIT,endShot} from './scenario.js';
 const fight=async c=>{await engage();clear();cine(false);return battle(c);};
-const open=async(n,t,q,m,mood,o,f)=>{G.skip=false;await stage(m,mood,{d:9,...o});f&&f();post.dof=1;post.ap=.3;post.focus=null;await inn(1.2);await UI.card([...t].join('')===' '?'□':t,n,q);await out(.6);cine(false);clear();};
+const open=async(n,t,q,m,mood,o,f)=>{G.skip=false;await stage(m,mood,{d:9,...o});f&&f();post.dof=1;post.ap=.3;post.focus=null;await inn(1.2);await UI.card([...t].join('')===' '?'□':t,n,q,true);if(n==='제5화'){playBgm(null,0,.7);await out(1.6);await W(.6);}else await out(.9);cine(false);clear();};
 const view1=(o,p,t=9)=>{hold(cam,...KEYS);Object.assign(cam,{fov:30,...o});to(cam,p,t,k=>k);};
 const end=async(t=2)=>{await out(t);G.skip=false;cine(false);clear();};
 const mono=async(n,k,t)=>{if(!G.skip)await UI.say(n,t,{p:k,mono:true,pitch:PIT[k]||1});};
