@@ -36,6 +36,9 @@
 | field | Traveller's Adventure | Mr^Lee (Ins. Mine) | |
 | cave | Ice Cave | KOS (Ins. Mine) | |
 | battle2 | Battle Theme | Shafkin | |
+| rush | Challenge Theme | Team 1 | |
+| agony, karma | Endless agony, karma | blitz (Team 3) | |
+| march | Challenge (RPG Maker RTP) | 안지환 | |
 | memory, dread | Sadness Theme (sunbi), Tension Theme | Team 3 | |
 
 ## 만들기
