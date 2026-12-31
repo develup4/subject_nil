@@ -2,8 +2,10 @@
 # v4(3D)와 v5(2D)를 빌드해서 gh-pages에 올립니다.
 #   bash scripts/deploy_web.sh --dry-run   빌드하고 달라진 파일만 보여 줍니다
 #   bash scripts/deploy_web.sh             커밋하고 푸시합니다
+#   APK=파일.apk bash scripts/deploy_web.sh   안드로이드 앱도 SubjectNil.apk로 함께 올립니다. 없으면 올라가 있는 앱을 그대로 둡니다
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+[ -z "${APK:-}" ] || APK="$(realpath -e "$APK")"
 DRY=0; [ "${1:-}" = "--dry-run" ] && DRY=1
 if [ -n "$(git -C "$ROOT" status --porcelain)" ] && [ $DRY = 0 ]; then echo "커밋하지 않은 변경이 있습니다. 커밋한 뒤 배포하세요."; exit 1; fi
 for d in v4_web_3d v5_web_2d; do
@@ -23,6 +25,7 @@ cp "$ROOT"/v4_web_3d/dist/a/* a/
 cp "$ROOT"/v4_web_3d/dist/m/* m/
 cp "$ROOT/v5_web_2d/dist/index.html" 2d/index.html
 cp "$ROOT"/v5_web_2d/dist/a/* 2d/a/
+[ -z "${APK:-}" ] || cp "$APK" SubjectNil.apk
 git add -A
 if git diff --cached --quiet; then echo "배포된 내용과 같습니다."; exit 0; fi
 git diff --cached --stat
