@@ -165,10 +165,11 @@ const once=(k,f)=>{if(!geoC.has(k))geoC.set(k,f());return geoC.get(k);};
 export const isMon=k=>!!MONS[k];
 const metalR=(()=>{const d=new Uint8Array([70,80,110,150,190,235,255,255]);const t=new THREE.DataTexture(d,8,1,THREE.RedFormat);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t;})();
 setup(lightU,ramp);
-export function buildRig(k){
-  const mon=MONS[k],o=CAST[k];
+// gear: another weapon or a shield for the same body
+export function buildRig(k,gear){
+  const mon=MONS[k],o=gear&&CAST[k]?{...CAST[k],...gear}:CAST[k];
   if(!mon){const rig=rigOf(k),u=rig.u;Object.assign(rig,{o,mon,rest:{}});o.h=rig.js.h;
-    const mkW=(d,hand)=>{const wg=once('w'+k+d[0],()=>{const B=new Build();WPN[d[0]](B,d[1]||{});return B.geo();});const w=new THREE.Group();const um={...u,uWob:{value:0}};const sm=patch(new THREE.MeshToonMaterial({vertexColors:true,gradientMap:metalR}),um,'chr');const m1=new THREE.Mesh(wg,sm),m2=new THREE.Mesh(wg,lineMat(um));m1.castShadow=true;w.add(m1,m2);w.userData.mats=[sm,m2.material];rig.b[hand].add(w);rig.wp.push(w);return w;};
+    const mkW=(d,hand)=>{const wg=once('w'+k+d[0]+(gear&&d[1]?'+':''),()=>{const B=new Build();WPN[d[0]](B,d[1]||{});return B.geo();});const w=new THREE.Group();const um={...u,uWob:{value:0}};const sm=patch(new THREE.MeshToonMaterial({vertexColors:true,gradientMap:metalR}),um,'chr');const m1=new THREE.Mesh(wg,sm),m2=new THREE.Mesh(wg,lineMat(um));m1.castShadow=true;w.add(m1,m2);w.userData.mats=[sm,m2.material];rig.b[hand].add(w);rig.wp.push(w);return w;};
     if(o.w)rig.w=mkW(o.w,'handR');if(o.w2){rig.w2=mkW(o.w2,'handL');if(o.w2[0]==='shield'){rig.w2.position.set(.06,.06,.02);rig.w2.rotation.set(0,Math.PI/2,0);}}
     if(o.back&&o.w[0]==='blade')rig.sh=mkW(['sheath'],'handR');return rig;}
   const geo=once('g'+k,()=>{const B=new Build();({wraith,slime,mush})[mon.kind](B,mon);return B.geo();});
