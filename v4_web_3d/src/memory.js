@@ -2,7 +2,7 @@
 // the fights that follow, and comes back at the very end. The answers given along the way are kept here too.
 import {G} from './engine.js';import {$,el,opt} from './ui.js';import {sfx} from './audio.js';
 const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}},wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
-export const flags=Object.assign({route:0},rd('snw_fl',{}));export const mark=(k,v)=>{flags[k]=v;wr('snw_fl',flags);return v;};
+export const flags=Object.assign({route:0},rd('snw_fl',{}));export const mark=(k,v)=>{if(G.recall)return v;flags[k]=v;wr('snw_fl',flags);return v;};
 export const PAGE={
  4:[['우편배달부가 웃었다. 잘 웃는 사람에게, 라고만 적었을 뿐인데.','letter','싸움을 TP가 가득한 채로 시작해요'],['키시스가 지갑을 돌려주었다. 조금 줄어 있었다.','purse','민트를 하나 더 가지고 싸워요'],['레나가 말했다. 그 이름을 꼭 붙잡고 있으라고.','hold','앞장선 사람이 싸움마다 한 번, 쓰러지지 않고 버텨요']],
  5:[['나는 감자를 두 개 먹었다고 한다.','potato','모두의 체력이 늘어요'],['젖은 사람에게 수건을 건넸다.','towel','곁에 동료가 있으면 덜 다쳐요'],['그 사람의 언니는 노래를 못한다고 한다.','song','스킬을 쓰면 MP를 조금 돌려받아요']],
@@ -12,6 +12,6 @@ export const PAGE={
 export const mem=rd('snw_mem',{});export const has=k=>Object.keys(mem).some(n=>PAGE[n]&&PAGE[n][mem[n]]&&PAGE[n][mem[n]][1]===k);
 export const lines=()=>Object.keys(PAGE).filter(n=>mem[n]!==undefined).map(n=>PAGE[n][mem[n]][0]);
 export const pack=()=>({m:mem,f:flags});export const unpack=d=>{if(d.m&&typeof d.m==='object'){const m={};for(const n in PAGE)if([0,1,2].includes(d.m[n]))m[n]=d.m[n];wr('snw_mem',m);}if(d.f&&typeof d.f==='object'){const f={};for(const k of['route','claude','fils'])if([0,1].includes(d.f[k]))f[k]=d.f[k];wr('snw_fl',f);}};
-export async function keep(n){G.skip=false;$('#skip').classList.remove('v');const o=el('div','');o.id='book';o.className='keep';const d=el('div'),pg=el('div','pg');d.append(pg);o.append(d);pg.append(el('small','','하나만 남길 수 있다면'));sfx('step');
+export async function keep(n){if(G.recall)return;G.skip=false;$('#skip').classList.remove('v');const o=el('div','');o.id='book';o.className='keep';const d=el('div'),pg=el('div','pg');d.append(pg);o.append(d);pg.append(el('small','','하나만 남길 수 있다면'));sfx('step');
   const i=await new Promise(r=>{PAGE[n].forEach(([t,,e],i)=>{const b=el('button','');b.append(el('b','',t),el('span','',e));b.style.animationDelay=opt.fast?'0s':.3+i*.35+'s';b.onclick=ev=>{ev.stopPropagation();if(o.dataset.p)return;o.dataset.p=1;b.classList.add('pick');sfx('get');setTimeout(()=>r(i),opt.fast?0:1500);};pg.append(b);});$('#ui').append(o);});
   mem[n]=i;wr('snw_mem',mem);o.classList.add('out');setTimeout(()=>o.remove(),600);$('#skip').classList.add('v');}

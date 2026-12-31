@@ -291,8 +291,17 @@ function drawTiles(){tiles.material.uniforms.t.value=G.time;const L=[];if(B.cfg.
   tiles.count=Math.min(160,L.length);L.slice(0,160).forEach(([c,k],i)=>{const[x,z]=cell(...c);_m.makeTranslation(x,.04,z);tiles.setMatrixAt(i,_m);tiles.setColorAt(i,_c.setRGB(...k));});tiles.instanceMatrix.needsUpdate=true;tiles.instanceColor.needsUpdate=true;}
 // ---- battle flow
 const josa=n=>(n.charCodeAt(n.length-1)-0xac00)%28?'이':'가';
+// who goes and who stays behind: one of five waits at the back, and lends a hand once when it gets bad
+const HELP={kisisA(){for(const q of party())if(q.alive)q.inv=Math.max(q.inv||0,2.6);for(const q of party())burst(q.x,.8,q.z,26,{k:2,r:.5,gg:.45,b:.6,a:.6,v:1.8,g:-.3,s:.8,l:1.4});sfx('tele');},
+ rena(){for(const q of party())if(q.alive){const n=Math.round(q.max*.35);q.hp=Math.min(q.max,q.hp+n);UI.pop(q,'+'+n,'heal');pillar(q.x,q.z,{c:[3,2.8,1.2],s:.7,h:4});}sfx('heal');},
+ filsA(){const t=B.u.filter(u=>u.alive&&u.team).sort((a,b)=>(b.d.boss||0)-(a.d.boss||0)||b.hp-a.hp)[0];if(!t)return;pillar(t.x,t.z,{c:[4,1.8,.6],s:.8,h:7});ring(t.x,t.z,{c:[4,1.8,.6],s:4,d:.5});G.shake=.7;sfx('boom');hurt(t,B.u[0].atk*3.2,B.u[0],{noparry:1});t.stun=Math.max(t.stun,1.2);},
+ riel(){for(const t of B.u.filter(u=>u.alive&&u.team)){pillar(t.x,t.z,{c:[1.6,1.4,5],s:.5,h:8});hurt(t,B.u[0].atk*1.25,B.u[0],{noparry:1});if(!t.d.boss)t.stun=Math.max(t.stun,.7);}G.shake=.8;sfx('zap');}};
+const CALL={kisisA:'연막이다! 숨어!',rena:'조금만 더 버텨 주세요!',filsA:'비켜라, 창 간다!',riel:'다들 엎드려요!'};
+const backup=()=>{const k=B.cfg.back;if(!k||B.helped||B.cine||B.over||B.st.t<6)return;const l=party().filter(u=>u.alive);if(!(l.length<party().length||l.some(u=>u.hp<u.max*.3)||B.u[0].hp<B.u[0].max*.45))return;B.helped=1;UI.toast(CALL[k],DEF[k].n);wait(.35).then(()=>{if(B&&!B.over)HELP[k]();});};
 export async function battle(cfg){
-  for(;;){const r=await run(cfg);if(r)return r;}}
+  // looking back: the story goes on as if the fight were won
+  if(G.recall){for(const a of[...G.actors])a.remove();if(cfg.map)loadMap(cfg.map,{mood:cfg.mood,...cfg.mo});return{dodge:0,parry:0,kill:0,use:{},stones:3,pos:cfg.allies.map(([,x,z])=>cell(x,z))};}
+  for(;;){let c=cfg;if(cfg.pick){const all=[...cfg.allies.map(a=>a[0]),cfg.pick.alt],back=await UI.squad(cfg,all.map(k=>({k,d:DEF[k],must:cfg.pick.must.includes(k)})));c={...cfg,back,allies:back===cfg.pick.alt?cfg.allies:cfg.allies.map(a=>a[0]===back?[cfg.pick.alt,a[1],a[2]]:a)};}const r=await run(c);if(r)return r;}}
 async function run(cfg){
   for(const a of[...G.actors])a.remove();if(cfg.map)loadMap(cfg.map,{mood:cfg.mood,...cfg.mo});G.skip=false;
   B={u:[],dz:[],pj:[],fallen:[],lv:cfg.lv||0,df:(q=>opt.help||opt.auto||cfg.allies.length<2?q:[q[0],q[1]*.95])(DIFF[opt.diff]||DIFF.normal),mint:has('purse')?4:3,st:{t:0,dodge:0,parry:0,kill:0,use:{},cmd:0,chain:0},chain:0,chT:-9,chU:null,sel:null,all:false,auto:opt.auto,sp:1,blk:new Set((map.block||[]).map(q=>q+'')),px:0,pz:0,noRage:!!cfg.noRage,over:false,tauntT:0,cfg,fast:opt.fast};B.foe=new Foes(B,{SK,AI,spawn,bfs,dist,cell,melee,castFire,wait,blocked:blockedCell,occ});if(!tiles)initTiles();tiles.visible=grid.visible=true;grid.scale.set(map.w,1,map.h);grid.position.set(0,.03,map.oz);grid.material.uniforms.s.value.set(map.w,map.h);
@@ -305,7 +314,7 @@ async function run(cfg){
   B.busy=true;await UI.banner(cfg.title||'전투');B.busy=false;
   if(cfg.tut)tutorial(cfg);else if(cfg.allies.length>1&&!opt.crew&&!opt.auto)crewTutorial();
   return new Promise(res=>{let done=false;const T=dt=>{if(!B||done)return;if(B.paused)return;
-      if(B.busy){UI.bars(B);return;}B.st.t+=dt;B.tauntT=Math.max(0,B.tauntT-dt);if(B.auto&&!B.hand)B.hand=new Hand(B,{SK,COST,bfs,dist,think,select,command,cast,guard,rest,mint,orderFoe,orderCell});if(!B.auto&&B.hand)B.hand.off();if(!B.cine){if(B.hand)B.hand.step(dt);B.foe.watch(dt);for(const u of B.u)if(u.alive)stepU(u,dt);zones(dt);projs(dt);}
+      if(B.busy){UI.bars(B);return;}B.st.t+=dt;B.tauntT=Math.max(0,B.tauntT-dt);if(B.auto&&!B.hand)B.hand=new Hand(B,{SK,COST,bfs,dist,think,select,command,cast,guard,rest,mint,orderFoe,orderCell});if(!B.auto&&B.hand)B.hand.off();if(!B.cine){if(B.hand)B.hand.step(dt);B.foe.watch(dt);for(const u of B.u)if(u.alive)stepU(u,dt);zones(dt);projs(dt);if(cfg.back)backup();}
       for(const u of B.u)if(u.team&&u.d.boss&&!B.bossUI&&u.alive){UI.boss(u);}
       const s=B.sel;if(s&&!B.cine){let fx=s.x,fz=s.z;if(B.hand){const l=B.u.filter(u=>u.alive&&dist(u,s)<9),n=l.length;fx=fx*.4+l.reduce((a,u)=>a+u.x,0)/n*.6;fz=fz*.4+l.reduce((a,u)=>a+u.z,0)/n*.6;}const cx=clamp(fx+B.px,-map.clamp[0]-1,map.clamp[0]+1),cz=clamp(fz+B.pz-(view.portrait?.6:1.7),map.oz-map.clamp[1]-1.6,map.oz+map.clamp[1]+1);B.snap=Math.max(0,(B.snap||0)-dt*1.6);const k=1-Math.exp(-dt*(B.hand?2.2:4)*(1+2.6*B.snap));cam.x+=(cx-cam.x)*k;cam.z+=(cz-cam.z)*k;}
       if(!s||!s.alive){const n=B.u.find(u=>u.alive&&!u.team);if(n)B.sel=n;B.aim=null;}
