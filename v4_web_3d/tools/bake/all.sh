@@ -20,6 +20,14 @@ mint:spring:log=1:far=1
 mint:dusk:log=1:far=1
 mint:night:far=1
 mint:spring
+mint:night
+lab:indoorNight
+mill:indoorNight
+three:gray
+three:dusk
+three:day
+bridge:snow
+bluff:night
 lodge:indoorNight
 lab:indoor
 house:indoorNight

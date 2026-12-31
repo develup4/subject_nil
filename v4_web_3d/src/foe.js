@@ -1,7 +1,7 @@
 // The other side of the board. Enemies share one mind: they agree on whom to press, come from different sides, take turns so that the
 // second blow lands where the first one drives you, and get out of the way of what you throw at them.
 // Two promises keep it fair: there is always a way out of what they do together (exits), and everything they do is shown before it lands.
-import {G,rnd,clamp,ring,pillar,burst} from './engine.js';
+import {G,rnd,clamp,ring,pillar,burst,part} from './engine.js';
 import {sfx} from './audio.js';
 import {UI,opt} from './ui.js';
 const D4=[[1,0],[-1,0],[0,1],[0,-1]],WANT={melee:1,leap:3,spore:1,bomb:4,caster:4},BACK=['aid','pray','bolt','fire','haste'];
@@ -14,7 +14,7 @@ export class Foes{
   us(){return this.B.u.filter(u=>u.alive&&!u.team);}
   // ---- whom to go for: the hurt, the healer, whoever is resting or out of breath. Nobody walks into someone who is raging
   target(u){const B=this.B,l=this.us();if(!l.length)return null;if(B.tauntT>0&&B.taunt.alive)return u.tgt=B.taunt;if(l.length<2)return u.tgt=l[0];let b=null,bs=-1e9;const iq=this.iq;
-    for(const q of l){const on=B.u.filter(w=>w!==u&&w.alive&&w.team&&w.tgt===q).length;const v=-this.A.dist(u,q)*(u.d.boss?.32:.5)+(1-q.hp/q.max)*2*iq+(q.d.sk.some(s=>BACK.includes(s))?(u.k==='ghost'||u.d.boss?1.3:.7)*iq:0)+(q.resting>0?2:0)*iq+(q.stun>0?1.6:0)*iq+(q.tired?.7:0)*iq-(q.guardT>0?1:0)*iq-(q.inv>.4?1.5:0)-(q.rageT>0?1.6:0)*iq+(on<2?on*.45:-.7*(on-1))*iq+(u.tgt===q?.7:0);if(v>bs){bs=v;b=q;}}
+    for(const q of l){const on=B.u.filter(w=>w!==u&&w.alive&&w.team&&w.tgt===q).length;const v=-this.A.dist(u,q)*(u.d.boss?.32:.5)+(1-q.hp/q.max)*2*iq+(q.d.sk.some(s=>BACK.includes(s))?(u.k==='ghost'||u.d.boss?1.3:.7)*iq:0)+(q.resting>0?2:0)*iq+(q.stun>0?1.6:0)*iq+(q.tired?.7:0)*iq-(q.guardT>0?1:0)*iq-(q.inv>.4?1.5:0)-(q.rageT>0?1.6:0)*iq+(on<2?on*.45:-.7*(on-1))*iq+(u.tgt===q?.7:0)+(B.cfg.guard&&B.cfg.guard.includes(q.k)?1.1+iq:0)+(u.d.stab&&q.d.sk.some(s=>BACK.includes(s))?2.2:0);if(v>bs){bs=v;b=q;}}
     return u.tgt=b;}
   // ---- where a unit could still go to be safe from everything already on its way, plus what we are about to add
   exits(t,add=[]){const B=this.B,o=[],bad=c=>add.some(q=>q[0]===c[0]&&q[1]===c[1])||B.dz.some(z=>z.src.team&&z.t>0&&z.cells.some(q=>q[0]===c[0]&&q[1]===c[1]));for(const[k,d]of this.A.bfs(t,null,2)){const c=k.split(',').map(Number);if(!bad(c))o.push([c,d]);}return o;}
@@ -38,6 +38,8 @@ export class Foes{
   // ---- the moment to strike
   swing(u,t,c,r,mul){u.till=this.B.st.t+r+.25;u.tp-=900;this.A.melee(u,t,mul,r,c);}
   strike(u,t){const B=this.B,A=this.A,d=A.dist(u,t),ai=u.d.ai,here=[t.cx,t.cz],hot=this.under(t);
+    if(u.d.wakes&&!(u.wkT>B.st.t)&&this.wake(u))return true;
+    if(u.d.stab&&d>1&&d<9&&!(u.stT>B.st.t)&&this.behind(u,t))return true;
     if(ai==='melee'){
       // someone is already swinging at them: cover the way out instead of the same tile
       if(hot&&this.roll(.9)){const e=this.escape(t);if(e&&Math.max(Math.abs(e[0]-u.cx),Math.abs(e[1]-u.cz))===1&&this.fair(t,[here,e])){this.st.cut++;this.say(u,'협공!');this.swing(u,t,e,.66,1);return true;}}
@@ -58,9 +60,20 @@ export class Foes{
     if(ai==='spore'){if(Math.max(Math.abs(t.cx-u.cx),Math.abs(t.cz-u.cz))>1)return false;u.till=B.st.t+1.2;A.AI.spore(u,t);return true;}
     if(ai==='bomb'){if(d<=1&&this.move(u,t,true))return true;if(d>6)return false;const c=[here,...D4.map(v=>[t.cx+v[0],t.cz+v[1]])];if(!this.fair(t,c))return false;u.till=B.st.t+1.2;if(d<=2)A.castFire(u,t,1,1.1,'lead');else A.AI.bomb(u,t);if(d<=2)u.tp-=960;return true;}
     return false;}
+  // call one of the fallen back. It takes a while and any blow stops it
+  wake(u){const B=this.B,A=this.A;B.fallen=B.fallen.filter(f=>B.st.t-f.t<14);const f=B.fallen.find(f=>!A.occ(f.cx,f.cz)&&!A.blocked(f.cx,f.cz)&&Math.abs(f.cx-u.cx)+Math.abs(f.cz-u.cz)<=9);if(!f)return false;B.fallen.splice(B.fallen.indexOf(f),1);const T=2.1,[x,z]=A.cell(f.cx,f.cz);u.wkT=B.st.t+7;u.tp-=900;u.busy=T+.1;u.till=B.st.t+T;u.waking=1;u.a.face({x,z});u.a.play('cast',T);u.a.glow(.5,1.8,2.6);sfx('charge');UI.pop(u,'깨우는 중','warn');
+    const beat=n=>{if(B.over||!u.waking||!u.alive)return;ring(x,z,{c:[.7,2.6,3.6],s:3.4-n*.6,d:.6});if(n<3){A.wait(T/4).then(()=>beat(n+1));return;}A.wait(T/4).then(()=>{if(B.over||!u.waking||!u.alive)return;u.waking=0;u.a.glow(0,0,0);if(A.occ(f.cx,f.cz))return;const q=A.spawn(f.k,null,f.cx,f.cz);q.risen=1;q.hp=Math.round(q.max*.5);sfx('magic');pillar(x,z,{c:[.7,2.6,3.6],s:.9,h:5});});};beat(0);return true;}
+  // step out of sight and come out at somebody's back. The tile glows first
+  behind(u,t){const B=this.B,A=this.A,v=[[0,1],[0,-1],[-1,0],[1,0]][t.a.dir]||[0,1],c=[[-v[0],-v[1]],[v[1],v[0]],[-v[1],-v[0]]].map(q=>[t.cx+q[0],t.cz+q[1]]).find(q=>!A.blocked(...q)&&!A.occ(...q));if(!c||!this.fair(t,[[t.cx,t.cz]]))return false;const[x,z]=A.cell(...c),puff=()=>burst(u.x,.9,u.z,14,{k:2,r:.1,gg:.08,b:.16,a:.7,v:1.6,g:-.3,s:.7,l:.8});u.stT=B.st.t+6.5;u.tp-=820;u.busy=1.7;u.till=B.st.t+1.7;u.path=[];puff();sfx('tele');u.cx=c[0];u.cz=c[1];u.a.visible=false;u.inv=.5;ring(x,z,{c:[1.4,.5,2.6],s:2.4,d:.5});
+    A.wait(.45).then(()=>{u.a.visible=true;if(B.over||!u.alive)return;u.a.x=x;u.a.z=z;puff();u.a.face(t);if(!t.alive)return;this.say(u,'등 뒤');A.melee(u,t,1.15,.72);u.back=B.st.t+2.6;});return true;}
   near(q){return this.us().filter(w=>w!==q&&Math.abs(w.cx-q.cx)<2&&Math.abs(w.cz-q.cz)<2).length;}
   // ---- one enemy's turn to think
-  step(u,dt,still){if(!still||u.busy>0||u.stun>0)return;u.thk=(u.thk??rnd(.1,.5))-dt;if(u.thk>0)return;u.thk=.16+rnd(0,.14)+(1-this.iq)*.4;const B=this.B,t=this.target(u);if(!t)return;u.goal=null;
+  // sent to break something rather than somebody. They turn on whoever hits them or steps in their way
+  smash(u){const B=this.B,n=B.st.t;if(u.d.boss||u.brk===undefined&&(this.nb=(this.nb||0)+1,u.brk=this.nb%3!==0)||!u.brk||B.tauntT>0||n-(u.hitT??-9)<2.6)return false;const l=B.stones.filter(q=>q.hp>0);if(!l.length)return false;if(this.us().some(q=>this.A.dist(q,u)<=1)&&u.tp<760)return false;
+    if(!u.st||u.st.hp<=0){const c=q=>Math.abs(q.cx-u.cx)+Math.abs(q.cz-u.cz)+3*B.u.filter(w=>w!==u&&w.alive&&w.st===q).length;u.st=l.slice().sort((a,b)=>c(a)-c(b))[0];}const t=u.st;if(Math.abs(t.cx-u.cx)+Math.abs(t.cz-u.cz)>1){if(u.tp<130)return true;const p=this.A.bfs(u,(x,z)=>Math.abs(x-t.cx)+Math.abs(z-t.cz)<=1);if(!p)return false;u.tp-=130;u.path=p.slice(0,3);return true;}
+    u.a.face(t);if(u.tp<760)return true;u.tp-=760;u.busy=1.1;u.a.play('windup',.8);UI.pop(u,'묘비를 노린다','warn');ring(t.x,t.z,{c:[4,.8,.4],s:2.2,d:.8});this.A.wait(.8).then(()=>{if(B.over||!u.alive||u.stun>0||t.hp<=0)return;u.a.play('strike',.4);t.hp--;sfx('guard');G.shake=Math.max(G.shake,.3);burst(t.x,.6,t.z,12,{r:1,gg:1,b:.9,v:3,g:7,k:1,s:.07});if(t.g){t.g.position.x=.05;setTimeout(()=>t.g.position.x=0,90);}
+      if(t.hp===4)UI.pop(t,'금이 갔다','warn');if(t.hp<=0){sfx('boom');G.shake=.8;if(t.g)t.g.rotation.x=-1.25;burst(t.x,.5,t.z,30,{r:1.2,gg:1.2,b:1.1,v:4,g:7,k:1,s:.12});UI.toast('묘비가 쓰러졌습니다','');B.refresh();}});return true;}
+  step(u,dt,still){if(!still||u.busy>0||u.stun>0)return;if(this.B.stones&&this.B.stones.length&&this.smash(u))return;u.thk=(u.thk??rnd(.1,.5))-dt;if(u.thk>0)return;u.thk=.16+rnd(0,.14)+(1-this.iq)*.4;const B=this.B,t=this.target(u);if(!t)return;u.goal=null;
     const open=t.resting>0||t.stun>0,turn=open||this.busy()<this.max();u.th=u.th||rnd(800,960);
     const chance=open&&this.roll()?.72:this.under(t)&&this.roll()?.7:1;if(u.tp>=u.th*chance&&turn&&!(u.back>B.st.t)&&this.strike(u,t)){if(open)this.st.punish++;u.th=rnd(800,960);u.tp=clamp(u.tp,0,1000);return;}
     if(u.tp>170&&!(u.hold>B.st.t)){if(this.move(u,t,turn&&u.tp>620)){const o=this.crew().filter(q=>q!==u&&q.tgt===t&&this.A.dist(q,t)<=2).length;if(o)this.st.flank++;return;}u.hold=B.st.t+.4;}
@@ -68,7 +81,7 @@ export class Foes{
   // ---- what comes at us. A thrown thing can be side-stepped; not every time, and never twice in a row
   dart(u,bad,why){const B=this.B;if(u.d.boss||u.busy>0||u.stun>0||u.dart>B.st.t||u.tp<140||u.path.length)return false;let b=null,bs=-1e9;for(const[k,d]of this.A.bfs(u,null,1)){if(!d)continue;const c=k.split(',').map(Number);if(bad(c))continue;const s=rnd(0,1)-this.crew().filter(q=>Math.max(Math.abs(q.cx-c[0]),Math.abs(q.cz-c[1]))<2).length*.3;if(s>bs){bs=s;b=c;}}
     if(!b)return false;u.path=[b];u.goal=b;u.tp-=140;u.dart=B.st.t+4;u.quick=.45;this.st.dodge++;this.say(u,why||'피했다!');sfx('dodge');return true;}
-  watch(dt){for(const u of this.crew())if(u.mark&&(u.rt=(u.rt||0)-dt)<0){u.rt=1.1;ring(u.x,u.z,{c:[4,2.4,.5],s:2.6,d:.9});}this.spread=Math.max(0,this.spread-dt*.35);for(const p of this.B.pj)if(!p.team&&!p.refl)for(const u of this.crew()){if(p.hit.has(u)||p.eyed?.has(u))continue;const dx=u.x-p.x,dz=u.z-p.z,q=dx*p.vx+dz*p.vz;if(q<.4||q/p.sp>.75||Math.abs(dx*p.vz-dz*p.vx)>.7)continue;(p.eyed=p.eyed||new Set()).add(u);if(this.roll(.42))this.dart(u,c=>{const[x,z]=this.A.cell(...c);return Math.abs((x-p.x)*p.vz-(z-p.z)*p.vx)<.72;});}}
+  watch(dt){for(const u of this.crew())if(u.d.stab&&u.a.visible&&Math.random()<dt*9)part({x:u.x+rnd(-.3,.3),y:rnd(.1,1.2),z:u.z+rnd(-.2,.2),vy:rnd(.2,.6),l:.8,s:rnd(.2,.4),s1:.6,r:.05,gg:.03,b:.1,a:.45,k:2});for(const u of this.crew())if(u.mark&&(u.rt=(u.rt||0)-dt)<0){u.rt=1.1;ring(u.x,u.z,{c:[4,2.4,.5],s:2.6,d:.9});}this.spread=Math.max(0,this.spread-dt*.35);for(const p of this.B.pj)if(!p.team&&!p.refl)for(const u of this.crew()){if(p.hit.has(u)||p.eyed?.has(u))continue;const dx=u.x-p.x,dz=u.z-p.z,q=dx*p.vx+dz*p.vz;if(q<.4||q/p.sp>.75||Math.abs(dx*p.vz-dz*p.vx)>.7)continue;(p.eyed=p.eyed||new Set()).add(u);if(this.roll(.42))this.dart(u,c=>{const[x,z]=this.A.cell(...c);return Math.abs((x-p.x)*p.vz-(z-p.z)*p.vx)<.72;});}}
   // a marked area is about to be hit (cannon, thunder)
   warn(cells){for(const u of this.crew())if(cells.some(q=>q[0]===u.cx&&q[1]===u.cz)&&this.roll(.38))this.dart(u,c=>cells.some(q=>q[0]===c[0]&&q[1]===c[1]));}
   // ---- being hit teaches: step apart after an area hit, raise a guard under a flurry, fall back when nearly dead
