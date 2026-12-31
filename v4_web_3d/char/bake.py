@@ -200,8 +200,11 @@ def hoodie(hood=False,waist=.17,wy=1.065,arm=1.,cut=1.045):
     q=p['pos'];f=1-waist*np.exp(-((q[:,1]-wy)/.075)**2)*(np.abs(q[:,0])<.2);q[:,0]*=f;q[:,2]*=f
     if arm!=1.:m=np.abs(q[:,0])>.2;k=sm(.2,.34,np.abs(q[:,0]));q[:,1]=1.40+(q[:,1]-1.40)*(1+(arm-1)*k);q[:,2]=.01+(q[:,2]-.01)*(1+(arm-1)*k)
     p['nor']=normals(q,p['idx']);return p
-def pants(c,col,top=None,cut=None,size=512,sh=np.array([.5,.5,.68]),wide=1.):
+def pants(c,col,top=None,cut=None,size=512,sh=np.array([.5,.5,.68]),wide=1.,full=1.):
     p=merge(M.get('Bottoms'))
+    if full!=1.:
+        # baggy trousers: swell each leg about its own axis, gathered again at the boot top
+        q=p['pos'];s=np.sign(q[:,0]);k=1+(full-1)*sm(.40,.60,q[:,1])*(1-.6*sm(.78,.92,q[:,1]));cx=s*.082;q[:,0]=cx+(q[:,0]-cx)*np.where(q[:,1]<.84,k,1);q[:,2]*=k;p['nor']=normals(q,p['idx'])
     if cut:p=tri(p,lambda q,t:q[:,1]>cut)
     base=hx(col);garment(c,p,lambda P,N,a:a*base,size,sh=sh,gam=.75);c.pants=c.last;c.fits.pop()
 def shoes(c,col,sole='#2a1d18',size=256):
