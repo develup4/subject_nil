@@ -24,7 +24,7 @@ export class Foes{
   under(t){return this.B.dz.some(z=>z.src.team&&z.t>.12&&z.t<.9&&z.cells.some(q=>q[0]===t.cx&&q[1]===t.cz));}
   busy(){const n=this.B.st.t;return this.crew().filter(u=>u.till>n).length;}
   max(){return(this.iq<.4?1:this.iq<.85?2:3)+(this.us().length>2?1:0)+(this.us().length>3?1:0)-(this.B.u.some(u=>u.alive&&u.d.boss)?1:0);}
-  clear(u,c,t){const x=t.cx-c[0],z=t.cz-c[1],l=Math.hypot(x,z)||1;return !this.crew().some(q=>{if(q===u)return 0;const a=q.cx-c[0],b=q.cz-c[1],k=(a*x+b*z)/l;return k>.3&&k<l&&Math.abs(a*z-b*x)/l<.62;});}
+  clear(u,c,t){const x=t.cx-c[0],z=t.cz-c[1],l=Math.hypot(x,z)||1;for(let i=1;i<l*4;i++)if(this.A.blocked(Math.round(c[0]+x*i/l/4),Math.round(c[1]+z*i/l/4)))return false;return !this.crew().some(q=>{if(q===u)return 0;const a=q.cx-c[0],b=q.cz-c[1],k=(a*x+b*z)/l;return k>.3&&k<l&&Math.abs(a*z-b*x)/l<.62;});}
   // ---- where to stand
   score(u,c,d,t,turn){const B=this.B,iq=this.iq,ai=u.d.ai,far=ai==='caster'||ai==='bomb',m=Math.abs(c[0]-t.cx)+Math.abs(c[1]-t.cz);let w=WANT[ai]??1;if(!far&&!turn)w=2.4;if(t.rageT>0&&!far)w=3+iq;if(u.back>B.st.t)w=6;let s=-Math.abs(m-w)*(m<w&&far?1.1:1.5)-d*.3;
     const mates=this.crew().filter(q=>q!==u);for(const q of mates){const g=q.goal||[q.cx,q.cz],e=Math.max(Math.abs(g[0]-c[0]),Math.abs(g[1]-c[1]));if(!e)s-=5;else if(e<2)s-=(.25+this.spread*.22)*iq;if(!far&&m<=2&&q.tgt===t&&Math.abs(g[0]-t.cx)+Math.abs(g[1]-t.cz)<=2){const dot=((g[0]-t.cx)*(c[0]-t.cx)+(g[1]-t.cz)*(c[1]-t.cz))/(Math.hypot(g[0]-t.cx,g[1]-t.cz)*Math.hypot(c[0]-t.cx,c[1]-t.cz)||1);s+=-dot*1.1*iq;}}

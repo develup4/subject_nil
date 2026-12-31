@@ -11,19 +11,38 @@ const mono=async(n,k,t)=>{if(!G.skip)await UI.say(n,t,{p:k,mono:true,pitch:PIT[k
 const arm=(...l)=>l.forEach(a=>{a.arm(true);a.pose='ready';});
 const masks=(l,d=0)=>l.map(([x,z],i)=>{const a=A('m'+i,'thug',x,z,d);a.arm(true);return a;});
 // ===================================================================== 4화
+// the people of the bazaar: keepers behind their tables, others strolling between them
+const crowd=(o={})=>{const l=[['b1','merchant',-3.4,-5.05,0],['b2','oldman',-10,-5.1,0],['과일 장수','woman2',3.4,-5.1,0],['b4','man2',9.9,-5.1,0],['c1','woman1',2.6,-2.5,1],['c2','girl',3.3,-2.4,1],['c3','man1',-6.6,-2.3,1]].map(([n,k,x,z,d])=>A(n,k,x,z,d));if(o.still)return l;
+  const stroll=(n,k,p,v,w=0)=>{const a=A(n,k,...p[0],0);(async()=>{await W(w);for(let i=1;G.actors.has(a)&&!G.skip;i++){await a.go([p[i%p.length]],v);if(!G.actors.has(a))return;a.dir=1;await W(1.6+Math.random()*2);}})();return a;};l.push(stroll('d1','woman2',[[-9.6,-2.2],[-4.4,-2.4],[-1.4,-2.3]],1.1),stroll('d2','man2',[[9.4,4.4],[5.4,4.2],[8.6,-2.2]],1.2,.8),stroll('d3','woman1',[[0,-6.6],[.2,-3.2],[6.6,-2.3]],1,1.6));return l;};
+// fruit knocked off a table: it bounces and rolls away
+function spill(x,y,z,vx,cols=[0xe04a30,0xf09028,0xf0cc40,0x8abc4a],n=16){const g=new THREE.Group(),geo=new THREE.IcosahedronGeometry(.09,1),l=[];for(let i=0;i<n;i++){const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:cols[i%cols.length]}));m.position.set(x+rnd(-.5,.5),y+rnd(0,.4),z+rnd(-.2,.2));m.castShadow=true;g.add(m);l.push([m,vx*rnd(.3,1.1),rnd(1,3),rnd(1,3.2)]);}S3.add(g);let t=0;const u=dt=>{t+=dt;if(t>9){G.updaters.delete(u);S3.remove(g);geo.dispose();return;}for(const q of l){const p=q[0].position;q[2]-=9*dt;p.x+=q[1]*dt;p.y+=q[2]*dt;p.z+=q[3]*dt;if(p.y<.1){p.y=.1;q[2]=Math.abs(q[2])>.8?-q[2]*.42:0;q[1]*=.8;q[3]*=.8;}const f=Math.exp(-dt*.9);q[1]*=f;q[3]*=f;q[0].rotation.x+=q[3]*dt*8;q[0].rotation.z-=q[1]*dt*8;}};G.updaters.add(u);sfx('guard');}
+// through the bazaar and into the back streets after her
+async function chase(){await away();
+  // along the stalls. She goes over and under everything, and everything falls in front of them
+  await stage('bazaar','day',{d:10,x:9,z:.6,bgm:'happy'});const l=crowd({still:1}),k=A('???','kisis',12.4,.6,2);hold(cam,...KEYS);Object.assign(cam,{pitch:.3,y:.9,dist:10});follow(k,{x:-.8,z:.2,dist:9.4,pitch:.27},.8);
+  const s=A('슈린츠','syu',15.6,1.2,2),f=A('필스','fils',16.6,.2,2);const run=k.go([[8.4,.2],[4.4,-2.1],[2.2,-2.2]],5);s.go([[9.4,1],[5.6,.4]],4.4);f.go([[10.4,.2],[6.8,-.4]],4.3);await inn(.5);await run;
+  k.play('atk0',.5);sfx('swing');spill(3.2,1.2,-3.4,1.6);G.shake=.35;emo(l[2],'!','warn');l[4].jump(.25,.3);l[5].jump(.3,.35);emo(l[4],'!','warn');
+  await T(`과일 장수@woman2|내 과일!! 야, 이 도둑고양이야!\n???@kisis|미안! 저 뒤에 오는 애가 낼 거야!`);
+  const on=k.go([[-1.4,.4],[-5,1.4],[-8.6,-.6],[-14,.6]],5.2);const a=s.go([[2.6,.5],[-1.6,.8],[-5.4,1.2],[-9.6,.4]],4.5),c=f.go([[4.2,.2],[2.9,.1]],4.3);c.then(async()=>{sfx('hit');f.hop=0;f.jump(.5,.4);emo(f,'!','warn');G.shake=.3;await W(.5);f.go([[-1,1],[-7,1.6]],4.6);});
+  await T(`필스|으앗, 누가 귤을 이렇게!\n슈린츠|값은 나중에 치르겠습니다.\n과일 장수@woman2|지갑은 있고!?\n슈린츠|......그걸 쫓는 중입니다.`);await Promise.race([on,W(2.5)]);await away();
+  // the back street, seen from in front: she runs at the camera and looks over her shoulder
+  await stage('street','day',{d:9,x:0,z:-4,bgm:'happy'});const k2=A('???','kisis',.4,-13,0),s2=A('슈린츠','syu',-.9,-17,0),f2=A('필스','fils',1.1,-18.2,0);const cat=A('고양이 아줌마','woman1',2.5,1.2,2),old=A('영감','oldman',-2.3,-3.4,3);hold(cam,...KEYS);Object.assign(cam,{pitch:.16,y:1,dist:9});follow(k2,{z:.6,dist:7,pitch:.1},1);UI.place('이시리아','장터 뒷골목');
+  const r1=k2.go([[.9,-7],[-.7,-2],[.2,2.6]],4.8);s2.go([[-.7,-7],[.3,-2.4]],4.6);f2.go([[1.2,-8.2],[-.5,-4]],4.5);await inn(.5);await W(1.2);emo(old,'!','warn');old.jump(.2,.3);await r1;k2.dir=1;await W(.25);
+  await T(`???@kisis|헤헹, 느려! 이 골목은 내 손바닥이거든?\n필스|헉, 헉... 꼬마, 넌 숨도 안 차냐!\n슈린츠|필스 씨는 오른쪽 길로 도십시오. 저는 이대로 쫓겠습니다.\n필스|...아하. 몰아넣자는 거군.`);
+  k2.dir=0;k2.go([[-.4,6],[1.6,16]],5.4);await W(.35);f2.go([[2.6,-3.4],[6,-3.4]],4.6);s2.go([[0,1.6],[-.2,9]],4.6);await W(.8);await away();}
 async function s27(){
   await open('제4화','이시리아의 장날','“그는 배에서 내리자마자 편지를 부쳤다고 했다. 받는 사람의 얼굴은 모른 채로.”','bazaar','day',{bgm:'fair'},()=>{const y=A('슈린츠','syu',.4,1.6,1);y.yaw=y.aim=2.9;view1({x:.4,y:1.7,z:.8,dist:8,pitch:.02,yaw:.2,fov:32},{yaw:-.06,dist:7});});
-  await stage('bazaar','day',{d:13,x:-3,z:1.4,bgm:'fair'});const s=A('슈린츠','syu',-9,2.2,3),f=A('필스','fils',-10.2,2.8,3);A('v1','woman1',1.6,-2.4,1);A('v2','man2',-2.2,-2.6,1);A('v3','girl',3.4,3.6,2);A('v4','woman2',6.6,-2.2,1);const p=A('우편배달부','man1',.4,1.4,2);UI.place('이시리아','항구 장터');await inn(1.4);f.go([[-3.4,2.7]],2.2);await s.go([[-5,2.6],[-2,1.8]],2.2);
-  await T(`필스|땅이다. 안 흔들리는 땅이 이렇게 어지러운 줄은 몰랐군.\n슈린츠|편지를 부치고 오겠습니다.`);await s.go([[-.9,1.5]],1.8);
+  await stage('bazaar','day',{d:13,x:-3,z:1.4,bgm:'fair'});const s=A('슈린츠','syu',-9,2.2,3),f=A('필스','fils',-10.2,2.8,3);crowd();const p=A('우편배달부','man1',.4,1.4,2);UI.place('이시리아','항구 장터');await inn(1.4);f.go([[-3.4,2.7]],2.2);await s.go([[-5,2.6],[-2,1.8]],2.2);
+  await T(`필스|땅이다. 안 흔들리는 땅이 이렇게 어지러운 줄은 몰랐군.\n슈린츠|...섬 장터는 이 앞마당에도 못 미치겠군요.\n필스|촌놈 티 내지 마라. 지갑 조심하고.\n슈린츠|편지를 부치고 오겠습니다.`);await s.go([[-.9,1.5]],1.8);
   await T(`우편배달부|르노 섬이라... 받는 분 성함은요?\n슈린츠|클로드입니다.\n우편배달부|생김새를 적어주시면 빨리 찾아 드립니다. 키라든가, 머리 색이라든가.\n슈린츠|......\n슈린츠|잘 웃는 사람입니다.\n우편배달부|하하, 그걸로 되겠습니까?\n슈린츠|...저도 그게 걱정입니다.`);
   const k=A('???','kisis',8,2,2);await k.go([[2,2.3],[-.4,2.2]],5.4);emo(s,'!','warn');G.shake=.2;k.go([[-3.4,1.2],[-7,1]],5.4);await W(.7);
-  await T(`필스|뭐야, 방금 그 분홍 머리.\n슈린츠|지갑이 없어졌군요.\n필스|그걸 왜 그렇게 침착하게 말해!`);await away();
-  await stage('street','day',{d:11,z:0,bgm:'happy'});const y=A('슈린츠','syu',-1.8,1.6,1),z=A('필스','fils',1.4,1.8,1),q=A('키시스','kisis',0,-1.4,1);UI.place('이시리아','막다른 골목');await inn();q.dir=0;q.jump(.4,.3);
+  await T(`필스|뭐야, 방금 그 분홍 머리.\n슈린츠|지갑이 없어졌군요.\n필스|그걸 왜 그렇게 침착하게 말해! 쫓아!`);await chase();
+  await stage('street','day',{d:11,z:-.4,bgm:'happy',dead:1});hold(cam,'pitch','dist');Object.assign(cam,{pitch:.3,dist:12});to(cam,{dist:10.5},4);const q=A('키시스','kisis',.4,4.6,1);UI.place('이시리아','막다른 골목');await inn(.6);await q.go([[0,-1.2]],5.2);emo(q,'!','warn');await scan(q,.7);const y=A('슈린츠','syu',-1.8,6.4,1),z=A('필스','fils',1.6,7,1);z.go([[1.4,1.8]],4.4);await y.go([[-1.8,1.6]],4.4);q.dir=0;q.jump(.4,.3);
   await T(`키시스|칫! 막다른 길이잖아... 어?\n키시스|어어!? 너, 르노 섬의 그 꼬맹이!?\n슈린츠|좀도둑이라는 말이 사실이었군요.\n키시스|이익!! 누구더러 좀도둑이래! 이건... 이건 그냥, 장사 밑천이 잠깐 부족해서...\n필스|아는 사이냐?\n슈린츠|저를 잡으러 왔던 분입니다.\n키시스|잡으러 왔던 '분'? 너 르노에선 나보고 예의 없는 여자라며! 왜 갑자기 존댓말이야?\n슈린츠|...제가 그랬습니까?\n*슈린츠|요즘은 누구에게나 존댓말이 먼저 나온다. 누구와 가까웠는지 헷갈릴 때는, 그편이 안전하다.\n필스|...너는 어떻게 만나는 사람마다 널 잡으러 온 놈이냐.\n키시스|흥! 그 일은 관뒀어. 잔금을 안 주잖아, 잔금을!\n슈린츠|의뢰한 사람이 누굽니까?\n키시스|말하면 지갑 안 돌려줘도 돼?\n슈린츠|안 됩니다.\n키시스|칫... 붉은 후드를 쓴 여자애였어. 머리는 초록색. 내 또래쯤.\n키시스|근데 이상했어. 돈을 주는 쪽인데 꼭... 끌려온 애처럼 굴더라고.`);
   playBgm('tension');sfx('tele');const m=masks([[-3.4,5],[0,5.6],[3.4,5]],1);m.forEach(a=>a.appear(.6));[y,z].forEach(a=>a.dir=0);await W(.8);
   await T(`괴한들|......\n필스|친구들이 왔군. 말 없는 쪽으로.\n키시스|저, 저것들은 나한테도 잔금 대신 칼을 줬어! 야 꼬맹이, 같이 좀 싸우자!\n슈린츠|지갑부터 주십시오.\n키시스|지금 그게 중요해!?`);
   await fight({map:'bazaar',mood:'day',lv:9,title:'장날의 소동',allies:[['syu',7,5],['filsA',5,6],['kisisA',9,6]],waves:[[['thug',4,2],['thug',8,2],['thug',12,3]],[['mage',2,2],['mage',14,2],['thug',6,1],['thug',11,1]],[['thug',1,4],['thug',15,4],['shield',8,1],['ghostred',5,1]]]});
-  await stage('bazaar','dusk',{d:11,x:0,z:1.2,bgm:'fair'});const a=A('슈린츠','syu',-1.4,1.8,3),b=A('필스','fils',.2,.8,0),c=A('키시스','kisis',1.6,2,2);await inn();
+  await stage('bazaar','dusk',{d:11,x:0,z:1.2,bgm:'fair'});crowd({still:1});const a=A('슈린츠','syu',-1.4,1.8,3),b=A('필스','fils',.2,.8,0),c=A('키시스','kisis',1.6,2,2);await inn();
   await T(`키시스|자, 여기 지갑. ...뭐야, 안 세어 봐?\n슈린츠|줄었습니까?\n키시스|......조금.\n필스|솔직한 도둑일세.\n키시스|좋아, 정했어! 나 너희랑 갈래. 그 빨간 후드한테 받을 돈이 있거든!\n슈린츠|저희는 돈이 없습니다만.\n키시스|알아. 방금 봤어.`);await end(1.4);}
 async function s28(){
   await stage('street','night',{d:12,z:0,bgm:'panic'});const s=A('슈린츠','syu',-1,6.6,1),f=A('필스','fils',.4,7,1),k=A('키시스','kisis',1.6,6.6,1),r=A('???','rena',0,-2,0),m=A('괴한','thug',.1,-3.2,0);r.pose='crouch';r.dir=1;m.pose='kneel';UI.place('이시리아, 밤','뒷골목');await inn(1.4);k.go([[1.6,2.6]],2);f.go([[.5,3]],2);await s.go([[-.8,2.2]],2);await scan(s,.6);
