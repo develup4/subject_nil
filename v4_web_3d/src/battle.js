@@ -195,7 +195,8 @@ const melee=(u,t,mul,r=.62,at)=>{u.busy=r+.2;const c=at||[t.cx,t.cz];u.a.face(at
 function approach(u,t,want=1){const p=bfs(u,(x,z)=>Math.abs(x-t.cx)+Math.abs(z-t.cz)<=want);if(p)u.path=p.slice(0,want>1?2:3);}
 // aim: a cell, or 'lead' to shoot at where they are heading
 function castFire(u,t,n=1,mul=1.15,aim){u.busy=.85;u.a.face(t);u.a.play('cast',.8);u.a.glow(2.2,.7,.2);ring(u.x,u.z,{c:[3.4,1.2,.3],s:2.2,d:.7});UI.pop(u,'!','warn');for(let i=0;i<12;i++){const a=rnd(6.28);part({x:u.x+Math.cos(a),y:rnd(.3,1.8),z:u.z+Math.sin(a),vx:-Math.cos(a)*1.6,vz:-Math.sin(a)*1.6,l:.6,s:.22,r:2.6,gg:1,b:.3});}
-  wait(.65).then(()=>{u.a.glow(0,0,0);if(!u.alive||u.stun>0||!t.alive||B.over)return;const g=Array.isArray(aim)?aim:aim==='lead'&&t.path.length?t.path[Math.min(1,t.path.length-1)]:null,[gx,gz]=g?cell(...g):[t.x,t.z];const a=Math.atan2(gz-u.z,gx-u.x);for(let i=0;i<n;i++){const q=a+(i-(n-1)/2)*.36;shoot(u,Math.cos(q),Math.sin(q),{mul,sp:4.2+B.lv*.12});}});}
+  wait(.65).then(()=>{u.a.glow(0,0,0);if(!u.alive||u.stun>0||!t.alive||B.over)return;const g=!t.path.length?null:Array.isArray(aim)?aim:aim==='lead'?t.path[Math.min(1,t.path.length-1)]:null,[gx,gz]=g?cell(...g):[t.x,t.z];const a=Math.atan2(gz-u.z,gx-u.x),mid=n%2?(n-1)/2:n/2-(Math.random()<.5?1:0);for(let i=0;i<n;i++){const q=a+(i-mid)*.36; // one of a spread always goes straight at the mark
+    shoot(u,Math.cos(q),Math.sin(q),{mul,sp:4.2+B.lv*.12});}});}
 const AI={
  melee(u,t){if(dist(u,t)<=1){u.tp-=1000;melee(u,t,1);}else{u.tp-=460;approach(u,t);}},
  caster(u,t){const d=dist(u,t);if(d<=2){const c=[...bfs(u,null,3).keys()].map(k=>k.split(',').map(Number)).sort((a,b)=>(Math.abs(b[0]-t.cx)+Math.abs(b[1]-t.cz))-(Math.abs(a[0]-t.cx)+Math.abs(a[1]-t.cz)))[0];u.tp-=520;if(c&&Math.random()<.7){moveTo(u,...c);return;}castFire(u,t,u.d.fan||1);}else if(d<=7){u.tp-=1000;castFire(u,t,u.d.fan||1);}else{u.tp-=450;approach(u,t,5);}},
@@ -352,9 +353,9 @@ async function crewTutorial(){const b=B,pc=matchMedia('(pointer:fine)').matches,
   if(await step(pc?'! 표시가 뜬 동료는 위험합니다. 스페이스로 불러 바로 피하세요.':'! 표시가 뜬 동료는 위험합니다. 바로 끌어서 피하세요.',()=>b.st.dodge>0,14))return;UI.hint('');opt.crew=1;saveOpt();}
 // ---- input. Every order counts: ordering a different unit within two seconds builds a chain that feeds it TP.
 // By hand it is almost a turn: while the one under command has the gauge to act and nothing to do, the world crawls.
-// On auto the same rules run on a faster clock, so that it stays good to watch.
+// On auto the same rules run at the ordinary speed.
 function pace(dt){const u=B.sel,free=u&&u.alive&&!(u.rageT>0)&&u.busy<=0&&u.stun<=0&&!u.path.length&&!u.order&&!u.q&&!u.resting&&u.tp>=COST.atk;const now=performance.now(),key=u&&B.sel.k+B.st.cmd;if(B.pk!==key||!free){B.pk=key;B.pt=now;}
-  const my=!B.auto&&!B.busy&&!B.cine&&!B.over&&free,k=B.busy||B.cine||B.over?1:B.auto?1.35:my?(B.drag||B.aim||now-B.pt<9000?.25:.6):1;const r=Math.min(1,dt/Math.max(.05,G.speed*G.pace)*(k<G.pace?14:9));G.pace+=(k-G.pace)*r;if(my!==B.my){B.my=my;UI.turn(my);if(my)sfx('ready');}}
+  const my=!B.auto&&!B.busy&&!B.cine&&!B.over&&free,k=B.busy||B.cine||B.over||B.auto?1:my?(B.drag||B.aim||now-B.pt<9000?.25:.6):1;const r=Math.min(1,dt/Math.max(.05,G.speed*G.pace)*(k<G.pace?14:9));G.pace+=(k-G.pace)*r;if(my!==B.my){B.my=my;UI.turn(my);if(my)sfx('ready');}}
 export function command(u){if(!B||!u)return;B.st.cmd++;const t=B.st.t,multi=B.u.filter(q=>q.alive&&!q.team).length>1;if(multi){if(u!==B.chU&&t-B.chT<2.2){B.chain++;const g=Math.min(110,30+B.chain*8)*(B.hand?.3:1)*(has('soup')?1.5:1);u.tp=Math.min(1000,u.tp+g);if(B.chain%8===0){for(const q of B.u)if(q.alive&&!q.team){q.tp=Math.min(1000,q.tp+(B.hand?80:200));ring(q.x,q.z,{c:[1,2.6,4],s:2.6,d:.4});}sfx('get');}else if(B.chain>1)sfx('ready');}else if(t-B.chT>=2.2)B.chain=0;B.chU=u;B.chT=t;B.st.chain=Math.max(B.st.chain,B.chain);UI.chain(B.chain);}u.man=G.time;}
 export function select(u){if(!B||!u||!u.alive||u.team)return;const from=B.sel;B.sel=u;B.all=false;B.aim=null;B.px=B.pz=0;if(from===u){sfx('tap');ring(u.x,u.z,{c:[1,2.4,3.4],s:2,d:.3});}else swapFx(from,u);UI.cmd();}
 // changing hands: light runs from the old character to the new one, a column drops on them, the lens snaps over

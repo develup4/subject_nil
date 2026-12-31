@@ -137,10 +137,19 @@ def child(p,nm):
 def robe(c,base,trim,y0,y1,r1,pat='dia',K=9,Rw=3,W=1024,H=640,n=12,seed=41,name='rb',z=.01,r0=(.128,.112),tw=.04):
     def fp(u,v):a=u*2*pi;k=v**.8;w=1+.04*v*math.sin(a*9);return[math.sin(a)*(r0[0]+(r1-r0[0])*k)*w,y0+(y1-y0)*v,z+math.cos(a)*(r0[1]+(r1*.94-r0[1])*k)*w]
     g=hang(c,name,'hips',fp,K,Rw,60,14,.45,.2,.4,.02,wrap=True,col='legs');c.add(g,panel(W,H,base,trim,tw,'b',n,seed,1.,pat=pat))
-def headwrap(c,col,dark,k=1.):
-    h=c.hd
-    def fp(u,v):a=u*2*pi;t=v*pi*.5;r=math.sin(t)**.8;return[math.sin(a)*.128*k*r,h[1]+.118+math.cos(t)*.115*k+(.012*math.cos(a)*v),h[2]-.012+math.cos(a)*.142*k*r]
-    g=sheet(36,10,fp,one('head'));u,v=grid(256,512);L=.8+.18*np.cos(v*26+3*np.sin(u*6.28*3));im=cloth(np.ones((256,512,3))*hx(col),shade(L,.5,1.02));im=mix(im,hx(dark),v>.86);c.add(g,im)
+def bandana(c,col,dark,seed=3):
+    """a cloth tied tight over the skull: low on the forehead, down to the nape, a knot at the side of the head and two loose ends"""
+    h=c.hd;ys=np.array([0,.02,.06,.12,.17,.20,.226]);rx=np.array([.100,.103,.106,.104,.092,.070,.0]);zb=np.array([-.092,-.104,-.114,-.112,-.094,-.066,-.012]);zf=np.array([.116,.122,.124,.118,.098,.070,-.012])
+    def fp(u,v):
+        a=u*2*pi;f=(1+math.cos(a))/2;y0=.055+.060*f**.8;y=y0+(.226-y0)*v;R=np.interp(y,ys,rx);F=np.interp(y,ys,zf);B=np.interp(y,ys,zb);cz=(F+B)/2;rz=(F-B)/2;k=1+.018*math.exp(-((v-.03)/.06)**2)+.010*math.sin(a*7+v*9)*(1-v)
+        return[math.sin(a)*R*k,h[1]+y,h[2]+cz+math.cos(a)*rz*k]
+    g=sheet(44,14,fp,one('head'),flip=True);u,v=grid(384,768);L=.80+.16*np.cos(v*20+2.4*np.sin(u*6.28*2+1)+5*np.abs(u-.5))+.10*(noise((384,768),40,seed)-.5);im=cloth(np.ones((384,768,3))*hx(col),shade(L,.5,1.02));im=mix(im,hx(dark),v<.075);im=mix(im,hx('#e9d9b4'),(((u*30)%1-.5)**2*2.2+((v*7+.5*(np.floor(u*30)%2))%1-.5)**2<.018)&(v>.14)&(v<.93));c.add(g,im)
+    K=np.array([-.098,h[1]+.070,h[2]-.062]);c.add(box(K[0],K[1],K[2],.034,.034,.040,'head',.5,.3,.4),cloth(np.ones((64,64,3))*hx(col),np.ones((64,64))*.85))
+    for i,(dx,dz,l,w) in enumerate(((-.030,-.030,.165,.026),(-.006,-.052,.20,.022))):
+        n=[f'bt{i}_{r}' for r in range(3)]
+        for r in range(3):c.bone(n[r],[K[0]+dx*r*.5,K[1]-l*.33*r,K[2]+dz*r*.5],n[r-1] if r else'head')
+        c.ch.append(dict(b=n,e=[K[0]+dx*1.5,K[1]-l,K[2]+dz*1.5],s=.35,g=.2,d=.35,r=.012,c='body'))
+        tx=panel(96,256,col,dark,.10,'b',2,seed+i);c.add(strand([K.tolist(),[K[0]+dx*.8,K[1]+.004,K[2]+dz*.7],[K[0]+dx*1.2,K[1]-l*.5,K[2]+dz],[K[0]+dx*1.5,K[1]-l,K[2]+dz*1.5]],w,.007,lambda t,n=n:[(n[min(2,int(t*3))],1.)],[0,0,1],10),tx)
 def beard(c,cols,long=False,w=1.):
     h=c.hd;tx=hairimg(merge(S.get('_HAIR_01'))['tex'].resize((256,512)),cols);L=[]
     if long:
@@ -241,12 +250,44 @@ def fils():
     y=c.y('neck');mantle(c,(y+.055,y+.03,y-.01,y-.045),((.090,.090),(.108,.102),(.118,.108),(.150,.118)),'#6b2f2c','#e0b050',n=6,tw=.12);export(c,1.03)
 def leather_like(a):return cloth(np.ones_like(a)*hx('#3a2418'),shade(a@[.3,.59,.11],.62,.95))
 def pirate():
-    c=simple('pirate',1,iris=('#201c18','#5c5040','#b8a888'),brow='#2a1c14',skin='#c98f68',jaw=.10,bk=1.9,bt=.16,fp=lambda r,P,N:facehair(r,P,N,'#2c1e16',.5))
-    p=hoodie(waist=.10,arm=.95,cut=0)
+    """a deck hand: tanned and scarred, short thick beard, rough hair under a tied cloth, open leather vest over a striped shirt, wide sash"""
+    c=C('pirate','m',1536);SKN='#c48a62';HR=hs('#120b0a','#261814','#3e2a22','#6a4c3c')
+    def fp(r,P,N):
+        r=facehair(r,P,N,'#3a281e',.42);x,y,z=P[...,0],P[...,1]-1.545,P[...,2];q=(x+.050)+(y-.045)*.34
+        r=mix(r,hx('#8e4a3a'),(np.abs(q)<.0021)&(y>.008)&(y<.092)&(z>.03));r=mix(r,hx('#dd9a80'),(np.abs(q-.0028)<.0008)&(y>.010)&(y<.090)&(z>.03))
+        ck=np.exp(-((np.abs(x)-.045)/.02)**2-((y-.030)/.012)**2)+np.exp(-(x/.012)**2-((y-.034)/.012)**2)*.8;return mix(r,hx('#b05a40'),np.clip(ck,0,1)*.22)
+    face(c,('#1e1a18','#6a5030','#d8b070'),'#2a1a14',SKN,browk=1.75,browt=.10,def_=jaw(.13),paint=fp)
+    hair(c,S,HR,st=.9,sc=.985,flt=lambda q,p:q[:,1].max()<.190 and not((q[:,1]>.03)&(np.hypot(q[:,0]/.112,(q[:,2]-.004)/.128)>1.06)).any())
+    beard(c,HR,w=1.15)
+    body(c,lambda q,t:((q[:,1]>1.33)&(np.abs(q[:,0])<.13)&(q[:,1]<1.56))|(np.abs(q[:,0])>.40),lambda a,P,N:np.clip(a*hx(SKN)/np.array([.975,.885,.8]),0,1),512)
+    p=hoodie(waist=.12,arm=1.);q0=p['pos'];p=keep(p,np.abs(q0[p['idx']].mean(1)[:,0])<.44)
     def paint(P,N,a):
-        x,y,z=P[...,0],P[...,1],P[...,2];ax=np.abs(x);k=y/.052;r=a*hx('#e8dcc4');r=mix(r,hx('#3f6a86'),((k-np.floor(k))<.42)&(ax<.20));k2=ax/.052;r=mix(r,hx('#3f6a86'),((k2-np.floor(k2))<.42)&(ax>=.20));vest=(ax<.17)&~((z>0)&(neckline(P,.10,1.46,.60)<0));r=mix(r,a*hx('#4c3a30'),vest);r=mix(r,hx('#8a6a40'),(np.abs(ax-.17)<.004));return r
-    garment(c,p,paint,768);pants(c,'#5a4a44',cut=.36);boots(c,'#2c221c',.36,'#40322a');belt(c,1.055,.150,.132,.08,'#a8442f',None,.008);belt(c,1.0,.150,.132,.03,'#2c1c14','#b8a070',.008)
-    headwrap(c,'#a8442f','#6e2a1e',1.05);export(c,.99)
+        x,y,z=P[...,0],P[...,1],P[...,2];ax=np.abs(x);IV=hx('#eadfc6');BL=hx('#33586e');r=a*IV;k=y/.046;r=mix(r,BL,((k-np.floor(k))<.40)&(ax<.185));k2=ax/.046;r=mix(r,BL,((k2-np.floor(k2))<.40)&(ax>=.185));r=mix(r,IV*.86,ax>.425)
+        e=neckline(P,.052,1.45,.13);r=mix(r,hx(SKN)*.90,(z>0)&(e<0)&(ax<.09)&(y>1.31));r=mix(r,IV*.8,(z>0)&(np.abs(e-.003)<.004)&(ax<.09)&(y>1.31));return r
+    garment(c,p,paint,1024)
+    # the vest is its own layer, open at the front
+    vp=shell(fixj(c,hoodie(waist=.12,arm=1.)),lambda q,t:(np.abs(q[:,0])<.26)&(q[:,1]>1.03)&(q[:,1]<1.52)&~((q[:,2]>.02)&(np.abs(q[:,0])<.012)),.011)
+    P,Nn,Mk=raster(vp,768);x,y,z=P[...,0],P[...,1],P[...,2];ax=np.abs(x);L=np.clip(.66+.22*Nn[...,1]-.20*Nn[...,0]+.10*np.sin(y*60+x*24)+.12*(noise(x.shape,26,5)-.5),0,1);al=np.ones(P.shape)*hx('#5a3826');ed=(ax-(.034+.045*np.clip((y-1.18)/.28,0,1)));al=mix(al,hx('#c79a4e'),(z>0)&(ed<.012)&(ed>.004));al=mix(al,hx('#c79a4e'),np.abs(ax-.203)<.004)
+    for yy in(1.10,1.16,1.22,1.28):al=mix(al,hx('#e8c878'),(z>0)&(np.hypot(ed-.024,y-yy)<.0075))
+    e2=np.minimum(np.where(z>0,ed,1.),.208-ax);c.add(vp,fill(cloth(al,L),Mk),al=(e2>0)*1.)
+    pants(c,'#4c4650',cut=.40,wide=1.06);boots(c,'#3a2820',.42,'#5a3c2c','#1e1410',1.05)
+    coat(c,1.075,.80,(.140,.122),(.215,.200),'#5a3826','#c79a4e',.62,K=7,Rw=2,n=8,tw=.05,H=320,W=768,pat=None)
+    belt(c,1.062,.146,.128,.098,'#b03a2c',None,.010);belt(c,1.010,.150,.132,.036,'#2c1c14','#d8b060',.012)
+    for i,(l,x0) in enumerate(((.34,-.080),(.27,-.108))):
+        f=lambda u,v,x0=x0,l=l:[x0+(u-.5)*2*(.024+.020*v)-.02*v,1.045-l*v,.140+.05*v];g=hang(c,f'sa{i}_','hips',f,1,3,4,8,.2,.35,.3,.02,col='legs');c.add(g,panel(96,384,'#b03a2c','#e8c878',.03,'b',2,20+i))
+    for s in'LR':
+        # the sleeve is rolled up just below the elbow
+        sg=1 if s=='L'else-1;P=p['pos'];m=(P[:,0]*sg>.405)&(P[:,0]*sg<.445);yc=(P[m,1].max()+P[m,1].min())/2;zc=(P[m,2].max()+P[m,2].min())/2;ry=(P[m,1].max()-P[m,1].min())/2;rz=(P[m,2].max()-P[m,2].min())/2
+        for l in range(2):
+            def rf(u,v,l=l,sg=sg,yc=yc,zc=zc,ry=ry,rz=rz):t=u*2*pi;b_=math.sin(v*pi);k=1.02+.10*b_+.05*l;return[sg*(.408+.022*l+.034*v),yc+math.cos(t)*ry*k,zc+math.sin(t)*rz*k]
+            c.add(sheet(22,6,rf,one('fore'+s),flip=sg>0),cloth(np.ones((96,256,3))*hx('#d8ccb0'),shade(.72+.2*np.cos(np.linspace(0,1,96)[:,None]*6.28+2)+.08*(noise((96,256),18,4)-.5),.55,1.)))
+        a,b=c.b['fore'+s],c.b['hand'+s]
+        def cf(u,v,a=a,b=b):t=u*2*pi;r=.045-.007*v+.003*(v<.1);k=.62+.32*v;return[a[0]+(b[0]-a[0])*k,a[1]+math.cos(t)*r,a[2]+(b[2]-a[2])*k+math.sin(t)*r]
+        c.add(sheet(18,6,cf,one('fore'+s),flip=sg>0),leather(192,96,'#5a3826'))
+    h=c.hd;er=[];n=14
+    def ear(u,v):a=u*2*pi;b=v*2*pi;R=.0125+.0028*math.cos(b);return[.112+.0028*math.sin(b),h[1]+.012+math.cos(a)*R,h[2]+.002+math.sin(a)*R]
+    c.add(sheet(14,6,ear,one('head')),metal(64,32,'#e8c060'))
+    bandana(c,'#b03a2c','#7a2218');export(c,1.03)
 def fem(k,iris,brow,skin_,src,hs_,top,trim,front,flt=None,legs='#2a2430',size=2048,sleeve=None,st=.55,lash='#2a1c26'):
     """shared base for the women drawn after riel: fitted bodice, painted trims"""
     c=C(k,'f',size);T_,GD,FR=hx(top),hx(trim),hx(front);face(c,iris,brow,skin_,lash=lash,browt=.08);hair(c,src,hs_,flt=flt,st=st)
