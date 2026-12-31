@@ -60,45 +60,30 @@ async function s1(){ // S#1 집
   post.fade=1;await stage('house','indoorDusk',{pendant:1,d:15,x:0,z:.4});playBgm(null);
   await W(.6);sfx('door');await W(1);
   await T(`리엘|흠... 아직 소년은 돌아오지 않았군요.`);
-  // they come in after her, spread out and walk to their places. At first they look the way one looks in someone's home;
-  // finding nothing, they stop being careful. She only looks, and finds nothing either
+  // they come in after her, spread out, and turn his home over. She only looks
   const r=A('리엘','riel',2,7.3,1),g1=A('괴한','thug',3,8.4,1),g2=A('g2','thug',.6,8.2,1),g3=A('g3','thug',1.3,9,1),q=[[-.3,9],[3.7,9.3],[2.2,9.8]].map(([x,z],i)=>A('q'+i,'thug',x,z,1)),[q0,q1,q2]=q;
   const cut=(o,o2,t)=>{hold(cam,...KEYS);cam.raw=1;Object.assign(cam,o);to(cam,o2,t);},dusty=(x,y,z,n=10)=>{for(let i=0;i<n;i++)part({x:x+rnd(-.3,.3),y,z:z+rnd(-.2,.2),vx:rnd(-.6,.6),vy:rnd(.2,.9),vz:rnd(-.2,.5),l:rnd(.6,1.3),s:rnd(.2,.5),s1:.9,r:.3,gg:.26,b:.2,a:.4,k:2});};
   const walk=(a,p,v)=>{let on=1;const w=a.go(p,v).then(()=>{on=0;});(async()=>{while(on&&!G.skip){await W(.62/v);if(on)sfx('step');}})();return w;};
   const box=(c,w,h,d)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshStandardMaterial({color:c,roughness:.9}));m.castShadow=true;map.group.add(m);return m;};
   // a thing thrown out of its place
   const toss=(x,y,z,tx,tz,c,w,h,d,snd='thud')=>{const m=c.isObject3D?c:box(c,w,h,d),a=rnd(-2,2),b=rnd(-3,3);return tween(.55,k=>{m.position.set(x+(tx-x)*k,y+(h/2+.03-y)*k*k+Math.sin(k*Math.PI)*.35,z+(tz-z)*k);m.rotation.set(a*k*(1-k)*4,b*k,0);},k=>k).then(()=>{sfx(snd);dusty(tx,.08,tz,5);});};
-  // a thing taken in the hand, looked at, and put back
-  const lift1=async(m,p,h,t=.9)=>{const f=(a,b,d)=>tween(d,k=>m.position.set(a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k,a[2]+(b[2]-a[2])*k));m.position.set(...p);sfx('clink');await f(p,h,.6);await tween(t,k=>m.rotation.y=Math.sin(k*3.1)*.9);await f(h,p,.6);sfx('clink');};
   const{lid,cup,loose}=map.group.userData,tall=view.portrait;
   UI.place('르노 섬','슈린츠의 집');Object.assign(cam,{x:.9,y:1.1,z:2.6,dist:tall?12.6:10.4,pitch:.24,yaw:.2});hold(cam,...KEYS);to(cam,{yaw:.06,dist:tall?11.4:9.4},8,t=>t);
   const come=walk(r,[[1.95,3.3]],1.6);[[g2,.5,4.7],[g1,3.1,4.8],[g3,1.2,5.6],[q0,-.4,5.7],[q1,3.8,5.9],[q2,2.3,6.3]].forEach(([a,x,z],i)=>W(.2+i*.16).then(()=>walk(a,[[x,z]],1.7)));await inn(1.2);await come;await scan(r,1);await T(`리엘|자, 어서 일을 시작하도록 하죠.`);await W(.1);
   // a wave of the hand, and they part
-  playBgm('tension');r.pose='point';await W(.75);r.pose='stand';walk(g2,[[-3.2,3.1],[-5.2,.9],[-6.45,-1.25]],1.9);W(.15).then(()=>walk(g1,[[4,3.4],[4.75,2.5]],1.5));W(.35).then(()=>walk(q1,[[3.7,3.4],[3.6,-1.6],[4.7,-3.2]],1.9));W(.5).then(()=>walk(g3,[[-2.7,2.7],[-4.4,-1.4],[-5.5,-3.5]],2));W(.7).then(()=>walk(q0,[[-3.4,3.6],[-6.5,2.3]],1.7));W(.9).then(()=>{q2.dir=0;});await W(1.3);walk(r,[[2.9,1.9],[1.75,-1.35]],1.2);await W(2.3);
-  // the shelf: one jar comes down, is looked into, and goes back
-  cut({x:-6.5,y:1.25,z:-1.2,dist:5.2,pitch:.08,yaw:.74,fov:32},{yaw:.6,dist:4.6},4.6);put(g2,-5.7,-.5,2);walk(g2,[[-6.5,-1.3]],1.1);await W(1);g2.dir=2;await scan(g2,.6);g2.pose='pend';const jr=loose.jar[2],jy=jr.position.y;await lift1(jr,[-7.38,jy,-1.5],[-6.98,1.24,-1.42],.9);g2.pose='stand';await W(.2);
+  playBgm('tension');r.pose='point';await W(.75);r.pose='stand';walk(g2,[[-3.2,3.1],[-5.2,.9],[-6.45,-1.25]],1.9);W(.15).then(()=>walk(g1,[[4,3.4],[4.75,2.5]],1.5));W(.35).then(()=>walk(q1,[[3.7,3.4],[3.6,-1.6],[4.7,-3.2]],1.9));W(.5).then(()=>walk(g3,[[-2.7,2.7],[-4.4,-1.4],[-5.5,-3.5]],2));W(.7).then(()=>walk(q0,[[-3.4,3.6],[-6.5,2.3]],1.7));W(.9).then(()=>{q2.dir=0;});await W(.9);walk(r,[[2.9,1.9],[1.75,-1.35]],1.2);await W(1.5);
+  // each of them opens what is in front of him and turns it out in the same breath; the song rises with the first shelf
+  leap('tension',34.3);put(g2,-6.5,-1.7,2);put(q0,-6.5,2.3,2);put(g3,-5.5,-3.5,1);g3.pose='crouch';cut({x:-6.5,y:1.2,z:-1.6,dist:5.4,pitch:.1,yaw:.72,fov:32},{yaw:.6,dist:4.9},2.4);g2.play('windup',.45);await W(.3);if(!G.skip)for(let i=0;i<9;i++){const p=i%2,m=p&&loose.jar[i>>1];toss(-7.3,m?m.position.y:1.75,m?m.position.z:-2.4+i*.24,-6.5+rnd(0,1.2),-2.6+i*.34,m||[0x7c3038,0x4f8f7a,0x3f64a8,0xc89a52,0x7c3038][i>>1],.2,m?m.h:.05,.27,m?'smash':'thud');await W(.12);if(i===3)g2.play('strike',.5);}await W(.55);
   // the cupboard
-  put(g3,-5.35,-3.1,1);cut({x:-5.9,y:.8,z:-3.7,dist:4.6,pitch:.12,yaw:.34,fov:32},{yaw:.2,dist:4.1},3.6);await walk(g3,[[-5.5,-3.5]],1.1);g3.dir=1;g3.aim=-2.6;g3.pose='crouch';await W(.5);sfx('creak');if(cup)await tween(.9,k=>cup.rotation.y=-1.75*k);await scan(g3,.5);await W(.15);
+  put(g3,-5.5,-3.5,1);g3.aim=-2.6;g3.pose='crouch';cut({x:-5.8,y:.8,z:-3.6,dist:4.8,pitch:.15,yaw:.32,fov:32},{yaw:.18,dist:4.3},2.4);await W(.15);sfx('creak');if(cup)tween(.35,k=>cup.rotation.y=-1.75*k);await W(.3);if(!G.skip){g3.play('dig',1.3);for(let i=0;i<5;i++){toss(-6.1,.45,-4.2,-6.7+i*.55,-3+rnd(-.3,.35),[0xd8c8a0,0xc0653f,0x5f7f8c,0xe6dcc8,0x8a7a4a][i],.2,.14,.2,i%2?'smash':'thud');await W(.18);}}await W(.6);
   // the chest nobody has opened in years
-  put(g1,4.75,2.5,3);g1.pose='crouch';cut({x:5.4,y:.75,z:2.6,dist:4.9,pitch:.16,yaw:.42,fov:32},{yaw:.3,dist:4.4},3.6);await W(.4);sfx('creak');if(lid)await tween(1.1,k=>lid.rotation.x=-1.35*k);dusty(6,.65,2.6,12);await W(.3);sfx('rustle');g1.play('dig',1.5);await W(.7);sfx('rustle');await W(1);
-  // under his bed
-  put(q1,4.65,-3.1,3);cut({x:5.3,y:.8,z:-3.1,dist:4.8,pitch:.14,yaw:-.12,fov:32},{yaw:-.28,dist:4.4},2.8);await W(.3);q1.pose='crouch';sfx('rustle');await scan(q1,.6);emo(q1,'?');await W(.5);
-  // she waits. One looks round at another; nothing
-  put(r,1.55,-1.35,2);put(g2,-6.3,-.9,3);cut({x:tall?1.35:1.0,y:1.15,z:-.9,dist:4.8,pitch:.1,yaw:.55,fov:31},{yaw:.4,dist:4.3},4.4);r.gaze({x:-.6,z:-.4});await scan(r,.8);r.gaze(g2);await W(.4);emo(r,'...');await W(.7);
-  cut({x:-6.3,y:1.35,z:-.9,dist:3.6,pitch:.04,yaw:.3,fov:31},{dist:3.2},2);g2.gaze(r);await scan(g2,.35);emo(g2,'...');await W(.6);g2.gaze();
-  // then the careful part is over, and the song rises with it
-  leap('tension',34.3);put(g2,-6.5,-1.7,2);cut({x:-6.5,y:1.2,z:-1.6,dist:5.4,pitch:.1,yaw:.72,fov:32},{yaw:.6,dist:4.9},3);g2.play('windup',.5);await W(.35);if(!G.skip)for(let i=0;i<9;i++){const p=i%2,m=p&&loose.jar[i>>1];toss(-7.3,m?m.position.y:1.75,m?m.position.z:-2.4+i*.24,-6.5+rnd(0,1.2),-2.6+i*.34,m||[0x7c3038,0x4f8f7a,0x3f64a8,0xc89a52,0x7c3038][i>>1],.2,m?m.h:.05,.27,m?'smash':'thud');await W(.13);if(i===3)g2.play('strike',.5);}await W(.8);
-  g3.pose='crouch';cut({x:-5.7,y:.75,z:-3.4,dist:4.8,pitch:.16,yaw:.3,fov:32},{yaw:.18,dist:4.4},2.4);if(!G.skip)g3.play('dig',1.3);if(!G.skip)for(let i=0;i<5;i++){toss(-6.1,.45,-4.2,-6.7+i*.55,-3+rnd(-.3,.35),[0xd8c8a0,0xc0653f,0x5f7f8c,0xe6dcc8,0x8a7a4a][i],.2,.14,.2,i%2?'smash':'thud');await W(.24);}await W(.7);
-  cut({x:5.4,y:.75,z:2.6,dist:4.9,pitch:.16,yaw:.42,fov:32},{yaw:.3,dist:4.4},3);g1.play('dig',1.5);if(!G.skip)for(let i=0;i<6;i++){toss(5.8,.8,2.6,4+i*.45,3.4+rnd(-.2,.5),[0xe8e4da,0x8a3a42,0x6d8fb0,0xb08a5a,0x7c3038,0xe8e4da][i],.42,.05,.34,'rustle');await W(.22);}await W(.6);emo(g1,'...');await W(.5);
-  q1.pose='stand';cut({x:5.2,y:.95,z:-3,dist:5,pitch:.14,yaw:-.1,fov:32},{yaw:-.24,dist:4.6},2.6);q1.play('windup',.5);await W(.3);if(!G.skip){toss(6,.75,-4.2,4.1,-2.1,0xe8e4da,.72,.16,.4,'rustle');await W(.25);q1.play('strike',.5);toss(6,.7,-3,3.9,-3.2,0x6d8fb0,1.1,.05,.9,'rustle');}await W(1);
+  put(g1,4.75,2.5,3);g1.pose='crouch';cut({x:5.4,y:.75,z:2.6,dist:4.9,pitch:.16,yaw:.42,fov:32},{yaw:.3,dist:4.4},2.6);await W(.15);sfx('creak');if(lid)tween(.4,k=>lid.rotation.x=-1.35*k);await W(.35);dusty(6,.65,2.6,12);if(!G.skip){g1.play('dig',1.4);for(let i=0;i<6;i++){toss(5.8,.8,2.6,4+i*.45,3.4+rnd(-.2,.5),[0xe8e4da,0x8a3a42,0x6d8fb0,0xb08a5a,0x7c3038,0xe8e4da][i],.42,.05,.34,'rustle');await W(.17);}}await W(.6);
   // the practice swords, in order of size. They fall one by one
-  put(q0,-6.5,2.3,2);cut({x:-6.6,y:1.2,z:2.3,dist:4.6,pitch:.1,yaw:.72,fov:32},{yaw:.58,dist:4.1},3);await W(.4);q0.play('strikeH',.5);await W(.2);if(!G.skip)for(let i=0;i<3;i++){toss(-7.4,1.385+i*.36,2.3,-6.3+i*.55,1.6+i*.5,loose.sword[i],0,.07,0,'clink');await W(.3);}await W(.9);
-  // the whole room, and her in the middle of it, who has not touched a thing
-  cut({x:.2,y:1.1,z:.4,dist:tall?16.5:12.4,pitch:.34,yaw:.16,fov:30},{yaw:.02,dist:tall?15:11.4},4);[[g2,'strike'],[g3,'dig'],[q1,'windup'],[g1,'dig']].forEach(([a,n],i)=>W(i*.4).then(()=>{if(!G.skip){a.play(n,n==='dig'?1.4:.6);sfx(i%2?'smash':'thud');dusty(a.x,.5,a.z,8);}}));await W(2.6);
-  // the table, and the marks on the post that stop at twelve
-  cut({x:tall?1.35:1.0,y:1.15,z:-.9,dist:4.8,pitch:.1,yaw:.55,fov:31},{yaw:.4,dist:4.3},2.6);r.gaze({x:.05,z:-5.4});await W(.5);emo(r,'?');await W(.6);
-  r.go([[.75,-3.2],[.45,-4.55]],1.9);cut({x:.15,y:1.12,z:-4.8,dist:4.2,pitch:.05,yaw:.62,fov:31},{yaw:.42,dist:3.3},3.6);await W(2.1);r.dir=1;r.gaze({x:.05,z:-5.4});await W(1.2);
-  // the fire catches on something
+  put(q0,-6.5,2.3,2);cut({x:-6.6,y:1.2,z:2.3,dist:4.6,pitch:.1,yaw:.72,fov:32},{yaw:.58,dist:4.1},2.2);q0.play('strikeH',.5);await W(.25);if(!G.skip)for(let i=0;i<3;i++){toss(-7.4,1.385+i*.36,2.3,-6.3+i*.55,1.6+i*.5,loose.sword[i],0,.07,0,'clink');await W(.22);}await W(.6);
+  // the noise goes on behind her, who has not touched a thing
+  if(!G.skip)for(const[t,n]of[[.3,'thud'],[.9,'rustle'],[1.5,'smash'],[2.3,'thud']])W(t).then(()=>sfx(n));
+  // then it is her turn. She only looks along the mantelpiece, and the fire catches on something
+  put(r,.75,-3.8,2);r.go([[-.7,-4.1]],1.6);cut({x:-.9,y:1.4,z:-4.4,dist:4.9,pitch:.06,yaw:.62,fov:31},{yaw:.46,dist:4.2},3.4);await W(1);r.dir=1;r.gaze({x:-1.2,z:-5.3});await scan(r,.5);
   const pd=map.group.userData.pendant,U=pd&&pd.userData,spark=n=>{for(let i=0;i<n;i++)part({x:-1.94+rnd(-.05,.05),y:1.9+rnd(-.06,.06),z:-5.05,vx:rnd(-.2,.2),vy:rnd(-.1,.3),l:rnd(.4,.9),s:rnd(.05,.16),r:.5,gg:2.2,b:1.2,k:3});};
   if(U){to(U,{sway:.22},.5);tween(.5,k=>U.m.color.setRGB(.12+.4*k,.5+2.1*k,.32+1.2*k));}sfx('get');spark(7);await W(.35);emo(r,'!');r.gaze({x:-2,z:-5.2});await W(.55);
   cut({x:-1.98,y:1.93,z:-5.1,dist:2.1,pitch:.04,yaw:.5,fov:30},{yaw:.24,dist:1.45},2.4);await W(.5);spark(5);await W(1.2);
