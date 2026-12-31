@@ -159,3 +159,4 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;pointer-eve
 #over .note button{all:unset;cursor:pointer;margin-top:.8em;min-height:44px;display:flex;align-items:center;font:400 14px Plex,sans-serif;color:#c9d3ee;text-shadow:inherit;animation:fa .6s 1.5s both}#over .note button{position:relative}#over .note button:before,#over .note button:after{content:none;display:none}#over .note button:focus-visible{outline:1px solid rgba(255,255,255,.7);outline-offset:6px}
 @media(max-height:440px){.note i{margin:.45em 0 .5em}#over .note button{margin-top:.1em}#over.v.win{padding-bottom:calc(3vh + var(--sb))}}
 @media(prefers-reduced-motion:reduce){.note *{animation-duration:.01s!important;animation-delay:0s!important}}
+#title .nilbox span{animation:fa .12s both}#title .nilbox{white-space:nowrap}#title .nilbox.typing:after{animation:none}
