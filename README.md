@@ -13,6 +13,7 @@ Subject Nil은 `창세기전`의 영향을 받은 정통 SRPG를 표방할뻔 �
 
 - `documents/` 기획서와 시나리오 원본
 - `scripts/deploy_web.sh` V4와 V5를 빌드해서 웹에 배포
+- `scripts/build_apk.sh` V4 웹 빌드를 그대로 담은 안드로이드 앱(APK) 만들기. 서명 키는 저장소에 넣지 않습니다
 - [`CHANGELOG.md`](CHANGELOG.md) 버전별 변경 기록
 
 작업은 새 브랜치에서 하고 PR로 `master`에 합칩니다. `gh-pages`는 배포 스크립트가 만드는 브랜치라 직접 고치지 않습니다.
