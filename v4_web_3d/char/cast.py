@@ -151,18 +151,42 @@ def beard(c,cols,long=False,w=1.):
     for s in(-1,1):L.append((([s*.002,h[1]+.017,.112],[s*.014,h[1]+.021,.116],[s*.030,h[1]+.012,.106],[s*(.044 if not long else .056),h[1]+(-.008 if not long else -.045),.094]),.0065,.006))
     for q,a,b in L:c.add(strand(q,a,b,'head',[0,0,1],8,uvx=(.05,.45)),tx,mat='h',line=.7)
 def simple(k,h,**o):
-    c=C(k,'m',1536);sk=o.get('skin','#f3d0b6');face(c,o['iris'],o['brow'],sk,browk=o.get('bk',1.4),browt=o.get('bt',0),def_=jaw(o.get('jaw',.05)),paint=o.get('fp'))
+    c=C(k,'m',1536);sk=o.get('skin','#f3d0b6');face(c,o['iris'],o['brow'],sk,browk=o.get('bk',1.4),browt=o.get('bt',0),def_=o.get('df')or jaw(o.get('jaw',.05)),paint=o.get('fp'))
     if o.get('hair'):src,st,kw=o['hair'];hair(c,src,st,**kw)
     gl=o.get('glove');body(c,lambda q,t:((q[:,1]>1.40)&(np.abs(q[:,0])<.10)&(q[:,1]<(1.56 if not o.get('bald')else 1.56)))|(np.abs(q[:,0])>o.get('hx',.56)),lambda a,P,N:np.where((np.abs(P[...,0])>.5)[...,None],cloth(np.ones_like(a)*hx(gl),shade(a@[.3,.59,.11],.62,.95)),a*hx(sk)/np.array([.975,.885,.8])) if gl else np.clip(a*hx(sk)/np.array([.975,.885,.8]),0,1),512);return c
+def aged(k=.08,sq=.24,bag=.0022):
+    """an old man's face: narrower eyes, heavier jaw and cheeks, a broader nose"""
+    f0=jaw(k)
+    def f(p,nm,hd=1.545):
+        p=f0(p,nm);x=np.abs(p[:,0]);y=p[:,1]-hd;g=np.exp(-((x-.036)/.030)**2-((y-.050)/.026)**2)
+        p[:,1]-=(y-.050)*sq*g+(x-.036)*.22*g
+        if nm=='brow':p[:,2]+=.0035;p[:,1]-=.002
+        if nm=='face':
+            n=np.exp(-(x/.012)**2-((y-.026)/.010)**2)*(p[:,2]>.06);p[:,2]+=.0045*n;p[:,0]*=1+.45*n
+            p[:,2]+=bag*np.exp(-((x-.040)/.016)**2-((y-.018)/.010)**2)*(p[:,2]>.03)
+        return p
+    return f
+def weathered(r,P,N):
+    """forehead, crow's feet, bags under the eyes and the folds beside the mouth, a little red on nose and cheeks"""
+    r=oldface(oldface(r,P,N),P,N);x,y,z=np.abs(P[...,0]),P[...,1]-1.545,P[...,2];k=np.zeros(x.shape)
+    for d in(-.55,0.,.55):
+        u=(x-.062);k+=np.exp(-((y-.047-d*u)/.0014)**2)*(u>0)*(u<.020)*.8
+    k+=np.exp(-((y-.0275-(x-.038)**2*7)/.0016)**2)*np.exp(-((x-.038)/.013)**2)*.9
+    r=mix(r,hx('#8f4c36'),np.clip(k,0,1)*.42);b=np.exp(-((x-.050)/.018)**2-((y-.020)/.012)**2)*.30+np.exp(-(x/.012)**2-((y-.027)/.011)**2)*.34
+    return mix(r,hx('#d0705a'),np.clip(b,0,1)*(z>.03))
 def merchant():
-    c=simple('merchant',1,iris=('#20283c','#52688c','#b8d0ec'),brow='#34425e',skin='#e8b892',jaw=.10,bk=1.6,hair=(M,hs('#1c2438','#3b4a6a','#64789c','#b0c4e4'),dict(st=1.,flt=lambda q,p:q[:,1].max()<.235)))
-    beard_=None;p=hoodie(waist=.02,cut=0);RD=hx('#c0442f')
-    def paint(P,N,a):x,y,z=P[...,0],P[...,1],P[...,2];ax=np.abs(x);r=a*hx('#f4e8cc');r=mix(r,RD,(ax<.165)&~((z>0)&(ax<.062)));r=mix(r,hx('#e8c060'),((np.abs(ax-.165)<.004))|((z>0)&(np.abs(ax-.064)<.004)));return r
-    p['pos'][:,2]+=.045*np.exp(-((p['pos'][:,1]-1.08)/.14)**2)*(p['pos'][:,2]>0)*(np.abs(p['pos'][:,0])<.2);p['nor']=normals(p['pos'],p['idx']);garment(c,p,paint,768);pants(c,'#66784c',cut=.36);boots(c,'#6b4228',.36,'#8a5a38')
-    belt(c,1.02,.160,.170,.05,'#7a4a28','#e8c060',.03);fp=lambda u,v:[(u-.5)*2*(.135+.03*v),1.0-.48*v,.190+.02*v-.35*(u-.5)**2];g=hang(c,'ap','hips',fp,3,2,14,10,.4,.3,.35,.02,col='legs');c.add(g,panel(512,512,'#e6d4a8','#c0442f',.03,'bs',5,51,.8))
-    headwrap(c,'#c0442f','#8a2a1c',1.02);h=c.hd
-    for s in(-1,1):c.add(strand([[s*.002,h[1]+.016,.112],[s*.016,h[1]+.021,.117],[s*.032,h[1]+.008,.106],[s*.050,h[1]+.022,.094]],.0060,.005,'head',[0,0,1],8,uvx=(.05,.4)),hairimg(merge(M.get('_HAIR'))['tex'].resize((128,256)),hs('#1c2438','#3b4a6a','#64789c','#b0c4e4')),mat='h')
-    y=c.y('neck');mantle(c,(y+.03,y+.01,y-.02),((.064,.064),(.080,.080),(.108,.096)),'#f4e8cc',None,n=4);export(c,.95)
+    # he has sold mint on this island for years: grey beard, weathered face, a good belly under the apron
+    GY=hs('#4c4846','#8a8580','#bcb6ae','#ece8e0')
+    c=simple('merchant',1,iris=('#2a1c14','#6a4a34','#b89878'),brow='#8e8882',skin='#dba47e',jaw=.12,bk=2.0,bt=-.66,fp=weathered,hair=(S,GY,dict(st=1.,flt=lambda q,p:'HairBack'in p['mat'] or(q[:,1].max()<.17 and q[:,2].min()<.045 and q[:,2].max()<.09))),df=aged(.13))
+    beard(c,GY,w=1.25);h=c.hd;tx=hairimg(merge(S.get('_HAIR_01'))['tex'].resize((256,512)),GY)
+    for x in np.linspace(-1,1,9):c.add(strand([[x*.058,h[1]-.004,.112-.055*x*x],[x*.060,h[1]-.035,.124-.05*x*x],[x*.050,h[1]-.070+.012*abs(x),.122-.04*x*x],[x*.026,h[1]-.108+.034*abs(x),.108]],.0175,.012,'head',[0,0,1],8,uvx=(.05,.45)),tx,mat='h',line=.7)
+    p=hoodie(waist=.0,cut=0,arm=1.14);RD=hx('#a83c2a')
+    def paint(P,N,a):x,y,z=P[...,0],P[...,1],P[...,2];ax=np.abs(x);r=a*hx('#efe2c4');r=mix(r,RD,(ax<.165)&~((z>0)&(ax<.062)));r=mix(r,hx('#d8a848'),((np.abs(ax-.165)<.004))|((z>0)&(np.abs(ax-.064)<.004)));return r
+    q=p['pos'];b=np.exp(-((q[:,1]-1.10)/.15)**2)*(np.abs(q[:,0])<.2);q[:,2]+=.095*b*(q[:,2]>0);q[:,0]*=1+.17*b;p['nor']=normals(q,p['idx']);garment(c,p,paint,768);pants(c,'#5a5a44',cut=.36);boots(c,'#5a3826',.36,'#7a4e32')
+    belt(c,1.00,.188,.215,.055,'#6a4026','#d8a848',.03);fp=lambda u,v:[(u-.5)*2*(.150+.03*v),.985-.48*v,.236+.0*v-.42*(u-.5)**2];g=hang(c,'ap','hips',fp,3,2,14,10,.4,.3,.35,.02,col='legs');c.add(g,panel(512,512,'#cdb988','#6f8a4c',.03,'bs',5,51,.8))
+    c.add(box(.172,.93,.075,.07,.095,.06,'hips',.4),leather(64,64,'#6b4226'))
+    headwrap(c,'#a83c2a','#742418',1.04)
+    y=c.y('neck');mantle(c,(y+.045,y+.02,y-.03,y-.085),((.072,.070),(.096,.090),(.165,.132),(.205,.160)),'#6f8a4c','#d8a848',pat='dia',n=8,tw=.12);c.meta['wide']=1.10;export(c,.93)
 def oldface(r,P,N):
     x,y,z=np.abs(P[...,0]),P[...,1]-1.545,P[...,2];k=np.zeros(x.shape)
     for a,b,w,s in((.040,.040,.010,.0018),(.045,.034,.011,.0016)):k+=np.exp(-((y-b+ (x-a)**2*9)/s)**2)*np.exp(-((x-a)/w)**2/2)*.5
