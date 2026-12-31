@@ -53,6 +53,9 @@ capital:dusk
 capital:day
 cabin:indoorNight
 blank:blank
+temple:indoor
+temple:indoorDusk
+temple:indoorNight
 bazaar:dusk
 bazaar:day
 L

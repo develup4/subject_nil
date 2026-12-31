@@ -5,6 +5,8 @@ import {G,clamp,project} from './engine.js';
 import {map,cell} from './world.js';
 import {UI,$,el} from './ui.js';
 import {sfx} from './audio.js';
+// skills that hit whoever stands around: pointless with nobody there
+const HIT=new Set(['spin','cross','sweep','cleave']);
 const BACK=new Set(['riel','rena','claude','kisisA']),TANK=new Set(['park','roman','shmar','mael']);
 export class Hand{
   constructor(B,A){this.B=B;this.A=A;this.x=innerWidth*.6;this.y=innerHeight*.7;this.q=[];this.gap=.4;this.job=null;this.resume=null;this.home=null;this.saver=null;this.ultAt=B.st.t+1;this.log={};this.parries=0;
@@ -26,7 +28,7 @@ export class Hand{
   tempo(){this.gap=this.B.sel===this.last?.12+Math.random()*.14:.2+Math.random()*.16;}
   begin(u){if(this.last!==u){this.last=u;this.acts=0;this.held=this.B.st.t;}this.acts++;}
   // restless clicks on the ground the character is already heading for
-  fidget(dt){const u=this.B.sel;if(!u||!u.alive||this.q.length)return;this.fz=(this.fz||0)-dt;if(this.fz>0)return;this.fz=.2+Math.random()*.26;const e=u.path.length?u.path[u.path.length-1]:u.order?[u.order.cx,u.order.cz]:[u.cx,u.cz],[x,y]=this.onC(e[0]+(Math.random()-.5)*.8,e[1]+(Math.random()-.5)*.8)();if(Math.hypot(x-this.x,y-this.y)>260)return;this.x+=(x-this.x)*.7;this.y+=(y-this.y)*.7;this.click();}
+  fidget(dt){const u=this.B.sel;if(!u||!u.alive||this.q.length||!u.path.length)return;this.fz=(this.fz||0)-dt;if(this.fz>0)return;this.fz=.34+Math.random()*.34;const e=u.path.length?u.path[u.path.length-1]:u.order?[u.order.cx,u.order.cz]:[u.cx,u.cz],[x,y]=this.onC(e[0]+(Math.random()-.5)*.8,e[1]+(Math.random()-.5)*.8)();if(Math.hypot(x-this.x,y-this.y)>260)return;this.x+=(x-this.x)*.7;this.y+=(y-this.y)*.7;this.click();}
   // ---- the hand's own clock
   step(dt){const B=this.B,A=this.A;if(this.sayT>0&&(this.sayT-=dt)<=0)this.e.classList.remove('t');
     if(G.time-(B.userT??-9)<2.5){if(this.q.length)this.drop();this.e.style.opacity=0;return;}this.e.style.opacity=1;
@@ -34,7 +36,7 @@ export class Hand{
     {const h=B.u[0];if(B.mint>0&&h.alive&&h.hp<h.max*.26&&!(this.sip>B.st.t)&&(!this.job||this.job.k!=='mint')){this.sip=B.st.t+2;this.drop();this.plan();}}
     // someone is about to be hit: let go of whatever this was, and remember it
     if(!this.job||this.job.k!=='save'){const w=this.worst();if(w&&w.eta<(this.job?.72:1)){if(this.job&&this.job.k==='skill')this.resume={...this.job,t:B.st.t};const from=B.sel;this.drop();this.rescue(w);if(this.job){if(!this.home&&from!==w.u)this.home=from;this.gap=0;}}}
-    if(!this.q.length){this.job=null;this.gap-=dt;if(this.gap<=0){this.tempo();this.plan();}else{this.fidget(dt);return this.draw();}}
+    if(!this.q.length){this.job=null;this.gap-=dt;if(this.gap<=0){this.tempo();const g=this.sure;this.sure=null;if(g&&g.alive&&g.tp>=380&&g.busy<=.05&&g.stun<=0&&!(g.rageT>0)){const s=A.think(g,.4,q=>!A.SK[q].u);if(s){this.skill(g,s);return this.draw();}}this.plan();}else{this.fidget(dt);return this.draw();}}
     const s=this.q[0];if(s){const[X,Y]=s.at();if(s.k===undefined){s.k=0;s.x=this.x;s.y=this.y;s.d=clamp(Math.hypot(X-this.x,Y-this.y)/1750+.09,.13,.4)*(this.job&&this.job.k==='save'?.55:1);}
       s.k=Math.min(1,s.k+dt/s.d);const e=1-(1-s.k)**3,bow=Math.sin(e*Math.PI)*Math.min(26,Math.hypot(X-s.x,Y-s.y)*.09);this.x=s.x+(X-s.x)*e;this.y=s.y+(Y-s.y)*e-bow;if(s.cur)B.cur=s.cur();
       if(s.k>=1&&s.till&&(s.wait=(s.wait||0)+dt)>1.3)this.drop();else if(s.k>=1&&(!s.till||s.till())){this.q.shift();s.then&&s.then();}}
@@ -59,7 +61,6 @@ export class Hand{
   plan(){const B=this.B,A=this.A,us=this.crew(),en=this.foes(),hero=B.u[0];if(!us.length)return;const boss=en.find(q=>q.d.boss),t=B.st.t;
     if(this.saver&&(!this.saver.alive||t-this.saveT>7||this.saver.rageT>0))this.saver=null;
     if(B.mint>0&&hero.alive&&(hero.rageT>0?(hero.hp<hero.max*.45||hero.rageT<(B.u.filter(u=>u.alive&&u.team).length>2&&!B.u.some(u=>u.alive&&u.team&&u.d.boss)?4:10.5)):hero.hp<hero.max*.4)){this.say(hero,hero.rageT>0?'폭주 붙잡기':'민트');return this.go({k:'mint',u:hero},[this.btn(()=>UI.b&&UI.b.mt,()=>{A.mint(hero);UI.cmd();})]);}
-    for(const u of us)if(u.fill&&(u.tp>780||u.fill<t||us.length<2&&u.tp>620)){u.fill=0;u.fresh=t+2.5;}
     const free=us.filter(u=>u.busy<=.05&&u.stun<=0&&!(u.rageT>0)&&!u.resting);
     // back to what was interrupted
     if(this.resume){const r=this.resume;this.resume=null;if(t-r.t<3&&free.includes(r.u)&&this.can(r.u,r.id)){this.home=null;const s=A.think(r.u,1.1);if(s)return this.skill(r.u,s);}}
@@ -69,32 +70,38 @@ export class Hand{
     // the finishing move: one person saves up while the others buy time
     const worth=boss?boss.hp>boss.max*.12:en.length>2||en.length>1&&us.length===1;
     if(worth&&t-this.ultAt>9){for(const u of free){const id=u.d.sk.find(i=>A.SK[i].u);if(id&&id!=='u_rena'&&(u!==this.lastUlt||us.length<2||t-this.ultAt>20)&&this.can(u,id)){const s=A.think(u,.6,q=>q===id);if(s){const pre=this.setup(u,free,s);if(pre)return pre;this.ultAt=t;this.lastUlt=u;this.saver=null;return this.skill(u,s,'필살기');}}}
-      if(!this.saver){const u=us.filter(u=>!(u.rageT>0)&&u.k!=='rena').map(u=>[u,u.d.sk.find(i=>A.SK[i].u)]).filter(([u,id])=>id&&u.mp>=A.SK[id].mp&&u.tp>300).sort((a,b)=>b[0].tp-a[0].tp+(a[0]===this.lastUlt?700:0)-(b[0]===this.lastUlt?700:0)+(Math.random()-.5)*300)[0];if(u){this.saver=u[0];this.saveT=t;u[0].order=null;const c=this.near([u[0].cx,u[0].cz])<3&&us.length>1&&this.open(u[0],3,(c,d)=>Math.min(5,this.near(c))-d*.3);this.say(u[0],'TP 모으기');if(c)return this.go({k:'move',u:u[0]},this.drag(u[0],this.onC(...c),()=>c,()=>A.orderCell([u[0]],...c)));}}
+      if(!this.saver){const u=us.filter(u=>!(u.rageT>0)&&u.k!=='rena').map(u=>[u,u.d.sk.find(i=>A.SK[i].u)]).filter(([u,id])=>id&&u.mp>=A.SK[id].mp&&u.tp>300).sort((a,b)=>b[0].tp-a[0].tp+(a[0]===this.lastUlt?700:0)-(b[0]===this.lastUlt?700:0)+(Math.random()-.5)*300)[0];if(u){this.saver=u[0];this.saveT=t;u[0].order=null;this.say(u[0],'TP 모으기');}}
       if(this.saver){const s=us.find(q=>q!==this.saver&&this.can(q,'haste'));if(s&&this.saver.tp<620&&A.dist(s,this.saver)<=6)return this.skill(s,['haste',this.saver.cx,this.saver.cz],'TP 넘겨주기');const g=us.find(q=>q!==this.saver&&this.can(q,'taunt'));if(g&&!(B.tauntT>0))return this.skill(g,['taunt',g.cx,g.cz],'시선 끌기');}}
     // wounded or out of MP: fall back, then rest. Never more than half of the party at once
     const down=us.filter(u=>u.resting||u.back>t).length,rest=(u)=>{this.say(u,'휴식');u.back=t+2;return this.go({k:'rest',u},[...this.pick(u),{at:UI.b&&UI.b.rs||u!==B.sel?()=>this.onE(()=>UI.b&&UI.b.rs)():this.onU(u),then:()=>{this.click(UI.b&&UI.b.rs);A.command(u);u.order=null;A.rest(u);}}]);};
     if(us.length<2||down<us.length/2)for(const u of free.slice().sort((a,b)=>a.hp/a.max-b.hp/b.max)){const least=Math.min(...u.d.sk.map(i=>A.SK[i].mp)),dry=u.mp<least+2,hurt=u.hp<u.max*.5||u.fell>t&&u.hp<u.max*.8;if(!dry&&!hurt||u===this.saver&&!hurt)continue;const d=this.near([u.cx,u.cz]);
       if(d>=(en.some(q=>q.d.ai!=='melee')?3:4)&&u.tp>=A.COST.rest&&!B.pj.length&&this.eta([u.cx,u.cz],u)[0]>2)return rest(u);
-      if(d<4&&u.tp>220&&!(u.fell>t)&&(u.hp<u.max*.4||dry)){const g=us.find(q=>q!==u&&this.can(q,'taunt'));if(g&&!(B.tauntT>0))return this.skill(g,['taunt',g.cx,g.cz],'시선 끌기');const c=this.open(u,5,(c,d)=>Math.min(6,this.near(c))*1.2-d*.25);if(c&&this.near(c)>d){u.fell=t+7;u.order=null;this.say(u,'후퇴');return this.go({k:'move',u},this.drag(u,this.onC(...c),()=>c,()=>A.orderCell([u],...c)));}}}
-    // out of breath next to an enemy: step out, fill the gauge, come back in with something worth casting
-    if(us.filter(u=>u.fill).length<Math.max(1,us.length>>1))for(const u of free){if(u.fill||u.tp>400||u.tp<160||u.rot>t||this.near([u.cx,u.cz])>2)continue;const c=this.open(u,3,(c,d)=>Math.min(4,this.near(c))-d*.5);if(c&&this.near(c)>2){u.rot=t+9;u.fill=t+5;u.order=null;this.say(u,'물러나 TP 채우기');return this.go({k:'move',u},this.drag(u,this.onC(...c),()=>c,()=>A.orderCell([u],...c)));}}
-    // casters keep their distance
-    for(const u of free)if(BACK.has(u.k)&&us.length>1&&u.tp>160&&this.near([u.cx,u.cz])<=1&&!(u.kite>t)){const c=this.open(u,3,(c,d)=>Math.min(4,this.near(c))-d*.4);if(c&&this.near(c)>2){u.kite=t+4;u.order=null;this.say(u,'거리 벌리기');return this.go({k:'move',u},this.drag(u,this.onC(...c),()=>c,()=>A.orderCell([u],...c)));}}
+      if(d<3&&u.tp>=320&&!(u.fell>t)&&u.hp<u.max*.34){const g=us.find(q=>q!==u&&this.can(q,'taunt'));if(g&&!(B.tauntT>0))return this.skill(g,['taunt',g.cx,g.cz],'시선 끌기');const c=this.open(u,3,(c,d)=>Math.min(5,this.near(c))*1.2-d*.7);if(c&&this.near(c)>d+1){u.fell=t+7;u.order=null;this.say(u,'후퇴');return this.go({k:'move',u},this.drag(u,this.onC(...c),()=>c,()=>A.orderCell([u],...c)));}}}
+    // casters step away from a blade, but only while a spell is left in the gauge afterwards: every tile costs
+    for(const u of free)if(BACK.has(u.k)&&us.length>1&&u.tp>=720&&this.near([u.cx,u.cz])<=1&&!(u.kite>t)&&u.hp<u.max*.75){const c=this.open(u,2,(c,d)=>Math.min(3,this.near(c))-d*.6);if(c&&this.near(c)>2){u.kite=t+7;u.order=null;this.say(u,'거리 벌리기');return this.go({k:'move',u},this.drag(u,this.onC(...c),()=>c,()=>A.orderCell([u],...c)));}}
     // the best skill anyone has right now; switching characters keeps the chain alive
-    let b=null;for(const u of free){if(u===this.saver||u.tp<380||u.back>t||u.fill)continue;const s=A.think(u,.62,q=>!A.SK[q].u);if(s){const stay=u.tp-A.SK[s[0]].tp<110&&B.pj.length?.25:0,v=s[3]+this.bond(u,us)+(u===home?.5:0)+(u.fresh>t?.7:0)+(u.tp>850?.4:0)-stay;if(!b||v>b[1])b=[u,v,s];}}
+    let b=null;for(const u of free){if(u===this.saver||u.tp<380||u.back>t)continue;const s=A.think(u,.62,q=>!A.SK[q].u);if(s){const stay=u.tp-A.SK[s[0]].tp<110&&B.pj.length?.25:0,v=s[3]+this.bond(u,us)+(u===home?.5:0)+(u.tp>850?.4:0)-stay;if(!b||v>b[1])b=[u,v,s];}}
     if(b&&(b[1]>1||b[0].tp>780))return this.skill(b[0],b[2]);
-    {const u=B.sel;if(u&&u===this.last&&(this.acts||0)<3&&free.includes(u)&&!u.order&&!u.path.length&&!u.fill&&u!==this.saver&&u.tp>900&&!(u.jk>t)&&en.length){const d=this.near([u.cx,u.cz]),far=BACK.has(u.k)?3:2,c=d<=far&&this.open(u,1,(c)=>-Math.abs(this.near(c)-far));if(c){u.jk=t+3.5;this.say(u,'무빙');return this.go({k:'move',u},this.drag(u,this.onC(...c),()=>c,()=>A.orderCell([u],...c)));}}}
-    // send someone in for a couple of blows on the target everybody is working on
-    const w=free.filter(u=>!u.order&&!u.path.length&&!u.fill&&u!==this.saver&&!(u.fell>t)&&u.tp>(BACK.has(u.k)&&us.length>1?760:Math.min(940,410+Math.max(0,this.near([u.cx,u.cz])-1)*130))).sort((a,b)=>(TANK.has(b.k)-TANK.has(a.k))*90+b.tp-a.tp+(this.bond(b,us)-this.bond(a,us))*220)[0];
-    if(w&&en.length){const g=en.slice().sort((a,b)=>this.want(a,w)-this.want(b,w))[0];this.say(w,this.focus===g&&us.length>1?'함께 치기':'공격');this.focus=g;return this.go({k:'hit',u:w},this.drag(w,this.onU(g),()=>[g.cx,g.cz],()=>{if(g.alive){A.orderFoe([w],g);w.oh=g.d.boss?2:1+(Math.random()*2|0);}}));}
+    // a blow somebody can reach right now, walk included. Nobody sets out who would arrive with an empty gauge
+    const able=free.filter(u=>!u.order&&!u.path.length&&u!==this.saver&&!(u.fell>t)&&u.tp>=A.COST.atk&&(!BACK.has(u.k)||us.length<2||u.tp>=700));let w=null,wv=1e9;
+    for(const u of able)for(const g of en){const n=this.walk(u,g);if(n===null||n*A.COST.step+A.COST.atk>u.tp+n*30)continue;const v=this.want(g,u)+n*.6-(TANK.has(u.k)?.4:0)-u.tp/700-this.bond(u,us);if(v<wv){wv=v;w=[u,g];}}
+    if(w){const[u,g]=w;this.say(u,this.focus===g&&us.length>1?'함께 치기':'공격');this.focus=g;return this.go({k:'hit',u},this.drag(u,this.onU(g),()=>[g.cx,g.cz],()=>{if(g.alive){A.orderFoe([u],g);u.oh=u.tp>=this.walk(u,g)*A.COST.step+A.COST.atk*2?2:1;}}));}
+    // too far for that: with a full gauge, close in and keep enough for the first move there
+    for(const u of able.filter(u=>u.tp>=900).sort((a,b)=>b.tp-a.tp)){const d=this.near([u.cx,u.cz]),keep=BACK.has(u.k)?3:1;if(d<=keep+1||u.near1>t)continue;const c=this.open(u,3,(c,n)=>-Math.abs(this.near(c)-keep)*1.5-n*.4);if(c&&this.near(c)<d){u.near1=t+3;this.say(u,'다가가기');return this.go({k:'move',u},this.drag(u,this.onC(...c),()=>c,()=>A.orderCell([u],...c)));}}
     // nothing worth spending on: walk nobody, waste nothing
-    const idle=free.find(u=>u.hp<u.max*.85&&u.tp>700&&this.near([u.cx,u.cz])>4&&!B.pj.length);if(idle&&down<1)return rest(idle);this.gap=.3;}
+    const idle=free.find(u=>u.hp<u.max*.85&&u.tp>700&&this.near([u.cx,u.cz])>4&&!B.pj.length);if(idle&&down<1)return rest(idle);this.gap=.22;}
+  // tiles to walk before u stands next to g
+  walk(u,g){const p=this.A.dist(u,g)<=1?[]:this.A.bfs(u,(x,z)=>Math.abs(x-g.cx)+Math.abs(z-g.cz)<=1);return p?p.length:null;}
+  // the target left: something else from the same character, at once
+  again(u){this.gap=0;this.sure=u;}
   bond(u,us){if(us.length<2)return 0;const n=this.acts||0,mine=u===this.last;return mine?(n<2?1.6:n<3?.5:-1.1):(n>=2?.6:0);}
   want(q,w){return this.A.dist(q,w)*.5+q.hp/q.max*2.2-(q===this.focus?1.4:0)-(q.mark?3:0)-(q.d.ai==='caster'||q.d.ai==='bomb'?1:0)-(q.stun>0?.8:0);}
   // stun or gather them just before the big one
   setup(u,free,s){const A=this.A;for(const q of free){if(q===u)continue;for(const id of['ice','quake'])if(this.can(q,id)){const k=A.think(q,.6,i=>i===id);if(k)return this.skill(q,k,'묶어 두기');}}return null;}
   skill(u,s,why,kind='skill'){const A=this.A,B=this.B,[id,x,z]=s,k=A.SK[id],n=u.d.sk.indexOf(id),f=()=>UI.sb&&UI.sb[n]&&UI.sb[n][0];this.say(u,why&&why!==k.n?`${why}: ${k.n}`:k.n);const job={k:kind,u,id};u.last=id;const w=u.worn||(u.worn={});for(const i in w)w[i]*=.75;w[id]=(w[id]||0)+1;
-    if(k.t==='self'){return this.go(job,[...this.pick(u),this.btn(f,()=>A.cast(u,id,u.cx,u.cz))]);}
-    const foe=this.foes().find(q=>q.cx===x&&q.cz===z),aim=()=>foe&&foe.alive&&k.t==='area'?[foe.cx,foe.cz]:[x,z];
-    this.go(job,[...this.pick(u),this.btn(f,()=>{B.aim=id;this.from=this.onE(f);this.e.classList.add('down');}),{at:()=>this.onC(...aim())(),cur:aim,then:()=>{const c=aim();this.drop1();this.click();A.cast(u,id,...c);}}]);}
+    // the field moves while the hand does: look once more before letting go, and keep the TP if nobody is left there
+    const heal=k.t==='ally'||!!k.u,still=()=>heal?[id,x,z]:A.think(u,.01,q=>q===id);
+    if(k.t==='self'){return this.go(job,[...this.pick(u),this.btn(f,()=>{if(HIT.has(id)&&!still())return this.again(u);A.cast(u,id,u.cx,u.cz);})]);}
+    const foe=this.foes().find(q=>q.cx===x&&q.cz===z);let last=[x,z],look=0;const aim=()=>{if(heal){if(foe&&foe.alive&&k.t==='area')return[foe.cx,foe.cz];return last;}if(G.time-look<.08)return last;look=G.time;if(k.t==='area'&&foe&&foe.alive&&A.dist(foe,u)<=k.r)return last=[foe.cx,foe.cz];const n=still();if(n)last=[n[1],n[2]];return last;};
+    this.go(job,[...this.pick(u),this.btn(f,()=>{B.aim=id;this.from=this.onE(f);this.e.classList.add('down');}),{at:()=>this.onC(...aim())(),cur:aim,then:()=>{look=0;const c=aim(),ok=heal||!!still();this.drop1();this.click();if(ok)A.cast(u,id,...c);else this.again(u);}}]);}
 }
