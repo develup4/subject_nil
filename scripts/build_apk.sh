@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# V4 웹 빌드를 그대로 담은 안드로이드 앱(APK)을 만듭니다. 설치한 앱은 켤 때 사이트에서 바뀐 파일만 받아 다음에 켤 때 씁니다.
+# V4 웹 빌드를 그대로 담은 안드로이드 앱(APK)을 만듭니다. 설치한 앱은 켜져 있는 동안 사이트에서 바뀐 파일만 받고, 타이틀에서 바로 바꾸거나 다음에 켤 때 씁니다.
 # 그래서 게임을 고쳤을 때는 deploy_web.sh만 하면 되고, 앱 껍데기(android/)를 고쳤을 때만 다시 만들면 됩니다.
 #   bash scripts/build_apk.sh [결과 파일]
 # 필요한 도구(우분투): apt-get install aapt apksigner zipalign libandroid-23-java dalvik-exchange default-jdk-headless
