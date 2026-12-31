@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import {buildRig,lightU,CAST,MONS} from './chars.js';
 export {THREE};
-export const G={time:0,speed:1,actors:new Set(),tasks:[],updaters:new Set(),quality:1,shake:0,hitstop:0,skip:false};
+export const G={time:0,speed:1,pace:1,actors:new Set(),tasks:[],updaters:new Set(),quality:1,shake:0,hitstop:0,skip:false};
 export const rnd=(a=1,b)=>b===undefined?Math.random()*a:a+Math.random()*(b-a);
 export const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>t*t*(3-2*t);
 export let renderer,scene,camera;let W=1,H=1,rt={},quad,qs,qc,M={};
@@ -63,7 +63,7 @@ export function wait(s){return new Promise(r=>G.tasks.push({t:s,r}));}
 export function tween(d,f,e=smooth){return new Promise(r=>{if(d<=0){f(1);r();return;}G.tasks.push({t:d,d,f,e,r});});}
 export function to(o,p,d,e){const s={},id={};for(const k in p){s[k]=o[k];(o._tw||(Object.defineProperty(o,'_tw',{value:{}}),o._tw))[k]=id;}return tween(d,t=>{for(const k in p)if(o._tw[k]===id)o[k]=lerp(s[k],p[k],t);},e);}
 export const hold=(o,...k)=>{if(o._tw)for(const q of k)o._tw[q]=0;};
-export function update(dt){dt*=G.speed;G.time+=dt;if(G.hitstop>0){G.hitstop-=dt;updTasks(dt);return;}updTasks(G.skip?1e3:dt);G.shake=Math.max(0,G.shake-dt*2.6*Math.max(.4,G.shake));for(const u of[...G.updaters])u(dt);for(const a of[...G.actors])a.update(dt);updFx(dt);}
+export function update(dt){dt*=G.speed*G.pace;G.time+=dt;if(G.hitstop>0){G.hitstop-=dt;updTasks(dt);return;}updTasks(G.skip?1e3:dt);G.shake=Math.max(0,G.shake-dt*2.6*Math.max(.4,G.shake));for(const u of[...G.updaters])u(dt);for(const a of[...G.actors])a.update(dt);updFx(dt);}
 function updTasks(dt){const T=G.tasks;G.tasks=[];const K=[];for(const k of T){k.t-=dt;if(k.f)k.f(k.e(clamp(1-k.t/k.d,0,1)));if(k.t<=0)k.r();else K.push(k);}G.tasks=K.concat(G.tasks);}
 // ===== actors ===========================================================
 const PI=Math.PI;

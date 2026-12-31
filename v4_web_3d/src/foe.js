@@ -34,7 +34,7 @@ export class Foes{
     for(const q of this.us())if(q.tp>430&&(q.cx===c[0]||q.cz===c[1])){const e=Math.abs(q.cx-c[0])+Math.abs(q.cz-c[1]);if(e>1&&e<5&&q.d.sk.some(k=>{const S=this.A.SK[k];return(S.t==='dir'||S.t==='line')&&q.mp>=S.mp;}))s-=.55*iq;}
     return s;}
   move(u,t,turn){let b=null,bs=-1e9,cur=0;for(const[k,d]of this.A.bfs(u,null,u.back>this.B.st.t?5:4)){const c=k.split(',').map(Number),s=this.score(u,c,d,t,turn)+(d?rnd(0,.35):.55);if(!d)cur=s;if(s>bs){bs=s;b=c;}}
-    if(!b||b[0]===u.cx&&b[1]===u.cz||bs<cur+.35)return false;const p=this.A.bfs(u,(x,z)=>x===b[0]&&z===b[1]);if(!p||!p.length)return false;u.path=p.slice(0,3);u.goal=u.path[u.path.length-1];u.tp-=60*u.path.length;return true;}
+    if(!b||b[0]===u.cx&&b[1]===u.cz||bs<cur+.35)return false;const p=this.A.bfs(u,(x,z)=>x===b[0]&&z===b[1]);if(!p||!p.length)return false;u.path=p.slice(0,3);u.goal=u.path[u.path.length-1];u.tp-=80*u.path.length;return true;}
   // ---- the moment to strike
   swing(u,t,c,r,mul){u.till=this.B.st.t+r+.25;u.tp-=900;this.A.melee(u,t,mul,r,c);}
   strike(u,t){const B=this.B,A=this.A,d=A.dist(u,t),ai=u.d.ai,here=[t.cx,t.cz],hot=this.under(t);

@@ -31,14 +31,10 @@
 | sad | The Sadness | Leidian (Ins. Mine) | |
 | fair | Songs from Flourish Town | Leidian (Ins. Mine) | |
 | dream, forest | In The Dream, Lights of Forest | Rubie (Ins. Mine) | |
-| ice, night | Fairy of Ice, Lonely Hearts | M2U (Ins. Mine) | |
+| ice | Fairy of Ice | M2U (Ins. Mine) | |
 | happy | Happy | Team 1 | |
-| field | Traveller's Adventure | Mr^Lee (Ins. Mine) | |
 | cave | Ice Cave | KOS (Ins. Mine) | |
 | battle2 | Battle Theme | Shafkin | |
-| rush | Challenge Theme | Team 1 | |
-| agony, karma | Endless agony, karma | blitz (Team 3) | |
-| march | Challenge (RPG Maker RTP) | 안지환 | |
 | memory, dread | Sadness Theme (sunbi), Tension Theme | Team 3 | |
 
 ## 만들기
