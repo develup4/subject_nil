@@ -9,6 +9,7 @@ import android.os.Bundle;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -24,13 +25,49 @@ import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Shows the same web build that is on the site. A whole version is inside the app, so it opens with no connection; newer files come from the site and are used from the next start. */
+/** Shows the same web build that is on the site. A whole version is inside the app, so it opens with no connection; newer files come from the site while it runs, the title shows how far that is, and they are used from the next start or as soon as the player asks. */
 public class MainActivity extends Activity {
     // a made-up https address: files opened from it may be fetched and played, which file:// does not allow
     private static final String HOST = "game.subjectnil.invalid";
     private static final String SITE = "https://develup4.github.io/subject_nil/";
     private WebView web;
-    private Store store;
+    private volatile Store store;
+    // what the page may ask: check | get | ready | latest | error, and how many hundredths are here
+    private volatile String state = "check";
+    private volatile int percent = 0;
+    private volatile boolean busy = false;
+    private long checked = 0;
+
+    /** the only things the page can do outside itself */
+    private final class Bridge {
+        @JavascriptInterface public String state() { return state + " " + percent; }
+        @JavascriptInterface public void retry() { runOnUiThread(new Runnable() { @Override public void run() { if (!state.equals("ready")) check(); } }); }
+        @JavascriptInterface public void restart() { runOnUiThread(new Runnable() { @Override public void run() { if (state.equals("ready") && !busy) { open(); state = "latest"; web.loadUrl("https://" + HOST + "/index.html"); } } }); }
+    }
+
+    private void open() {
+        try {
+            store = new Store(new File(getFilesDir(), "www"), new Store.Bundled() {
+                @Override public InputStream open(String p) throws IOException { return getAssets().open("www/" + p); }
+            });
+        } catch (IOException e) { store = null; }
+    }
+
+    private void check() {
+        final Store s = store;
+        if (s == null || busy) return;
+        busy = true; state = "check"; percent = 0; checked = System.currentTimeMillis();
+        Thread t = new Thread() { @Override public void run() {
+            String end;
+            try {
+                end = s.update(SITE, new Store.Progress() {
+                    @Override public void at(long got, long all) { percent = all <= 0 ? 0 : (int) Math.min(99, got * 100 / all); state = "get"; }
+                }) ? "ready" : "latest";
+            } catch (Exception e) { end = state.equals("get") ? "error" : "offline"; }
+            busy = false; state = end;
+        } };
+        t.setPriority(Thread.MIN_PRIORITY); t.start();
+    }
 
     private static String type(String p) {
         return p.endsWith(".html") ? "text/html" : p.endsWith(".mp3") ? "audio/mpeg" : "application/octet-stream";
@@ -91,11 +128,7 @@ public class MainActivity extends Activity {
                 getWindow().setAttributes(p);
             } catch (Exception ignored) { }
         }
-        try {
-            store = new Store(new File(getFilesDir(), "www"), new Store.Bundled() {
-                @Override public InputStream open(String p) throws IOException { return getAssets().open("www/" + p); }
-            });
-        } catch (IOException e) { store = null; }
+        open();
         web = new WebView(this);
         web.setBackgroundColor(Color.BLACK);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -113,12 +146,10 @@ public class MainActivity extends Activity {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest q) { return serve(q); }
         });
         setContentView(web, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        web.addJavascriptInterface(new Bridge(), "NilApp");
         web.loadUrl("https://" + HOST + "/index.html");
         immersive();
-        if (store != null) {
-            Thread t = new Thread() { @Override public void run() { try { store.update(SITE); } catch (Exception ignored) { } } };
-            t.setPriority(Thread.MIN_PRIORITY); t.start();
-        }
+        check();
     }
 
     private void immersive() {
@@ -130,7 +161,7 @@ public class MainActivity extends Activity {
 
     @Override public void onWindowFocusChanged(boolean f) { super.onWindowFocusChanged(f); if (f) immersive(); }
     @Override protected void onPause() { super.onPause(); web.onPause(); web.pauseTimers(); }
-    @Override protected void onResume() { super.onResume(); web.resumeTimers(); web.onResume(); immersive(); }
+    @Override protected void onResume() { super.onResume(); web.resumeTimers(); web.onResume(); immersive(); if (checked > 0 && !state.equals("ready") && System.currentTimeMillis() - checked > 600000L) check(); }
     @Override protected void onDestroy() { web.destroy(); super.onDestroy(); }
 
     // the game closes what is open, or opens its menu; only the title lets go

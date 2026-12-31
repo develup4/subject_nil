@@ -12,6 +12,8 @@ import java.util.*;
  * connection never leaves half a game. No Android classes, so it can be tried on a computer.
  */
 final class Store {
+    /** told how much of a newer version is here; not called when there is nothing newer */
+    interface Progress { void at(long got, long all); }
     interface Bundled { InputStream open(String path) throws IOException; }
 
     /** files.txt: the version number on the first line, then "sha256 size path" for each file */
@@ -54,23 +56,29 @@ final class Store {
         return true;
     }
 
+    /** files of a version that is still on its way are kept for a week, so closing the app does not start the download over */
     private void sweep(Manifest m) {
+        long old = System.currentTimeMillis() - 7L * 86400000L;
         File[] l = dir.listFiles(); if (l == null) return;
-        for (File f : l) if (f.getName().endsWith(".part") || f.getName().length() == 64 && !m.sha.containsValue(f.getName())) f.delete();
+        for (File f : l) if (f.getName().endsWith(".part") || f.getName().length() == 64 && !m.sha.containsValue(f.getName()) && f.lastModified() < old) f.delete();
     }
 
     /** Fetches a newer version for the next start. Returns true when one is ready. */
-    boolean update(String base) throws Exception {
+    boolean update(String base, Progress seen) throws Exception {
         Manifest m = new Manifest(text(get(base + "files.txt"), 1 << 20));
         if (m.code <= cur.code) return false;
+        long all = 0, got = 0;
+        for (Map.Entry<String, String> e : m.sha.entrySet()) if (!e.getValue().equals(own.sha.get(e.getKey()))) { long z = m.size.get(e.getKey()); all += z; if (new File(dir, e.getValue()).length() == z) got += z; }
+        seen.at(got, all);
         for (Map.Entry<String, String> e : m.sha.entrySet()) {
             String p = e.getKey(), s = e.getValue(); File to = new File(dir, s);
             if (s.equals(own.sha.get(p)) || to.length() == m.size.get(p)) continue;
             File part = new File(dir, s + ".part"); MessageDigest d = MessageDigest.getInstance("SHA-256"); long n = 0, max = m.size.get(p);
             InputStream in = get(base + p + "?v=" + s.substring(0, 8));
-            try { OutputStream out = new FileOutputStream(part); try { byte[] b = new byte[65536]; int k; while ((k = in.read(b)) > 0 && (n += k) <= max) { out.write(b, 0, k); d.update(b, 0, k); } } finally { out.close(); } } finally { in.close(); }
+            try { OutputStream out = new FileOutputStream(part); try { byte[] b = new byte[65536]; int k; while ((k = in.read(b)) > 0 && (n += k) <= max) { out.write(b, 0, k); d.update(b, 0, k); seen.at(got + n, all); } } finally { out.close(); } } finally { in.close(); }
             StringBuilder h = new StringBuilder(); for (byte x : d.digest()) h.append(String.format("%02x", x));
             if (n != max || !h.toString().equals(s) || !part.renameTo(to)) { part.delete(); throw new IOException("does not match: " + p); }
+            got += max;
         }
         File t = new File(dir, "files.part"); OutputStream o = new FileOutputStream(t); try { o.write(m.text.getBytes("UTF-8")); } finally { o.close(); }
         return t.renameTo(new File(dir, "files.txt"));
