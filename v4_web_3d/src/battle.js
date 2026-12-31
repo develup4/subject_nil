@@ -51,7 +51,7 @@ class Unit{
     this.el=UI.bar(this);}
   get x(){return this.a.x;}get z(){return this.a.z;}get alive(){return this.hp>0;}
 }
-const blockedCell=(x,z)=>x<0||z<0||x>=map.w||z>=map.h||B.blk.has(x+','+z);
+const blockedCell=(x,z)=>!B||x<0||z<0||x>=map.w||z>=map.h||B.blk.has(x+','+z);
 const occ=(x,z,me)=>B.u.find(u=>u.alive&&u!==me&&u.cx===x&&u.cz===z);
 const dist=(a,b)=>Math.abs(a.cx-b.cx)+Math.abs(a.cz-b.cz);
 const D4=[[1,0],[-1,0],[0,1],[0,-1]];
@@ -242,7 +242,7 @@ function evade(u){const here=[u.cx,u.cz];if(u.path.length?!hot(u.path[u.path.len
   if(range(u)>0){const ds=bfs(u,null,Math.min(3,range(u)));let b=null,bs=1e9;const t=nearest(u);for(const[k,d]of ds){if(!d)continue;const c=k.split(',').map(Number);if(hot(c,u))continue;const v=d*3+(t?Math.abs(Math.abs(c[0]-t.cx)+Math.abs(c[1]-t.cz)-(u.d.sk.includes('aid')?4:1))*.4:0)+Math.random();if(v<bs){bs=v;b=c;}}if(b){u.order=null;moveTo(u,...b);return true;}}
   if(u.tp>COST.def&&u.def<=0){guard(u);return true;}return false;}
 // every usable skill gets a value for this very moment; the best one wins, and the one just used is worth less
-function think(u,bar=.62,only){const us=B.u.filter(q=>q.alive&&!q.team),en=foes(u),boss=en.some(q=>q.d.boss);let best=null,bv=bar;const put=(v,id,x,z)=>{v*=rnd(.8,1.2)*(u.last===id?.55:1)/(1+.35*(u.worn&&u.worn[id]||0));if(v>bv){bv=v;best=[id,x,z,v];}};const wt=q=>(q.d.boss?1.45:q.mark?1.6:1)*(q.hp<q.max*.25?.8:1);
+function think(u,bar=.62,only){const us=B.u.filter(q=>q.alive&&!q.team),en=foes(u),boss=en.some(q=>q.d.boss);let best=null,bv=bar;const put=(v,id,x,z)=>{v*=rnd(.8,1.2)*(u.last===id?.55:1)/(1+.35*(u.worn&&u.worn[id]||0));if(v>bv){bv=v;best=[id,x,z,v];}};const wt=q=>(q.d.boss?1.45:q.mark?1.6:1)*(q.hp<q.max*.25?.8:1),stay=q=>wt(q)*(B.hand&&q.path&&q.path.length?.55:1);
   for(const id of u.d.sk){const k=SK[id];if(u.tp<k.tp||u.mp<k.mp||only&&!only(id))continue;const low=us.filter(q=>q.hp<q.max*.55).length;
     if(k.u){if(!only&&B.st.t-(B.ultT??-99)<9)continue;if(id==='u_rena'){const dn=B.u.filter(q=>!q.team&&!q.alive).length,cr=us.filter(q=>q.hp<q.max*.35).length;if(dn||cr>1)put(6,id,0,0);continue;}
       if(k.t==='self'){const n=en.reduce((a,q)=>a+wt(q),0);if(boss||en.length>2)put(1.9+n*.5,id,0,0);}else for(const q of en){if(dist(q,u)>k.r)continue;const n=en.filter(w=>Math.abs(w.cx-q.cx)<2&&Math.abs(w.cz-q.cz)<2).reduce((a,w)=>a+wt(w),0);if(q.d.boss||n>1.9||only&&n>.9)put(2+n*.7,id,q.cx,q.cz);}continue;}
@@ -255,12 +255,14 @@ function think(u,bar=.62,only){const us=B.u.filter(q=>q.alive&&!q.team),en=foes(
     else if(id==='smoke'){if(B.dz.filter(z=>z.src.team&&z.t<.6&&us.some(q=>z.cells.some(c=>inCell(q,c)))).length&&low)put(1.5,id,0,0);}
     else if(id==='shadow'){for(const q of en)if(dist(q,u)<=k.r+1)put(1.15*wt(q)+(q.d.ai==='caster'||q.d.ai==='bomb'?.35:0),id,q.cx,q.cz);}
     else{const pw=k.g?k.g.mul*(k.g.n||1):{dash:1.75,spin:1.5,wind:1.5,fire:1.9,pierce:1.7,leap:1.6,bolt:1.65,ice:1.35,quake:1.8}[id]||1.4,val=n=>pw*n*.62*(k.g&&k.g.st?1.12:1);
-      if(k.t==='self'){const n=en.filter(q=>k.g&&k.g.cross?(q.cx===u.cx||q.cz===u.cz)&&dist(q,u)<=k.g.cross:Math.hypot(q.cx-u.cx,q.cz-u.cz)<2.1).reduce((a,q)=>a+wt(q),0);if(n)put(val(n),id,0,0);}
+      if(k.t==='self'){const n=en.filter(q=>k.g&&k.g.cross?(q.cx===u.cx||q.cz===u.cz)&&dist(q,u)<=k.g.cross:Math.hypot(q.cx-u.cx,q.cz-u.cz)<2.1).reduce((a,q)=>a+stay(q),0);if(n)put(val(n),id,0,0);}
       else if(k.t==='area'){for(const q of en){if(dist(q,u)>k.r)continue;const n=en.filter(w=>id==='leap'?Math.abs(w.cx-q.cx)+Math.abs(w.cz-q.cz)<2:Math.abs(w.cx-q.cx)<2&&Math.abs(w.cz-q.cz)<2).reduce((a,w)=>a+wt(w),0);put(val(n),id,q.cx,q.cz);}}
-      else for(const v of D4){let n=0;for(const q of en){const a=(q.cx-u.cx)*v[0]+(q.cz-u.cz)*v[1],b=Math.abs((q.cx-u.cx)*v[1])+Math.abs((q.cz-u.cz)*v[0]);if(b===0&&a>0&&a<=k.r)n+=wt(q);}if(n&&id==='dash'){const e=[u.cx+v[0]*k.r,u.cz+v[1]*k.r];if(hot(e,u))n*=.3;}if(n)put(val(n),id,u.cx+v[0],u.cz+v[1]);}}}
+      else for(const v of D4){let n=0;for(const q of en){const a=(q.cx-u.cx)*v[0]+(q.cz-u.cz)*v[1],b=Math.abs((q.cx-u.cx)*v[1])+Math.abs((q.cz-u.cz)*v[0]);if(b===0&&a>0&&a<=k.r)n+=stay(q);}if(n&&id==='dash'){const e=[u.cx+v[0]*k.r,u.cz+v[1]*k.r];if(hot(e,u))n*=.3;}if(n)put(val(n),id,u.cx+v[0],u.cz+v[1]);}}}
   return best;}
 function allyAI(u){ // unattended companions, auto mode, and berserk
-  if(u.rageT<=0||!u.rageT)if(solo()){const t=nearest(u);if(B.auto){if(t&&dist(u,t)<=1&&u.tp>930&&!u.resting&&!(B.hand&&B.hand.saver===u))attack(u,t);return;}if(t&&dist(u,t)<=1&&u.tp>=COST.atk)attack(u,t);else if(t&&!u.path.length&&dist(u,t)<=3&&u.tp>420&&u!==B.sel&&!hot([u.cx,u.cz],u)&&G.time-(u.man||-9)>3){const p=bfs(u,(x,z)=>Math.abs(x-t.cx)+Math.abs(z-t.cz)<=1);if(p&&p.length&&!hot(p[0],u))u.path=p.slice(0,2);}return;}
+  if(u.rageT<=0||!u.rageT)if(solo()){const t=nearest(u);if(B.auto){const h=B.hand;if(!t||u.resting||h&&(h.saver===u||h.job&&h.job.u===u))return;if(u.tp<940){u.fullT=0;return;}
+    // a full gauge does not wait for the hand: whatever fits this moment, or the nearest one a walk and a blow away
+    if(!(u.fullT>0)){u.fullT=G.time;return;}if(G.time-u.fullT<.5||evade(u))return;const k=think(u,.62,q=>!SK[q].u);if(k){u.fullT=0;u.last=k[0];skill(u,...k);return;}if(dist(u,t)<=1){u.fullT=0;attack(u,t);return;}if(u.d.sk.some(id=>['aid','bolt','fire'].includes(id)))return;const p=bfs(u,(x,z)=>Math.abs(x-t.cx)+Math.abs(z-t.cz)<=1);if(p&&p.length*COST.step+COST.atk<=u.tp){u.fullT=0;u.order=t;u.oh=1;u.path=p;}return;}if(t&&dist(u,t)<=1&&u.tp>=COST.atk)attack(u,t);else if(t&&!u.path.length&&dist(u,t)<=3&&u.tp>420&&u!==B.sel&&!hot([u.cx,u.cz],u)&&G.time-(u.man||-9)>3){const p=bfs(u,(x,z)=>Math.abs(x-t.cx)+Math.abs(z-t.cz)<=1);if(p&&p.length&&!hot(p[0],u))u.path=p.slice(0,2);}return;}
   const r=u.rageT>0;if(!r&&evade(u))return;if(!r&&u.hp<u.max*.3&&u.tp>COST.rest&&!foes(u).some(q=>dist(q,u)<4)&&B.pj.length===0){rest(u);return;}
   if(0&&u.k==='syu'&&u.hp<u.max*.32&&B.mint>0&&!(u.mintT>B.st.t-6)){u.mintT=B.st.t;mint(u);UI.cmd&&UI.mode==='main'&&UI.cmd();}
   if(u.path.length)return;const t=nearest(u);if(!t)return;
