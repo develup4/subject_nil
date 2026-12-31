@@ -5,7 +5,7 @@ Object.assign(g,{innerWidth:64,innerHeight:64,devicePixelRatio:1,addEventListene
 const tmp='/tmp/gibake_'+process.pid;fs.writeFileSync(tmp+'.js',`export {THREE,initEngine,G} from '${ROOT}/src/engine.js';export {initWorld,loadMap} from '${ROOT}/src/world.js';export {giKey} from '${ROOT}/src/gi.js';export {MeshBVH} from 'three-mesh-bvh';`);
 require('esbuild').buildSync({entryPoints:[tmp+'.js'],bundle:true,format:'cjs',platform:'node',outfile:tmp+'.cjs',nodePaths:[ROOT+'/node_modules',...(process.env.NODE_PATH||'').split(':')],logLevel:'error'});const E=require(tmp+'.cjs'),T=E.THREE,V=T.Vector3,PI=Math.PI;
 E.G.quality=2;E.initEngine(S.canvas(64,64));E.initWorld();
-const INDOOR=['house','cabin','hold','lodge','lab','cell'],N=+(process.env.RAYS||384),BOUNCE=4;
+const INDOOR=['house','cabin','hold','lodge','lab','cell','mill'],N=+(process.env.RAYS||384),BOUNCE=4;
 const dirs=[];for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=i*2.399963;dirs.push([Math.cos(a)*r,y,Math.sin(a)*r]);}
 function gather(root){const P=[],C=[],K=[];root.updateMatrixWorld(true);const v=new V(),c=new T.Color(),ic=new T.Color(),m4=new T.Matrix4();
  // K: 0 matt, 1 glowing, 2 seen from both sides, 3 leaves (half let through)

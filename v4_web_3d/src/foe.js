@@ -68,7 +68,12 @@ export class Foes{
     A.wait(.45).then(()=>{u.a.visible=true;if(B.over||!u.alive)return;u.a.x=x;u.a.z=z;puff();u.a.face(t);if(!t.alive)return;this.say(u,'등 뒤');A.melee(u,t,1.15,.72);u.back=B.st.t+2.6;});return true;}
   near(q){return this.us().filter(w=>w!==q&&Math.abs(w.cx-q.cx)<2&&Math.abs(w.cz-q.cz)<2).length;}
   // ---- one enemy's turn to think
-  step(u,dt,still){if(!still||u.busy>0||u.stun>0)return;u.thk=(u.thk??rnd(.1,.5))-dt;if(u.thk>0)return;u.thk=.16+rnd(0,.14)+(1-this.iq)*.4;const B=this.B,t=this.target(u);if(!t)return;u.goal=null;
+  // sent to break something rather than somebody. They turn on whoever hits them or steps in their way
+  smash(u){const B=this.B,n=B.st.t;if(u.d.boss||u.brk===undefined&&(this.nb=(this.nb||0)+1,u.brk=this.nb%3!==0)||!u.brk||B.tauntT>0||n-(u.hitT??-9)<2.6)return false;const l=B.stones.filter(q=>q.hp>0);if(!l.length)return false;if(this.us().some(q=>this.A.dist(q,u)<=1)&&u.tp<760)return false;
+    if(!u.st||u.st.hp<=0){const c=q=>Math.abs(q.cx-u.cx)+Math.abs(q.cz-u.cz)+3*B.u.filter(w=>w!==u&&w.alive&&w.st===q).length;u.st=l.slice().sort((a,b)=>c(a)-c(b))[0];}const t=u.st;if(Math.abs(t.cx-u.cx)+Math.abs(t.cz-u.cz)>1){if(u.tp<130)return true;const p=this.A.bfs(u,(x,z)=>Math.abs(x-t.cx)+Math.abs(z-t.cz)<=1);if(!p)return false;u.tp-=130;u.path=p.slice(0,3);return true;}
+    u.a.face(t);if(u.tp<760)return true;u.tp-=760;u.busy=1.1;u.a.play('windup',.8);UI.pop(u,'묘비를 노린다','warn');ring(t.x,t.z,{c:[4,.8,.4],s:2.2,d:.8});this.A.wait(.8).then(()=>{if(B.over||!u.alive||u.stun>0||t.hp<=0)return;u.a.play('strike',.4);t.hp--;sfx('guard');G.shake=Math.max(G.shake,.3);burst(t.x,.6,t.z,12,{r:1,gg:1,b:.9,v:3,g:7,k:1,s:.07});if(t.g){t.g.position.x=.05;setTimeout(()=>t.g.position.x=0,90);}
+      if(t.hp===4)UI.pop(t,'금이 갔다','warn');if(t.hp<=0){sfx('boom');G.shake=.8;if(t.g)t.g.rotation.x=-1.25;burst(t.x,.5,t.z,30,{r:1.2,gg:1.2,b:1.1,v:4,g:7,k:1,s:.12});UI.toast('묘비가 쓰러졌습니다','');B.refresh();}});return true;}
+  step(u,dt,still){if(!still||u.busy>0||u.stun>0)return;if(this.B.stones&&this.B.stones.length&&this.smash(u))return;u.thk=(u.thk??rnd(.1,.5))-dt;if(u.thk>0)return;u.thk=.16+rnd(0,.14)+(1-this.iq)*.4;const B=this.B,t=this.target(u);if(!t)return;u.goal=null;
     const open=t.resting>0||t.stun>0,turn=open||this.busy()<this.max();u.th=u.th||rnd(800,960);
     const chance=open&&this.roll()?.72:this.under(t)&&this.roll()?.7:1;if(u.tp>=u.th*chance&&turn&&!(u.back>B.st.t)&&this.strike(u,t)){if(open)this.st.punish++;u.th=rnd(800,960);u.tp=clamp(u.tp,0,1000);return;}
     if(u.tp>170&&!(u.hold>B.st.t)){if(this.move(u,t,turn&&u.tp>620)){const o=this.crew().filter(q=>q!==u&&q.tgt===t&&this.A.dist(q,t)<=2).length;if(o)this.st.flank++;return;}u.hold=B.st.t+.4;}

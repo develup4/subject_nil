@@ -162,3 +162,5 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;pointer-eve
 
 /* settings: larger words */
 .big #ui{font-size:clamp(15.5px,1.3vmin + 10.5px,23px)}.big #dt{font-size:clamp(21px,2.3vmin + 12.5px,30px)}.big #sub p{font-size:clamp(20px,3vmin + 11px,31px)}.big #dtool button{font-size:15px}.big .cb span,.big .cb.sk:not(.big) span{font-size:13.5px}.big .pc b{font-size:14px}
+
+#book.keep small{display:block;text-align:center;margin:0 0 .8em;font:400 15px Hah,serif;color:#6f5a3a}#book.keep button{display:block;width:100%;text-align:left;padding:14px 12px;border-top:1px solid rgba(90,64,30,.28);color:#2c2418;pointer-events:auto;animation:fa .8s both;transition:opacity 1s,filter 1s}#book.keep button b{display:block;font:400 clamp(16px,2.2vmin + 7px,20px)/1.6 Hah,serif;word-break:keep-all}#book.keep button span{display:block;margin-top:.35em;font:400 14px/1.5 Plex,sans-serif;color:#7a5c2c;word-break:keep-all}#book.keep[data-p] button:not(.pick){opacity:.06;filter:blur(3px)}.big #book.keep button span{font-size:17px}

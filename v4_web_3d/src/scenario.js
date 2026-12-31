@@ -5,7 +5,7 @@ import {sfx,playBgm} from './audio.js';
 import {UI} from './ui.js';
 import {battle} from './battle.js';
 import {freeze,lift,drop,shown} from './cutaway.js';
-export const flags={route:0};
+import {flags,mark} from './memory.js';export {flags};
 import {CH2} from './story.js';
 const PT={슈린츠:'syu',리엘:'riel',괴한:'thug',괴한들:'thug',일행:'thug','어린 슈린츠':'kid',아버지:'father',상인:'merchant',노인:'oldman',키시스:'kisis',파크:'park',마엘:'mael',클로드:'claude',프랭크:'frank',로만:'roman',필스:'fils',해적:'pirate',해적들:'pirate',레나:'rena',슈마르트:'shmar',벤:'ben',류미:'ryumi',트레일:'trail',여관주인:'woman2',우편배달부:'man1',선원:'frank',행인1:'man1',행인2:'woman1',마을사람1:'man2',마을사람2:'woman2'};
 const PIT={syu:.8,riel:1.15,thug:.55,kid:1.6,father:.6,merchant:.72,oldman:.66,kisis:1.5,park:.7,mael:.55,claude:1.25,frank:.6,roman:.62,fils:.74,pirate:.58,rena:1.4,shmar:.86,ben:.5,ryumi:1.05,trail:1.1};
@@ -164,7 +164,7 @@ async function s12(){ // S#12 시장, S#13 항구
 async function s14(){ // S#14~17
   await stage('plaza','day',{d:13,z:1.6,bgm:'town'});const o=A('노인','oldman',1,2.4,2),s=A('슈린츠','syu',-1,2.4,3);A('v','girl',-4.6,3.6,0);A('v2','man1',5,3.4,0);UI.place('르노 섬','마을 광장');await inn(1.2);
   await T(`노인|확실히 마을의 마물은 전멸했지만 숲 속에는 아직 일부 잔존 세력이 남아 있는 것 같네.\n노인|자네가 마을 청년들을 인솔해서 처리해 주었으면 하는데 자네 생각은 어떤가? 강요하지는 않겠지만, 그들과 합류하는 것이?`);
-  flags.route=await UI.choose(['합류한다','거절한다']);
+  mark('route',await UI.choose(['합류한다','거절한다']));
   if(flags.route===0)await T(`슈린츠|그쪽이 괜찮다면야 합류하도록 하겠습니다.\n노인|그럼 부탁하네...`);else await T(`슈린츠|아뇨... 전 혼자 다니는 것이 더 편합니다.\n노인|그럼 부탁하네...`);await away();
   const meet=async()=>{await T(`파크|슈린츠라 했나? 나는 파크라고 하네. 이들의 대표로 인사하도록 하지. 내 왼쪽의 녀석은 마엘, 오른쪽은 클로드라네.\n파크|아! 이 녀석은 자네와 동갑이라지? 어쨌든 잘 부탁하네.\n슈린츠|슈린츠입니다. 잘 부탁드립니다.\n마엘|내가 마엘이다.\n클로드|네가 슈린츠니? 만나서 반가워! 내 이름은 클로드. 나와 동갑이지? 잘 부탁해.\n클로드|마을에 젊은 사람이 많이 부족해서 3명밖에 오지 못했어. 네가 이해해 줬으면 해.\n파크|클로드의 말대로네. 대부분의 젊은이들은 부서진 건물들이나 가족들을 지키기 위해 마을에 남아 있고, 그중 전투에 능한 사람들을 몇몇 모아 보았지만 이 정도가 다지...\n클로드|그건 그렇고 슈린츠, 이제 우린 뭘 하면 되니?\n슈린츠|아무리 몬스터라고는 하지만 그들에게도 서열이란 것이 존재할 겁니다. 아마도, 우리가 해야 할 일은 그 우두머리를 찾아내어 제거하는 일이 되겠지요.\n마엘|과연......\n슈린츠|그 전에 팀을 나누도록 하겠습니다. 싸우다 보면 서로 위험한 경우가 생길 테니 항상 붙어 다니면서 보조할 사람을 두면서 가도록 하죠. 저는 클로드 씨와 함께하겠습니다.\n파크|그럼 나는 마엘과 함께하지.`);};
   const four=()=>{A('슈린츠','syu',-2.4,.6,3);A('파크','park',.6,.5,2,{});A('마엘','mael',2.3,-.6,2,{});A('클로드','claude',2,1.7,2);};
@@ -184,7 +184,7 @@ async function s18(){
   await T(`슈린츠|개인적인 일입니다.\n노인|...알겠네.\n클로드|헤에~ 만난 지 얼마 안 됐는데 벌써 헤어져야 하는 거니?\n슈린츠|노려지고 있으니까... 더 이상 지체할 수 없어.\n노인|이제 모두들 해산하도록 하게나. 모두들 피곤할 테니 말이야. 슈린츠 군도 떠날 준비를 해야겠지. 언제 떠날 텐가?\n슈린츠|내일 곧장 떠날 수 있겠습니까?\n클로드|엄청 빨리도 가네...\n노인|알겠네. 배는 내가 알아보겠네. 내일 아침에 선착장으로 나오게나.\n슈린츠|감사합니다.\n노인|이것이 나의 일일 테니까... 그럼 몸조심하게.\n슈린츠|......`);await away();
   await stage('house','indoorNight',{d:12,z:.8});playBgm(null);const s=A('슈린츠','syu',4.6,.8,3);UI.place('그날 밤','슈린츠의 집');await inn(1.2);await W(.6);sfx('knock');emo(s,'!');await W(.8);s.dir=0;await T(`슈린츠|누구십니까?\n클로드|나야, 클로드.`);await s.go([[4.1,2.4],[2,3.4]],2);s.dir=0;await W(.3);sfx('door');const c=A('클로드','claude',2,5.6,1);await T(`슈린츠|무슨 일이지?\n클로드|저기... 할 말이 있어서 들어가도 될까?`);c.go([[2,4.5]],1.6);await T(`슈린츠|......\n클로드|......? 안 되니?\n슈린츠|...이미 들어와 있잖아.\n클로드|헤헤~ 고마워.`);
   s.go([[.4,3.2],[-.6,2.2]],1.8).then(()=>s.gaze(c));await W(.7);await c.go([[2.8,3.5],[2.7,2.4],[1.2,2.1]],1.9);c.gaze(s);await W(.6);await T(`슈린츠|무슨 일이지?`);playBgm('memory');await T(`클로드|사실은......\n슈린츠|......?\n클로드|나도 따라가면 안 될까? 나를 동료로 받아주지 않을래?\n슈린츠|글쎄......`);
-  const k=await UI.choose(['받아들인다','거절한다']);const joke=()=>{playBgm('happy');c.emo='smile';c.jump(.4,.35);};
+  const k=mark('claude',await UI.choose(['받아들인다','거절한다']));const joke=()=>{playBgm('happy');c.emo='smile';c.jump(.4,.35);};
   if(k===0){await T(`슈린츠|좋다. 어차피 혼자 다니는 것보단 둘이 낫겠지. 받아들이도록 하지.`);joke();await T(`클로드|농담이야!\n슈린츠|뭐?\n클로드|뭐야? 정말 믿은 거야? 난 그냥 해본 소린데... 그게 아니라 네가 여행을 떠난다기에 이것저것 도움이 될 만한 걸 구해왔을 뿐이야.\n슈린츠|그런가... 고맙군.`);}
   else{await T(`슈린츠|거절한다. 내 일에 다른 사람은 끌어들이고 싶진 않으니까. 그리고 넌 마을을 지켜야 할 텐데?`);joke();await T(`클로드|아~ 농담이라고, 뭘 그렇게 심각하게 말하는 거야? 항상 진지해 보여서 장난 좀 쳐본 거래두? 하여간 재미없는 녀석이라니까. 그걸 믿었던 거야?\n슈린츠|......\n클로드|뭐야!? 정말 믿은 거야?\n클로드|난 그냥 해본 소린데... 그 말하려던 게 아니라 네가 떠난다길래 이것저것 도움이 될 만한 걸 구해왔을 뿐이야.\n슈린츠|그런가... 고맙군.`);}
   await UI.item('슈린츠, 여행 도구를 받았다!');await T(`클로드|그럼 다음에 보자구!\n슈린츠|잘 가라.`);await out(1.4);}
@@ -223,7 +223,7 @@ async function s25(){ // 선창, 필스
   await T(`필스|...하. 졌다. 베라.\n필스|......엘시. 아빠가... 좀 늦었지.`);sfx('swing');y.play('strike',.5);slash(-.05,1,.5,{s:2.6,c:[4,.6,.5]});G.shake=.4;await W(.2);y.stop();y.pose='stand';k.gaze(y);await W(.9);
   await T(`*슈린츠|검이 멈췄다. 내가 멈춘 것이 아니었다.\n*슈린츠|'아빠'라는 말이 머릿속 어딘가에 부딪혀 소리를 냈다. 빈 방에 돌을 던진 것처럼.`);
   sfx('heal');G.updaters.delete(sm);y.glow(0,0,0);to(post,{red:0},1);burst(y.x,1.2,y.z,16,{r:.5,gg:2.2,b:1.1,v:1.6,g:-1,k:4,s:.12,l:1.3});y.arm(false);emo(y,'민트','cyan');await W(1);
-  await T(`필스|......왜 멈췄지?`);const a=await UI.choose(['모르겠다고 답한다','대답하지 않는다']);
+  await T(`필스|......왜 멈췄지?`);const a=mark('fils',await UI.choose(['모르겠다고 답한다','대답하지 않는다']));
   await T(a===0?`슈린츠|모르겠습니다. 저도 묻고 싶군요.\n필스|하... 솔직한 꼬마군.`:`슈린츠|......\n필스|하... 대답도 안 해주는 꼬마한테 졌군.`);playBgm('memory');
   await T(`슈린츠|엘시가 누굽니까?\n필스|딸이다. 다섯 살이었지. 작년 겨울에... 수도 쪽에서 마물이 내려왔어.\n필스|이 리본은 그 애가 창에 묶어준 거다. '아빠 창은 너무 무섭게 생겼어' 하면서.\n슈린츠|......\n필스|보수의 반은 금화였고, 나머지 반은 이거였다.`);
   await UI.item('필스가 사탕을 꺼냈다.');
