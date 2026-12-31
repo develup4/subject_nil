@@ -58,7 +58,7 @@ export class Hand{
   // ---- everything else, in the order a careful player would think
   plan(){const B=this.B,A=this.A,us=this.crew(),en=this.foes(),hero=B.u[0];if(!us.length)return;const boss=en.find(q=>q.d.boss),t=B.st.t;
     if(this.saver&&(!this.saver.alive||t-this.saveT>7||this.saver.rageT>0))this.saver=null;
-    if(B.mint>0&&hero.alive&&(hero.rageT>0?(hero.hp<hero.max*.45||hero.rageT<4):hero.hp<hero.max*.4)){this.say(hero,hero.rageT>0?'폭주 진정':'민트');return this.go({k:'mint',u:hero},[this.btn(()=>UI.b&&UI.b.mt,()=>{A.mint(hero);UI.cmd();})]);}
+    if(B.mint>0&&hero.alive&&(hero.rageT>0?(hero.hp<hero.max*.45||hero.rageT<(B.u.filter(u=>u.alive&&u.team).length>2&&!B.u.some(u=>u.alive&&u.team&&u.d.boss)?4:10.5)):hero.hp<hero.max*.4)){this.say(hero,hero.rageT>0?'폭주 붙잡기':'민트');return this.go({k:'mint',u:hero},[this.btn(()=>UI.b&&UI.b.mt,()=>{A.mint(hero);UI.cmd();})]);}
     for(const u of us)if(u.fill&&(u.tp>780||u.fill<t||us.length<2&&u.tp>620)){u.fill=0;u.fresh=t+2.5;}
     const free=us.filter(u=>u.busy<=.05&&u.stun<=0&&!(u.rageT>0)&&!u.resting);
     // back to what was interrupted
