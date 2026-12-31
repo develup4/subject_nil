@@ -14,7 +14,7 @@ const A=(n,s,x,z,d=0,o={})=>{const a=new Actor(s,x,z,{dir:d,...o});a.name=n;C[n]
 const clear=()=>{for(const a of[...G.actors])a.remove();C={};fol=null;G.stage=false;clearFx();endShot(1);};
 // out: the end of a chapter, to black. away: to another place or a little later, by a dissolve. engage: into a fight
 const out=(t=.8)=>to(post,{fade:1},t),away=async()=>{freeze();},engage=async()=>{freeze('clash');},inn=async(t=.9)=>{await Promise.race([settled(),new Promise(r=>setTimeout(r,5000))]);if(shown()){post.fade=0;return lift(Math.min(t,.9));}return to(post,{fade:0},t);};
-const look=(x,z,d,t=1.2)=>{fol=null;if(wide){wide.x=x;wide.z=z;if(d)wide.dist=d;}return to(cam,{x,z,...(d?{dist:d}:{})},t);};
+const look=(x,z,d,t=1.2,yaw)=>{const o={x,z,...(d?{dist:d}:{}),...(yaw!==undefined?{yaw}:{})};fol=null;if(wide)Object.assign(wide,o);return to(cam,o,t);};
 const cine=v=>document.getElementById('ui').classList.toggle('cine',v);
 // ---- shots: dialogue cuts to the speaker's face, then eases back to the wide view
 let wide=null,back=0,last=null;

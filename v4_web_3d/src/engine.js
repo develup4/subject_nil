@@ -17,8 +17,8 @@ export function initEngine(cv){
   M.down=mk('uniform sampler2D t;uniform vec2 px;uniform float th;void main(){vec3 c=texture2D(t,v+px*vec2(-1,-1)).rgb+texture2D(t,v+px*vec2(1,-1)).rgb+texture2D(t,v+px*vec2(-1,1)).rgb+texture2D(t,v+px*vec2(1,1)).rgb;c=min(c*.25,vec3(10.));if(th>0.){float l=max(c.r,max(c.g,c.b));c*=smoothstep(th,th+.8,l);}gl_FragColor=vec4(c,1.);}',{t:null,px:v2(),th:0});
   M.up=mk('uniform sampler2D t,b;uniform vec2 px;void main(){vec3 c=texture2D(t,v).rgb*4.;c+=(texture2D(t,v+vec2(px.x,0.)).rgb+texture2D(t,v-vec2(px.x,0.)).rgb+texture2D(t,v+vec2(0.,px.y)).rgb+texture2D(t,v-vec2(0.,px.y)).rgb)*2.;c+=texture2D(t,v+px).rgb+texture2D(t,v-px).rgb+texture2D(t,v+px*vec2(1,-1)).rgb+texture2D(t,v+px*vec2(-1,1)).rgb;gl_FragColor=vec4(c/16.+texture2D(b,v).rgb,1.);}',{t:null,b:null,px:v2()});
   M.dof=mk(`uniform sampler2D t,d;uniform vec2 px;uniform float n,f,fo,ap;float z(vec2 u){float q=texture2D(d,u).r;return n*f/(f-q*(f-n));}void main(){float c0=clamp(abs(z(v)-fo)/fo*ap,0.,1.);vec3 s=texture2D(t,v).rgb;float w=1.;for(int i=1;i<22;i++){float a=float(i)*2.39996,r=sqrt(float(i)/22.);vec2 o=vec2(cos(a),sin(a))*r*px*11.;float zz=z(v+o);float c=clamp(abs(zz-fo)/fo*ap,0.,1.);float k=smoothstep(r-.25,r+.1,max(c,c0*step(zz,z(v)+.5)));s+=texture2D(t,v+o).rgb*k;w+=k;}gl_FragColor=vec4(s/w,c0);}`,{t:null,d:null,px:v2(),n:.3,f:260,fo:10,ap:1});
-  // where surfaces meet, less light gets in
-  M.ao=mk(`uniform sampler2D d;uniform vec2 px,tf;uniform float n,f;vec3 P(vec2 u){float z=n*f/(f-texture2D(d,u).r*(f-n));return vec3((u*2.-1.)*tf*z,-z);}
+  // where surfaces meet, less light gets in. This is drawn at half size, so its pixels fall on the corners of the depth picture: pick one side, or flat things come out striped
+  M.ao=mk(`uniform sampler2D d;uniform vec2 px,tf;uniform float n,f;vec3 P(vec2 u){u=(floor(u/px+.25)+.5)*px;float z=n*f/(f-texture2D(d,u).r*(f-n));return vec3((u*2.-1.)*tf*z,-z);}
   void main(){vec3 p=P(v);if(-p.z>70.){gl_FragColor=vec4(1.);return;}vec3 a=P(v+vec2(px.x,0.))-p,b=p-P(v-vec2(px.x,0.)),c=P(v+vec2(0.,px.y))-p,e=p-P(v-vec2(0.,px.y));vec3 N=normalize(cross(abs(a.z)<abs(b.z)?a:b,abs(c.z)<abs(e.z)?c:e));
    float ig=fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),o=0.;const float R=.55;float sr=min(R/(tf.y*-p.z)*.5,.16);for(int i=0;i<12;i++){float q=(float(i)+.5+ig*.6)/12.,g=float(i)*2.39996+ig*6.2832;vec2 k=vec2(cos(g)*tf.y/tf.x,sin(g))*sr*q;vec3 w=P(v+k)-p;float l=dot(w,w);o+=max(0.,dot(w,N)-.012*-p.z*.12)/(sqrt(l)+1e-4)*max(0.,1.-l/(R*R*1.6));}gl_FragColor=vec4(clamp(1.-o/12.*2.3,0.,1.));}`,{d:null,px:v2(),tf:v2(),n:.3,f:260});
   M.aob=mk('uniform sampler2D t;uniform vec2 px;void main(){float s=0.;for(int x=0;x<4;x++)for(int y=0;y<4;y++)s+=texture2D(t,v+(vec2(x,y)-1.5)*px).r;gl_FragColor=vec4(s/16.);}',{t:null,px:v2()});
@@ -77,6 +77,10 @@ const POSE={
  kneel:{_y:-.39,spine:[.32,0,0],head:[.28,0,0],armR:[-.5,0,-.25],foreR:[-.5,0,0],armL:[-.55,0,.2],foreL:[-1,0,-.3],legL:[-1.5,0,.12],shinL:[1.5,0,0],legR:[.1,0,-.08],shinR:[1.45,0,0]},
  crouch:{_y:-.39,spine:[.10,0,0],head:[-.02,0,0],armR:[-.95,0,.06],foreR:[-.55,0,.1],armL:[-.75,0,.10],foreL:[-1.0,0,-.3],legL:[-1.5,0,.12],shinL:[1.5,0,0],legR:[.1,0,-.08],shinR:[1.45,0,0]},
  sit:{_y:-.40,spine:[.06,0,0],head:[-.04,0,0],armR:[-.62,0,.02],foreR:[-.72,0,.22],armL:[-.62,0,-.02],foreL:[-.72,0,-.22],legL:[-1.42,0,.05],shinL:[1.28,0,0],legR:[-1.5,0,-.05],shinR:[1.5,0,0]},
+ // on something low, like a log: the feet out in front
+ low:{_y:-.40,spine:[.06,0,0],head:[-.04,0,0],armR:[-.62,0,.02],foreR:[-.72,0,.22],armL:[-.62,0,-.02],foreL:[-.72,0,-.22],legL:[-1.44,0,.05],shinL:[.62,0,0],footL:[.74,0,0],legR:[-1.52,0,-.05],shinR:[.74,0,0],footR:[.70,0,0]},
+ // on the edge of something high, like a bed: the knees lower than the hips
+ perch:{_y:-.17,spine:[.10,0,0],head:[-.02,0,0],armR:[-.56,0,.02],foreR:[-.66,0,.22],armL:[-.56,0,-.02],foreL:[-.66,0,-.22],legL:[-1.10,0,.05],shinL:[1.02,0,0],legR:[-1.16,0,-.05],shinR:[1.20,0,0]},
  down:{_y:-.4,spine:[.45,0,0],head:[.4,0,0],armR:[-.6,0,-.2],foreR:[-.3,0,0],armL:[-.6,0,.2],foreL:[-.3,0,0],legL:[-1.1,0,.1],shinL:[1.9,0,0],legR:[-1.0,0,-.1],shinR:[1.9,0,0]},
  dead:{_y:.1,_p:-1.5,spine:[-.05,0,.1],head:[0,.5,0],armR:[-.2,0,-1.0],armL:[.1,0,.6],foreL:[-.6,0,0],legL:[-.15,0,.14],shinL:[.35,0,0],legR:[.05,0,-.1]},
  victory:{spine:[-.06,0,0],head:[-.05,0,0],armR:[-2.6,0,-.25],foreR:[-.15,0,0],armL:[.1,0,.5],foreL:[-1.5,0,-.5],legL:[-.05,0,.09],legR:[.05,0,-.09]},
@@ -95,7 +99,7 @@ const POSE={
  dash:{_y:-.2,_p:.35,spine:[.4,-.3,0],head:[-.5,.2,0],armR:[.7,0,-.6],foreR:[-.2,0,0],armL:[-.6,0,.4],foreL:[-1.2,0,0],legL:[-1.3,0,.1],shinL:[1.2,0,0],legR:[.8,0,-.1],shinR:[.9,0,0]}
 };
 const ACT={atk0:[['a00',.0,.32],['a01',.42,.75],['ready',1]],atk1:[['a10',0,.32],['a11',.42,.75],['ready',1]],atk2:[['a20',0,.36],['a21',.46,.8],['ready',1]],wind:[['a00',.0,1]],windup:[['a20',.0,1]],strike:[['a21',0,.6],['ready',1]],strikeH:[['a01',0,.6],['ready',1]],hurt:[['hurt',0,.55],['ready',1]],cast:[['cast',0,1]],dash:[['dash',0,.7],['ready',1]],guard:[['guard',0,1]],smash:[['a20',0,.5],['a21',.62,1]],dig:[['dg0',0,.16],['dg1',.25,.41],['dg0',.5,.66],['dg1',.75,1]]};
-const GOWN=['riel','rena','trail'],LOWP=['sit','kneel','crouch','down'];
+const GOWN=['riel','rena','trail'],LOWP=['sit','low','perch','kneel','crouch','down'];
 const CLOTH=['skF','skB','skL','skR','cape','cape2','cape3','tail','tail2','scA','scB','scC'];
 const blobT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(10,14,34,.6)');g.addColorStop(.55,'rgba(10,14,34,.28)');g.addColorStop(1,'rgba(10,14,34,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);})();const blobG=new THREE.PlaneGeometry(1,1);blobG.rotateX(-PI/2);
 const _q=new THREE.Quaternion(),_e=new THREE.Euler();
@@ -120,7 +124,7 @@ export class Actor{
     this.blob.position.y=.035;this.blob.scale.set(this.mon?1.3*s:.95*s,1,this.mon?1.2*s:.8*s);this.blob.material.opacity=(1-r.u.uDis.value)*clamp(1-(this.y+this.hop)*.35,.2,1)*r.u.uFade.value;
     const f=r.u.uFlash.value;if(f.w>0)f.w=Math.max(0,f.w-dt*6);if(r.fs)this.faceUp(dt);if(r.post){r.line.visible=G.quality>0||cam.raw>0;const cd=Math.hypot(camera.position.x-wx,camera.position.y-1,camera.position.z-wz);const hold=(w,s)=>w&&w.visible&&w.parent===r.b[s]?1:0;const F=this.fst||(this.fst={L:0,R:0}),e=dt?1-Math.exp(-dt*12):1;const rn=this.wk*.5;F.R+=(Math.max(hold(r.w,'handR'),this.act?.8:rn)-F.R)*e;F.L+=(Math.max(hold(r.w2,'handL'),this.act&&this.armed?.6:rn)-F.L)*e;r.post(dt,{fist:F,flat:dead?0:1-this.wk*.75,far:cd>7.5,ey:this.st&&!dead?this.ey||0:0,ep:0,sim:r.g.visible&&cd<26,wind:wind.k,t:this.t});}}
   man(dt,dead,wk,run){const r=this.r,b=r.b,P=dead?POSE.dead:this.sample(),c=this.cur,t=this.t;const fast=this.act?24:9;const k=dt?1-Math.exp(-dt*fast):1;const base=POSE.stand;
-    const S=Math.sin(this.ph),Cc=Math.cos(this.ph),A=lerp(.52,.92,run)*wk;const act=!!this.act||['sit','kneel','crouch','down','cast','dead'].includes(this.pose);
+    const S=Math.sin(this.ph),Cc=Math.cos(this.ph),A=lerp(.52,.92,run)*wk;const act=!!this.act||['sit','low','perch','kneel','crouch','down','cast','dead'].includes(this.pose);
     const tn=this.st&&!dead&&!act?clamp(Math.abs(this.yv)/2.4,0,1)*(1-wk):0;if(tn>.02)this.tp=(this.tp||0)+dt*8.5;const tS=Math.sin(this.tp||0),tC=Math.cos(this.tp||0),hy=dead?0:this.hy,hp=dead?0:this.hp;
     for(const n in(r.pose||b)){if(CLOTH.includes(n)||n==='root')continue;const T=P[n]||(this.pose==='stand'||P===POSE.think||P===POSE.hips||P===POSE.point?base[n]:null)||Z;let x=T[0],y=T[1],z=T[2];
       if(wk>.01&&!dead){const L=n.endsWith('L')?1:-1;if(n==='legL'||n==='legR'){x=lerp(x,-S*L*A-.1*run,wk);z*=1-wk*.6;}else if(n==='shinL'||n==='shinR'){x=lerp(x,Math.max(0,Cc*L)*lerp(.75,1.45,run)+.12+run*.15,wk);}else if((n==='armL'||n==='armR')&&!this.act){const kk=this.armed&&n==='armR'?.35:1;x=lerp(x,S*L*A*.85*kk+(this.armed&&n==='armR'?.25:0),wk*.9);}else if((n==='foreL'||n==='foreR')&&!this.act)x=lerp(x,-.3-run*.85,wk*.9);else if(n==='spine'){x+=wk*lerp(.04,.2,run);y+=S*.12*wk;}else if(n==='hips')y-=S*.1*wk;else if(n==='head')y-=S*.02*wk;}
@@ -149,7 +153,7 @@ export class Actor{
   steer(dt,mv){let ty,head,at=null;const cd=[0,PI,-PI/2,PI/2][this._d];const to=a=>Math.atan2(a.x-this.x,a.z-this.z);if(this.gz&&!G.actors.has(this.gz))this.gz=null;const gz=this.gz&&this.t>=this.gt?this.gz:null;
     if(this.aim!==undefined){ty=head=this.aim;}
     else if(mv&&this.path){ty=this.free;head=this.nx;if(gz){head=to(gz);at=gz;}}
-    else if(gz){head=to(gz);at=gz;const d=wrap(head-this.yaw),still=!this.gb||['sit','kneel','crouch','down'].includes(this.pose);ty=still?this.yaw:Math.abs(d)>.5?head-Math.sign(d)*.3:this.yaw;}
+    else if(gz){head=to(gz);at=gz;const d=wrap(head-this.yaw),still=!this.gb||['sit','low','perch','kneel','crouch','down'].includes(this.pose);ty=still?this.yaw:Math.abs(d)>.5?head-Math.sign(d)*.3:this.yaw;}
     else if(this.free!==undefined)ty=head=this.free;
     else{if(this.tg===undefined&&dt>0)this.tg=this.pick();const g=this.tg;ty=cd;if(g&&G.actors.has(g)){const q=to(g);if(Math.abs(wrap(q-cd))<1.1&&Math.hypot(g.x-this.x,g.z-this.z)<8){ty=q;at=g;}}else if(this._d===0&&!this.mon)ty=clamp((cam.x-this.x)*.12,-.4,.4);head=ty;}
     if(this.fresh){if(dt>0){this.fresh=false;this.yaw=ty;this.yv=0;}else{this.yaw=cd;return;}}
