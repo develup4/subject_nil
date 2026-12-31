@@ -1,4 +1,5 @@
 // Skinned anime characters: loader, toon material, pose mapping and cloth / hair springs.
+import {gi} from './gi.js';
 import * as THREE from 'three';
 import {G} from './engine.js';
 const lib={},V3=THREE.Vector3,Q4=THREE.Quaternion,SKIN={};
@@ -41,7 +42,7 @@ vec3 wbend(vec3 N,vec3 V){vec3 sx=dFdx(V),sy=dFdy(V),a=cross(sy,N),b=cross(N,sx)
 `;
 let L=null,ramp;export function setup(l,r){L=l;ramp=r;}
 function mat(map,u,face){const m=new THREE.MeshToonMaterial({map,gradientMap:ramp,side:face?THREE.FrontSide:THREE.DoubleSide,transparent:!!face,alphaTest:face?.03:.45});
- m.onBeforeCompile=s=>{Object.assign(s.uniforms,u,{uRim:L.rim,uWear:wearU});s.vertexShader='attribute vec2 aFx;varying float vK;varying vec3 vMP,vRN;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvK=aFx.x;vMP=position;vRN=normal;');
+ m.onBeforeCompile=s=>{gi(s);Object.assign(s.uniforms,u,{uRim:L.rim,uWear:wearU});s.vertexShader='attribute vec2 aFx;varying float vK;varying vec3 vMP,vRN;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvK=aFx.x;vMP=position;vRN=normal;');
  s.fragmentShader='varying float vK;varying vec3 vMP;uniform vec4 uFlash;uniform vec3 uRim,uGlow;uniform float uDis,uFade;'+NZ+'\n'+s.fragmentShader.replace('void main() {',WEAR+'void main() {').replace('#include <map_fragment>','#include <map_fragment>\nwear(diffuseColor.rgb);').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(wF>0.)normal=wbend(normal,-vViewPosition);').replace('#include <opaque_fragment>',`
   if(uFade<1.&&h31(vec3(gl_FragCoord.xy,1.))>uFade)discard;
   vec3 nn=normalize(normal),vv=normalize(vViewPosition);float fr=1.-clamp(dot(nn,vv),0.,1.);float skin=step(.5,vK)*step(vK,1.5),hr=step(1.5,vK)*step(vK,2.5),ey=step(2.5,vK);

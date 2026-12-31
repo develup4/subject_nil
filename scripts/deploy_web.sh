@@ -18,6 +18,7 @@ trap 'git -C "$ROOT" worktree remove --force "$OUT/site"' EXIT
 cd "$OUT/site"
 mkdir -p a m 2d/a
 cp "$ROOT/v4_web_3d/dist/index.html" index.html
+cp "$ROOT/v4_web_3d/dist/files.txt" files.txt # 안드로이드 앱이 새 버전을 알아보는 목록
 cp "$ROOT"/v4_web_3d/dist/a/* a/
 cp "$ROOT"/v4_web_3d/dist/m/* m/
 cp "$ROOT/v5_web_2d/dist/index.html" 2d/index.html

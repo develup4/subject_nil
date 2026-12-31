@@ -1,4 +1,5 @@
 // Characters are modelled in code: lofted bodies on a small skeleton, one skinned mesh each.
+import {gi} from './gi.js';
 import * as THREE from 'three';import {rigOf,setup} from './model.js';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const clamp=(x,a,b)=>Math.min(b,Math.max(a,x)),lerp=(a,b,t)=>a+(b-a)*t;
@@ -124,7 +125,7 @@ function mush(B,m){const w=[['chest',1]];B.loft([{p:[0,.06,0],rx:.2,rz:.19},{p:[
 // ---------- shared materials
 const ramp=(()=>{const d=new Uint8Array([88,88,92,150,235,255,255,255]);const t=new THREE.DataTexture(d,8,1,THREE.RedFormat);t.minFilter=t.magFilter=THREE.LinearFilter;t.needsUpdate=true;return t;})();
 export const lightU={rim:{value:new THREE.Color(1,1,1)},line:{value:new THREE.Color(.05,.06,.12)},ink:{value:0}};
-function patch(m,u,key){m.onBeforeCompile=s=>{Object.assign(s.uniforms,u,{uRim:lightU.rim,uInk:lightU.ink});s.vertexShader='attribute vec2 aFx;varying vec2 vFx;varying vec3 vMP;uniform float uT,uWob;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFx=aFx;vMP=position;if(uWob>0.){float h=clamp(1.3-position.y,0.,1.3);transformed.x+=sin(uT*3.+position.y*6.)*.05*h*uWob;transformed.z+=cos(uT*2.4+position.y*5.+position.x*4.)*.05*h*uWob;}');
+function patch(m,u,key){m.onBeforeCompile=s=>{gi(s);Object.assign(s.uniforms,u,{uRim:lightU.rim,uInk:lightU.ink});s.vertexShader='attribute vec2 aFx;varying vec2 vFx;varying vec3 vMP;uniform float uT,uWob;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvFx=aFx;vMP=position;if(uWob>0.){float h=clamp(1.3-position.y,0.,1.3);transformed.x+=sin(uT*3.+position.y*6.)*.05*h*uWob;transformed.z+=cos(uT*2.4+position.y*5.+position.x*4.)*.05*h*uWob;}');
   s.fragmentShader='varying vec2 vFx;varying vec3 vMP;uniform vec4 uFlash;uniform vec3 uRim,uGlow;uniform float uDis,uInk,uFade;float h31(vec3 p){return fract(sin(dot(p,vec3(12.9,78.2,37.7)))*43758.5);}float n31(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
    if(uFade<1.&&h31(vec3(gl_FragCoord.xy,1.))>uFade)discard;
    vec3 nn=normalize(normal),vv=normalize(vViewPosition);float fr=1.-clamp(dot(nn,vv),0.,1.);
