@@ -151,3 +151,11 @@ button{font:inherit;color:inherit;background:none;border:0;padding:0;pointer-eve
 #art b{position:absolute;right:calc(1vw + min(17vh,106px));bottom:20%;font:700 min(7.6vh,44px)/1 Hah,serif;color:#fff;white-space:nowrap;text-shadow:0 0 16px rgb(var(--cc)),0 3px 6px rgba(2,6,24,.9)}#art b em{font:700 .42em/1 Hj,serif;margin-left:.4em;opacity:.9}
 @media(max-aspect-ratio:9/10){#art{top:calc(262px + var(--st));width:74vw;height:104px}#art b{font-size:36px;right:calc(1vw + 100px)}}
 @media(prefers-reduced-motion:reduce){#art *{animation-duration:.01s!important}}
+
+#over.v.win{place-content:end start;justify-items:start;padding:0 max(6vw,var(--sr,0px)) calc(8vh + var(--sb)) max(7vw,var(--sl,0px));background:linear-gradient(transparent 48%,rgba(4,7,20,.42) 68%,rgba(4,7,20,.8));animation:fa .7s;cursor:pointer}
+.note{display:grid;justify-items:start;text-shadow:0 1px 10px rgba(3,6,20,.85)}#over .note h2{min-width:0;padding:0;background:none;text-align:left;font:700 clamp(23px,5.4vmin,40px)/1.3 Hah,serif;color:#fff;text-shadow:0 1px 12px rgba(3,6,20,.8);animation:fa .8s .25s both}
+.note i{width:min(62vw,420px);height:1px;margin:.7em 0 .85em;background:linear-gradient(90deg,#fff,rgba(255,255,255,.55) 60%,transparent);transform-origin:left;animation:nl .9s .35s cubic-bezier(.2,.7,.2,1) both}@keyframes nl{from{transform:scaleX(0)}}
+#over .note p{text-align:left;color:#f2f5ff;font:400 clamp(15px,3.1vmin,20px)/1.8 Plex,sans-serif;animation:nw 1.3s .75s cubic-bezier(.3,.1,.3,1) both}@keyframes nw{from{clip-path:inset(-10% 100% -10% -2%)}to{clip-path:inset(-10% -2% -10% -2%)}}
+#over .note button{all:unset;cursor:pointer;margin-top:.8em;min-height:44px;display:flex;align-items:center;font:400 14px Plex,sans-serif;color:#c9d3ee;text-shadow:inherit;animation:fa .6s 1.5s both}#over .note button{position:relative}#over .note button:before,#over .note button:after{content:none;display:none}#over .note button:focus-visible{outline:1px solid rgba(255,255,255,.7);outline-offset:6px}
+@media(max-height:440px){.note i{margin:.45em 0 .5em}#over .note button{margin-top:.1em}#over.v.win{padding-bottom:calc(3vh + var(--sb))}}
+@media(prefers-reduced-motion:reduce){.note *{animation-duration:.01s!important;animation-delay:0s!important}}
