@@ -1,7 +1,7 @@
 import {settled} from './model.js';
 import {G,Actor,cam,post,to,hold,tween,wait as W,part,burst,light,ring,pillar,slash,trail,rnd,clearFx,camera,view,THREE,scene as scene3} from './engine.js';
 import {map,loadMap,cell} from './world.js';
-import {sfx,playBgm,leap} from './audio.js';
+import {sfx,playBgm} from './audio.js';
 import {UI} from './ui.js';
 import {battle} from './battle.js';
 import {freeze,lift,drop,shown} from './cutaway.js';
@@ -77,7 +77,7 @@ async function s1(){ // S#1 집
   playBgm('tension');r.pose='point';hold(cam,...KEYS);to(cam,tall?{x:-.15,y:.3,z:-.35,dist:21.5,pitch:.74,yaw:.76,fov:39}:{x:-.2,y:.8,z:-.5,dist:16,pitch:.52,yaw:.46,fov:34},3);await W(.7);r.pose='stand';W(2.4).then(()=>{if(!G.skip)to(cam,{yaw:tall?.68:.36,dist:tall?20.8:14.8},5);});
   const go=(a,t,p,v,f)=>W(t).then(()=>walk(a,p,v)).then(()=>{if(!G.skip)return f();}),thr=(n,d,f)=>(async()=>{for(let i=0;i<n&&!G.skip;i++){f(i);await W(d);}})();
   void [
-   go(g1,.1,[[4,3.4],[4.75,2.5]],1.7,async()=>{leap('tension',34.3);g1.dir=3;g1.pose='crouch';sfx('creak');if(lid)tween(.4,k=>lid.rotation.x=-1.35*k);await W(.3);dusty(6,.65,2.6,12);g1.play('dig',1.6);await thr(7,.2,i=>toss(5.8,.8,2.6,3.6+(i%4)*.5,3.3+rnd(-.5,.9),[0xe8e4da,0x8a3a42,0x6d8fb0,0xb08a5a,0x7c3038,0xe8e4da,0x4f8f7a][i],.42,.05,.34,'rustle'));g1.play('dig',1.6);}),
+   go(g1,.1,[[4,3.4],[4.75,2.5]],1.7,async()=>{g1.dir=3;g1.pose='crouch';sfx('creak');if(lid)tween(.4,k=>lid.rotation.x=-1.35*k);await W(.3);dusty(6,.65,2.6,12);g1.play('dig',1.6);await thr(7,.2,i=>toss(5.8,.8,2.6,3.6+(i%4)*.5,3.3+rnd(-.5,.9),[0xe8e4da,0x8a3a42,0x6d8fb0,0xb08a5a,0x7c3038,0xe8e4da,0x4f8f7a][i],.42,.05,.34,'rustle'));g1.play('dig',1.6);}),
    go(q0,.35,[[-.9,3],[-.5,1.75]],1.8,async()=>{q0.dir=1;q0.play('windup',.45);await W(.35);q0.play('strikeH',.5);await thr(4,.12,i=>toss(-.9+i*.45,.85,.2,-1.7+i*.7,2.2+rnd(-.2,.7),[0xe8e4da,0x3f64a8,0xc89a52,0x7c3038][i],.24,.08,.24,i%2?'smash':'clink'));await W(.5);q0.play('dig',1.3);}),
    go(q2,.5,[[-2.6,3],[-2.7,.3]],2.2,async()=>{q2.dir=3;q2.play('windup',.45);await W(.35);await thr(3,.2,i=>toss(-1.2,.85,-.2+i*.2,-3.2+i*.5,-1.2+i*.5,[0xb08a5a,0x4f8f7a,0xe8e4da][i],.3,.06,.24,i%2?'thud':'rustle'));q2.play('dig',1.4);}),
    go(q1,.2,[[3.9,1.6],[4.6,-.4]],2.2,async()=>{q1.dir=3;q1.play('windup',.45);await W(.3);sfx('rustle');toss(6,.7,-.6,3.9,.6,0x8a3a42,1.1,.05,.9,'rustle');await W(.3);q1.play('strike',.5);toss(6,.75,-1.2,3.6,-1.1,0xe8e4da,.72,.16,.4,'rustle');await W(.5);q1.play('dig',1.2);}),
