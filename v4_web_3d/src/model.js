@@ -51,6 +51,8 @@ function mat(map,u,face){const m=new THREE.MeshToonMaterial({map,gradientMap:ram
   outgoingLight=mix(outgoingLight,max(outgoingLight,alb*.62),ey*.8);
   outgoingLight+=uRim*smoothstep(.60,.78,fr*(.62+.38*nn.y+.28*nn.x))*(.42-.2*skin)*(alb+.14)*(1.-ey);
   if(wF>0.){vec3 hv=normalize(vv+normalize(vec3(-.35,.75,.55)));float ns=max(dot(nn,hv),0.);outgoingLight+=wF*(wL*pow(ns,22.)*.20*vec3(1.,.9,.8)*lm+wM*(pow(ns,38.)*1.1+pow(ns,7.)*.22)*vec3(1.,.86,.55)*lm);}
+  // however near a lamp is, a person stays below the point where the picture burns out and starts to glow. The colour of the light is kept
+  {float m=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));if(m>.72)outgoingLight*=(.72+.40*(m-.72)/(m-.72+.55))/m;}
   outgoingLight+=uGlow*pow(fr,1.6);
   if(uDis>0.){float n=n31(vMP*9.)*.75+vMP.y*.14;if(n<uDis)discard;outgoingLight+=vec3(1.2,1.6,2.4)*smoothstep(uDis+.09,uDis,n)*1.6;}
   outgoingLight=mix(outgoingLight,uFlash.rgb,uFlash.a);

@@ -1,7 +1,7 @@
 // 4화부터 엔딩까지. 줄거리는 documents/scenario/synopsis_2026.md
 import {G,cam,post,to,hold,tween,part,burst,light,ring,pillar,slash,trail,rnd,camera,view,THREE,scene as S3} from './engine.js';
 import {UI} from './ui.js';import {keep,flags,lines} from './memory.js';import {sfx,playBgm} from './audio.js';import {battle} from './battle.js';import {map} from './world.js';
-import {mill,graves,names,past1,past2,past3,alone,eve} from './more.js';
+import {settle,mill,graves,names,past1,past2,past3,alone,eve} from './more.js';
 import {A,C,T,W,emo,flashW,unflash,stage,clear,out,away,engage,inn,look,cine,follow,scan,KEYS,PIT,endShot} from './scenario.js';
 const fight=async c=>{await engage();clear();cine(false);return battle(c);};
 const open=async(n,t,q,m,mood,o,f)=>{G.skip=false;await stage(m,mood,{d:9,...o});f&&f();post.dof=1;post.ap=.3;post.focus=null;await inn(1.2);await UI.card([...t].join('')===' '?'□':t,n,q,true);if(n==='제5화'){playBgm(null,0,.7);await out(1.6);await W(.6);}else await out(.9);cine(false);clear();};
@@ -56,7 +56,7 @@ async function s27t(){
   s.go([[0,3.4]],1.5);f.go([[-.9,4]],1.5);await k.go([[.85,3.5]],1.5);await scan(k,.7);
   await T(`키시스|...이상하네. 여기 원래 엄청 시끄러운 데야.\n필스|신전이 조용한 게 뭐가 이상해.\n키시스|전쟁 끝나고는 하루도 조용한 적이 없었다니까. 애들은 울고, 할머니들은 바닥을 치고.\n키시스|빵 얻으러 왔다가 나까지 울 뻔했단 말이야.\n슈린츠|......아무도 울지 않는군요.`);
   // a child runs across the runner, falls hard, and gets up as if nothing had happened
-  const c=A('아이','girl',5,1.15,2);look(.6,1.4,8.4,1);const run=c.go([[2.6,1.15],[.3,1.15]],3.4);await run;sfx('hit');G.shake=.2;c.pose='down';emo(f,'!','warn');emo(k,'!','warn');f.go([[-.6,1.9]],2.6);await W(1);
+  const c=A('아이','girl',5,1.15,2);look(.6,1.4,8.4,1);const run=c.go([[2.6,1.15],[.3,1.15]],3.4);await run;sfx('hit');G.shake=.2;settle(c);emo(f,'!','warn');emo(k,'!','warn');f.go([[-.6,1.9]],2.6);await W(1);
   await T(`필스|어이, 꼬마! 괜찮냐!?`);c.pose='stand';await W(.5);await T(`아이@girl|네.`);await UI.item('아이의 무릎에서 피가 흘렀다.');
   await T(`필스|...피가 나는데.\n아이@girl|네.\n필스|......아프지 않냐?\n아이@girl|아파요.\n*슈린츠|아이는 넘어졌고, 아프다고 말했고, 울지 않았다.\n*슈린츠|이상하다고 생각했다. 무엇이 이상한지는... 설명할 수 없었다.`);
   r.go([[4.9,1.2],[2.4,1.2],[1.15,1.15]],2.6);await T(`???@rena|잠깐, 잠깐만요! 무릎! 무릎이요!`);await W(.6);r.pose='crouch';r.gaze(c);c.gaze(r);await W(.3);sfx('heal');pillar(.3,1.15,{c:[3,2.8,1.2],s:.55,h:3.4});playBgm('memory');await W(.8);
@@ -98,8 +98,8 @@ async function s28(){
   await T(`키시스|......큰길도 틀렸네.\n필스|다섯... 아니, 더 온다!\n레나|저 때문이에요. 제가 보면 안 되는 걸 봐서...\n슈린츠|저들은 낮에도 저를 쫓아왔습니다. 그러니 반은 제 탓입니다.\n레나|......그런 위로는 처음 들어요.\n레나|제가 치료할게요! 저, 그것밖에 못 하지만... 그건 잘해요!`);
   await fight({map:'street',mood:'night',lv:9,title:'골목의 복면',goal:'레나를 지키며 괴한을 물리치세요',guard:['rena'],allies:[['syu',5,5],['filsA',7,5],['kisisA',4,7],['rena',6,7]],waves:[[['thug',3,2],['thug',8,2],['mage',5,1]],[['stab',2,8],['thug',9,8],['mage',2,3],['mage',9,3]],[['mage',5,1],['thug',4,1],['thug',7,1],['ghostred',3,2],['ghostred',8,2]]]});
   // the one who sat in the third row
-  await stage('street','night',{d:9.4,z:-.2});playBgm('memory');const d=A('괴한','thug',.5,-1,0);d.pose='down';const e=A('레나','rena',-.4,-.5,3),y=A('슈린츠','syu',-1.7,.7,3),g=A('필스','fils',2.7,-.4,2),h=A('키시스','kisis',3.3,1.2,2);e.pose='crouch';e.gaze(d);UI.place('새벽','신전 뒷골목');await inn(1.4);
-  await UI.item('레나가 쓰러진 괴한의 복면을 벗겼다.');d.remove();const w=A('쓰러진 사람','man1',.5,-1,0,{pose:'down'});w.eyes=0;sfx('rustle');await W(.7);
+  await stage('street','night',{d:9.4,z:-.2});playBgm('memory');const d=A('괴한','thug',.5,-1,0);settle(d);const e=A('레나','rena',-.4,-.5,3),y=A('슈린츠','syu',-1.7,.7,3),g=A('필스','fils',2.7,-.4,2),h=A('키시스','kisis',3.3,1.2,2);e.pose='crouch';e.gaze(d);UI.place('새벽','신전 뒷골목');await inn(1.4);
+  await UI.item('레나가 쓰러진 괴한의 복면을 벗겼다.');d.remove();const w=A('쓰러진 사람','man1',.5,-1,0,{pose:'knees'});w.eyes=0;sfx('rustle');await W(.7);
   await T(`레나|......이분도 알아요. 늘 세 번째 줄에 앉으시던 분이에요.\n키시스|잠깐. 그럼 저 녀석들이 전부...?\n레나|......네. 끝까지 드신 분들이에요. 다들 편안해지셨다고, 저는... 그렇게만 생각했어요.\n슈린츠|한 사람은 웃었습니다. '그'를 위해서라면 목숨도 아깝지 않다고 했습니다.\n레나|......아직 다 드시지는 않은 분이었나 봐요. 고마운 마음은, 제일 늦게 지워지거든요.\n키시스|고마워? 누구한테?\n레나|사탕을 만든 분이겠죠. 수도에 계신다는 것밖에는... 저도 몰라요.\n*슈린츠|말이 없는 자들. 두려움이 없는 자들. 나는 그들을 벨 때 무엇을 보고 있었던 걸까.\n*슈린츠|복면 아래에 있던 것은... 조금 더 걸어간 나였다.`);
   g.go([[2.2,-.2]],1);await T(`필스|......동이 튼다. 돌아가자. 그 아저씨를 혼자 두고 왔잖아.\n레나|......네.`);e.pose='stand';await W(.5);await end();}
 // 신전을 떠나는 아침: for the first time in years somebody is crying in there
@@ -146,7 +146,7 @@ async function s30(){
   await stage('snow','snow',{d:11,x:-1,z:-1.4,lodge:1,bgm:'memory'});['슈린츠','리엘','필스','키시스','레나'].forEach((n,i)=>A(n,['syu','riel','fils','kisis','rena'][i],-3+i*1.1,2+(i%2)*.7,1));UI.place('해 질 무렵','산장');await inn();
   await T(`키시스|집이다! 지붕 있다! 굴뚝 있다!\n필스|뛰지 마라, 넘어진다. ......넘어졌군.\n슈린츠|......`);await end(1.4);}
 async function s31(){
-  await stage('lodge','indoorNight',{d:9.6,z:-.2,bgm:'memory'});const s=A('슈린츠','syu',-1.1,-.9,1),r=A('리엘','riel',1,-.8,1),f=A('필스','fils',-3.4,1.6,3),k=A('키시스','kisis',3.4,2.2,2),n=A('레나','rena',2.4,2.7,2);s.pose=r.pose='crouch';[k,n].forEach(a=>{a.pose='down';a.eyes=0;});f.pose='kneel';f.eyes=0;UI.place('눈에 갇힌 사흘째','산장');await inn(1.6);
+  await stage('lodge','indoorNight',{d:9.6,z:-.2,bgm:'memory'});const s=A('슈린츠','syu',-1.1,-.9,1),r=A('리엘','riel',1,-.8,1),f=A('필스','fils',-3.4,1.6,3),k=A('키시스','kisis',3.4,2.2,2),n=A('레나','rena',2.4,2.7,2);s.pose=r.pose='crouch';settle(k,n);k.eyes=n.eyes=0;f.pose='kneel';f.eyes=0;UI.place('눈에 갇힌 사흘째','산장');await inn(1.6);
   await T(`슈린츠|르노 섬에는 눈이 오지 않습니다. 그래서 처음 봤을 때는...\n리엘|......\n슈린츠|왜 그러십니까?\n리엘|그 얘기, 아까 했어요. 저녁 먹기 전에. 점심에도요.\n슈린츠|......그렇습니까.\n리엘|민트는요?\n슈린츠|세 잎 남았습니다. 산을 넘을 때까지 아끼고 있습니다.\n리엘|......`);
   r.pose='stand';await r.go([[2,-.6],[1,-.8]],1.4);r.pose='crouch';sfx('step');await UI.item('리엘이 파란 책을 꺼냈다.');
   await T(`슈린츠|마법서입니까?\n리엘|빈 책이에요. 원래는 당신을 감시한 걸 적으려고 가져온 거지만... 뭐, 종이는 종이니까요.\n리엘|오늘 있었던 일을 말해 봐요. 제가 적을 테니까.\n슈린츠|왜 그런 일을 합니까?\n리엘|같은 얘기를 세 번 듣는 것보단 낫잖아요!\n슈린츠|......눈이 많았습니다.\n리엘|또요.\n슈린츠|키시스 씨가 넘어졌습니다. 다섯 번.\n리엘|여섯 번이에요. 또.\n슈린츠|리엘 씨가... 웃었습니다. 필스 씨가 국을 엎었을 때.\n리엘|...제가요?\n슈린츠|예. 그건 잊고 싶지 않다고 생각했습니다.\n리엘|......`);await W(.6);
@@ -164,12 +164,12 @@ async function s31b(){ // 강가의 밤
   await stage('river','forest',{d:12.5,x:0,z:1.4,bgm:'forest'});const s=A('슈린츠','syu',-3,-.9,1),k=A('키시스','kisis',2.6,1.4,2),f=A('필스','fils',4,2.6,2),n=A('레나','rena',1.2,3,1),r=A('리엘','riel',-5.4,.9,3);UI.place('산맥 너머','이른 봄의 강가');sfx('wave');await inn(1.6);
   await T(`키시스|야호! 눈이 없다! 땅이 갈색이야! 갈색이 이렇게 예뻤나!?\n필스|이틀 굶으면 다 예뻐 보이지.\n레나|슈린츠 씨가 물고기를 잡고 계세요. 꽤 큰 게 걸렸어요!`);s.gz=null;s.play('cast',1.2);sfx('dodge');burst(-3,.4,-2,26,{r:.7,gg:1.2,b:1.6,v:4,g:6,k:0,s:.12});await W(.9);emo(s,'!');
   await T(`슈린츠|잡았습니다.\n키시스|크다!! 오늘 저녁은 이거다! 소금! 소금 어디 있어!\n슈린츠|......\n키시스|...야. 왜 그걸 빤히 보고 있어?\n슈린츠|눈을 뜨고 있습니다.\n키시스|물고기는 원래 눈을 떠!!`);s.dir=1;await W(.4);s.play('strike',.5);sfx('wave');burst(-3,.2,-2.6,18,{r:.7,gg:1.2,b:1.6,v:3,g:6,k:0,s:.12});await W(.6);await T(`키시스|아아아악!! 놓쳤어!? 아니, 놨지! 지금 일부러 놨지!!\n슈린츠|배가 고픕니다.\n키시스|그런데 왜 놔!?\n슈린츠|......모르겠습니다. 놓고 싶었습니다.\n필스|하하하! 됐다, 감자나 굽자.\n리엘|......`);look(-5.4,.9,5,1.6);await W(1);await T(`*리엘|강가. 물고기를 놓아줌. 배고프다면서.\n*리엘|적으면서 손이 조금 떨렸다. 추워서 그런 것이다.`);await away();
-  await stage('river','night',{d:10,x:0,z:1.8,bgm:'memory'});const q=A('키시스','kisis',-1.8,2.2,3),e=A('레나','rena',1.7,2.4,2),g=A('필스','fils',.5,3.4,1),y=A('슈린츠','syu',-3.6,3.2,0),l=A('리엘','riel',3.6,3,2);[q,e,g].forEach(a=>a.pose='crouch');y.pose='down';y.eyes=0;l.pose='kneel';UI.place('그날 밤','강가');await inn(1.6);
+  await stage('river','night',{d:10,x:0,z:1.8,bgm:'memory'});const q=A('키시스','kisis',-1.8,2.2,3),e=A('레나','rena',1.7,2.4,2),g=A('필스','fils',.5,3.4,1),y=A('슈린츠','syu',-3.6,3.2,0),l=A('리엘','riel',3.6,3,2);[q,e,g].forEach(a=>a.pose='crouch');settle(y);y.eyes=0;l.pose='kneel';UI.place('그날 밤','강가');await inn(1.6);
   await T(`레나|키시스 씨는 돈을 모아서 뭘 하실 거예요?\n키시스|응? 당연히 펑펑 쓰지! 비단옷 사고, 큰 집 사고...\n필스|저번 마을에서 편지에 금화를 넣어 부치던데.\n키시스|......!! 봤어!?\n필스|받는 사람이 “이시리아 북문 고아원”이더군.\n키시스|......\n키시스|...말하면 죽인다.`);await W(.5);
   await T(`키시스|거기 애들이 스물둘이야. 전쟁 때 스물둘. 요즘은 안 늘어. 대신...\n키시스|어느 날부터 우는 애가 하나씩 없어졌어. 다 착해졌다고, 원장이 좋아하더라. 제국에서 과자를 보내준대.\n레나|......사탕...\n키시스|그래서 돈이 필요했어. 과자 말고 진짜 밥을 사 보내려고. 근데 그 돈이 하필 저 빨간 후드한테서 나온 돈이었지.\n리엘|......\n키시스|웃기지? 애들 밥값으로, 애 하나를 잡으러 간 거야.\n필스|......감자 식는다.\n키시스|......응.`);
   sfx('rage');G.shake=.4;playBgm('tension');y.eyes=1;y.pose='stand';emo(y,'!','warn');await T(`슈린츠|물에서 뭔가 올라옵니다.\n키시스|좋아, 마침 잘됐어. 누구 하나 패고 싶었거든!!`);
   await fight({map:'river',mood:'night',lv:11,title:'물가의 그림자',pick:{alt:'riel',must:['syu']},allies:[['syu',4,3],['kisisA',5,5],['filsA',9,4],['rena',8,6]],waves:[[['slimeice',3,0],['slimeice',10,0],['ghost',7,0]],[['ghostice',2,1],['ghostice',12,1],['slimeice',6,0]],[['slimeice',5,0],['slimeice',9,0],['ghostice',7,1],['ghost',1,3],['ghost',13,3]]]});
-  await stage('river','night',{d:8,x:0,z:2});playBgm('memory');const a=A('슈린츠','syu',-1.6,2.6,3),b=A('리엘','riel',1.7,2.6,2);a.pose='down';b.pose='crouch';UI.place('모두 잠든 뒤','강가');await inn(1.6);
+  await stage('river','night',{d:8,x:0,z:2});playBgm('memory');const a=A('슈린츠','syu',-1.6,2.6,3),b=A('리엘','riel',1.7,2.6,2);settle(a);b.pose='crouch';UI.place('모두 잠든 뒤','강가');await inn(1.6);
   await T(`리엘|...낮에 그 물고기, 왜 놓아줬어요?\n슈린츠|제가 물고기를 놓아줬습니까?\n리엘|......네. 큰 거였어요. 키시스가 울 뻔했어요.\n슈린츠|그렇군요. ...좋은 일을 했군요, 저는.\n리엘|네.\n슈린츠|리엘 씨가 말해주지 않으면, 없었던 일이 됩니다.\n리엘|......\n슈린츠|그러니 리엘 씨가 있어서 다행입니다. 제가 있었던 일이 되니까요.`);await W(.5);await T(`리엘|......자요. 내일 일찍 출발해요.\n슈린츠|예. 안녕히 주무십시오.`);a.eyes=0;await W(1.4);await b.go([[-.6,3]],.8);b.pose='kneel';b.gaze(a);await W(1.2);await T(`*리엘|펜던트는 손 닿는 곳에 있었다.\n*리엘|나는 담요를 끌어올려 덮어 주었다. 손이 간 김에.\n*리엘|오늘도, 못 했다.`);await keep(6);await end();}
 // ===================================================================== 7화
 async function s32(){
@@ -195,7 +195,7 @@ async function s33z(){
   await W(.8);sfx('step');await T(`슈린츠|......`);s.pose='pend';await W(1.2);await s.go([[.7,-.4]],1);s.gaze(r);await UI.item('슈린츠가 펜던트를 풀어 리엘의 손에 쥐여 주었다.');s.pose='stand';
   await T(`리엘|......뭐예요, 이게.\n슈린츠|언니를 구하세요.\n리엘|......이거 없으면 당신은... 엄마 거잖아요. 하나 남은 거잖아요!\n슈린츠|예.\n슈린츠|그런데 저는, 이걸 잃는 것이 슬프지 않습니다.\n슈린츠|리엘 씨는 언니를 잃으면 슬플 겁니다. 그러니 리엘 씨가 갖는 편이 맞습니다.\n리엘|......`);await W(1);
   await T(`리엘|......그런 얼굴 하지 마요.\n슈린츠|어떤 얼굴입니까?\n리엘|아무것도 아닌 얼굴이요!!\n리엘|......차라리 미워하지. 차라리...`);r.go([[2,1.6],[1.8,5.4]],3.2);await W(1.8);await T(`*슈린츠|그녀가 울면서 뛰어나갔다. 책상 위에 파란 책이 놓여 있었다.\n*슈린츠|쫓아가야 한다고 생각했다. 왜 그래야 하는지를 떠올리는 동안, 발소리가 사라졌다.`);await away();
-  await stage('mint','night',{d:8,x:0,z:1,far:1});playBgm('memory');const y=A('슈린츠','syu',0,1.2,0);y.pose='down';UI.place('그날 밤','이스테니아');await inn(1.6);await W(.6);
+  await stage('mint','night',{d:8,x:0,z:1,far:1});playBgm('memory');const y=A('슈린츠','syu',0,1.2,0);settle(y);UI.place('그날 밤','이스테니아');await inn(1.6);await W(.6);
   await UI.book([['눈이 많다고 함. (세 번째)','키시스가 넘어짐. 여섯 번. 본인은 다섯 번이라고 우김.','필스가 국을 엎음. 내가 웃었다고 함. 안 웃었는데.'],['오늘은 말에게 이름을 물어봤다. 대답이 없자 “저와 같군요” 하고 지나감.','웃긴 말이라는 걸 본인은 모르는 것 같다.'],['산장. 자면서 눈 얘기를 함.','못 했다.'],['강가. 물고기를 놓아줌. 배고프다면서.','오늘도 못 했다.'],['민트 꽃밭.','같이 봐서 다행이라고 했다.','......','이 책은 그가 잊은 그의 전부다. 나는 이제 이걸 줄 수가 없다. 주면, 읽을 테니까.']]);
   await T(`*슈린츠|거기에는 내가 있었다. 내가 모르는 내가.\n*슈린츠|그는 농담을 하고, 물고기를 놓아주고, 누군가 웃는 것을 보고 다행이라고 말했다.\n*슈린츠|......만나보고 싶은 사람이었다.`);const f=A('필스','fils',-6,2,3),k=A('키시스','kisis',-7,2.6,3),n=A('레나','rena',-7.6,1.6,3);n.go([[-2.4,.8]],2);k.go([[-1.8,2.4]],2);await f.go([[-1.4,1.6]],2);y.pose='stand';y.gaze(f);
   await T(`필스|갈 거냐?\n슈린츠|예. 책을 돌려줘야 합니다.\n키시스|그게 이유야? 정말 그게 다야!?\n슈린츠|......\n슈린츠|뒷장이 비어 있습니다. 아직... 쓸 자리가 많이 남았습니다.\n레나|......네. 가요. 다 같이요!`);await end();}
@@ -285,7 +285,7 @@ async function endNil(a,r,k){
   await T(`리엘|안 잊을 거예요. 전부 적어놨으니까. 저는 절대로...\n슈린츠|리엘 씨.\n리엘|......네.\n슈린츠|같이 봐서, 다행이었습니다.`);await a.dissolve(2);a.remove();await W(.8);r.pose='kneel';await T(`리엘|......\n리엘|......나, 왜 울고 있지?`);await flashW(.8);
   await stage('capital','day',{d:12,z:0,bgm:'town'});const t=A('트레일','trail',-1,.8,3),l=A('리엘','riel',.6,.9,2);[[-5,-1,'man1',3],[4.6,-2,'woman1',2],[-3.6,3.2,'man2',3],[3.2,3.4,'woman2',2],[-6,2,'girl',3]].forEach(([x,z,q,d],i)=>A('v'+i,q,x,z,d));A('필스','fils',4.4,1,2);A('키시스','kisis',5.6,1.4,2);UI.place('그해 여름','수도, 중앙 광장');unflash(1.8);await W(1.2);
   await T(`트레일|또 멍하니 있네. 무슨 생각 해?\n리엘|아무것도. ...언니, 나 지난겨울에 산에 갔었지? 누구랑 갔더라?\n트레일|저기 필스 아저씨네랑. 네 명이서.\n리엘|네 명... 그런가. 발자국은 늘 다섯이었던 것 같은데.\n필스|......이상하군. 나도 가끔 밥을 하나 더 뜬다.\n키시스|나는! 나는 지갑 하나가 자꾸 돌려주고 싶단 말야. 누구 건지도 모르는데!`);{const e=A('레나','rena',-7.4,2.6,3);e.go([[-2.2,2.6]],1.6);await T(`레나|저는요, 누군가에게 꼭 해 줘야 할 말이 있었던 것 같아요. 이름을 붙잡고 있으라고요.\n레나|......그런데 아무도 울지 않으니까. 해 줄 데가 없네요.`);}
-  {const b=A('노인','ben',3.2,-1,2);b.pose='down';l.gaze(b);look(3.2,-1,6.5,1.4);await T(`노인@ben|아가씨. 내가 예전에 무언가를 만들었던 것 같은데, 혹시 아나?\n리엘|......아뇨. 저도 몰라요.\n노인@ben|아주 중요한 것이었는데. 다들 고맙다고 했었는데.\n노인@ben|......조용해서 좋은 날이구먼. 그런데 왜, 이렇게 조용한가?`);await W(1);}await away();
+  {const b=A('노인','ben',3.2,-1,2);settle(b);l.gaze(b);look(3.2,-1,6.5,1.4);await T(`노인@ben|아가씨. 내가 예전에 무언가를 만들었던 것 같은데, 혹시 아나?\n리엘|......아뇨. 저도 몰라요.\n노인@ben|아주 중요한 것이었는데. 다들 고맙다고 했었는데.\n노인@ben|......조용해서 좋은 날이구먼. 그런데 왜, 이렇게 조용한가?`);await W(1);}await away();
   await stage('three','day',{d:10,x:.2,z:.8});{const w=A('여자','woman1',-2.6,.4,1);w.pose='crouch';UI.place('같은 여름','세 개의 무덤');await inn(1.4);await T(`*리엘|이스테니아로 가던 길에 들렀던 마을에서는, 한 여자가 여전히 풀을 뽑고 있었다.\n여자@woman1|누가 이름을 새겨 놨더라고요. 한스, 미나, 토비. 좋은 이름이죠. 누구네 아이들일까요.\n*리엘|글씨는 셋이 다 달랐다. 하나는 창끝으로, 하나는 단검으로 새긴 것 같았다.\n*리엘|나머지 하나는 아주 반듯했다. 나는 그 글씨를 아는 것 같았다.`);await W(.8);}await away();
   await stage('harbor','dusk',{d:11,x:-1,z:.6,p:.5,ship:0,bgm:'sea'});const c=A('클로드','claude',-1,-.6,1),o=A('노인','oldman',-6,1.8,3);UI.place('르노 섬','항구');sfx('wave');await inn(1.6);await o.go([[-2.6,.6]],1);o.gaze(c);await T(`노인|클로드. 오늘도 나와 있느냐. 올 사람이 있어?\n클로드|글쎄요. 모르겠어요, 촌장님.\n클로드|그런데 편지가 왔어요. 이름도 없고, 받는 사람에 “잘 웃는 사람”이라고만 적힌 거요.\n클로드|...답장을 하고 싶은데. 누구한테 해야 하는지를 모르겠어서.\n클로드|그래서 그냥, 배가 들어오면 웃어 보려고요. 알아보게.`);look(-1,-1,7,4);await W(1.6);await away();
   await stage('house','indoorNight',{d:8,z:.2});playBgm('memory');const e=A('리엘','riel',0,1.4,1);UI.place('몇 해 뒤, 어느 밤','리엘의 방');await inn(1.6);await T(`*리엘|이사를 하다가 파란 책을 찾았다. 내 글씨였다. 쓴 기억은 없었다.`);
