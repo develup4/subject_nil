@@ -113,6 +113,7 @@ else:
     t=tempfile.mkdtemp()+'/riel.png'
     if not POL:subprocess.run([sys.executable,RT,t],check=True,stdout=subprocess.DEVNULL)
     RIEL=Image.open(POL+'/riel.png' if POL else t).convert('RGBA')
+    if DR:SYU=Image.open(POL+'/syu.png').convert('RGBA') # Claude is made from the old one, the game takes the one in new clothes
     K=Image.new('RGBA',(W*4,H*2),(0,0,0,0));K.paste(SYU.crop((W*12,0,W*16,H)),(0,0));K.paste(RIEL.crop((W*12,0,W*16,H)),(0,H))
     def url(im):b=io.BytesIO();im.save(b,'WEBP',lossless=True);return'"data:image/webp;base64,'+base64.b64encode(b.getvalue()).decode()+'"'
     p='v4_web_3d/src/dots.js';src=open(p).read();m=re.search(r'export const DOTS="data:image/webp;base64,([^"]+)"',src);D=Image.open(io.BytesIO(base64.b64decode(m[1]))).convert('RGBA');was=D.copy()

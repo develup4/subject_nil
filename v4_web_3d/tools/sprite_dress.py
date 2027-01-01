@@ -188,6 +188,142 @@ def syu_d(f,n,claude=False):
         f.put(x,y,C0 if low or dia else C2 if(x,y-1) not in m and x<cx+5 or(x-cx)/rx<-.25 and y<cy else C1)
     if not back:f.put(round(cx-5),round(cy-1),C3)
     sole_syu(f,n)
+# ---- Shurintz from the side: the eye, the hands and the boots are the old ones. The hair falls in locks from the crown, as it does in front; the coat bends with
+# the chest and the back; the sword hangs behind him at one angle through all the steps; the arms swing
+HSV=A[4] if len(A)>4 else '0' # 1, 2: two heads for the side; 0: the side as the game has it
+HB=[(0,12,48),(12,2,84),(21,52,105),(84,114,180)]
+FRINGE=[((15,5),(9.2,23),7.5),((18.6,8),(11.4,26.6),7.5),((22.4,10),(15.4,24.8),7),((25.6,12),(20,26),7),((28.4,14),(24.2,32.6),7)]
+LOCKS={'1':FRINGE+[((31,13),(30.6,28.4),7),((34.4,13),(34.4,37),8),((39,12),(39.6,34.4),8),((42,10.5),(44,28.4),7.5),((42,6.6),(45.6,20.4),7)],
+ '2':FRINGE+[((31,13),(30.4,28),7),((34.4,13),(33,37.2),8),((38.4,12),(36.8,36.4),8),((42,11),(39.8,32),8),((42.6,8),(42.2,24.6),8)]}
+SS={8:dict(h=(0,0),b=0,near=[(31,46.5),(32.2,53),(32.8,60)],far=None,tip=(43.4,71),foot=0),
+ 9:dict(h=(-1,2),b=1,near=[(30,47.5),(26.5,54),(18.4,59)],far=None,tip=(45,71),foot=3),
+ 10:dict(h=(0,0),b=0,near=[(31,46.5),(32.2,53),(32.8,60)],far=None,tip=(44,71),foot=0),
+ 11:dict(h=(-1,1),b=1,near=[(31,47.5),(34.5,54),(38,60.4)],far=[(18.6,48),(15.4,53.4),(12.4,56.6)],tip=(44.2,72),foot=3)}
+def along(P,x,y): # distance to a broken line, how far along, and on which side
+    L=[((b[0]-a[0])**2+(b[1]-a[1])**2)**.5 for a,b in zip(P,P[1:])];T=sum(L);best=(99,0,0);s0=0
+    for (a,b),l in zip(zip(P,P[1:]),L):
+        t=max(0,min(1,((x-a[0])*(b[0]-a[0])+(y-a[1])*(b[1]-a[1]))/l/l));qx,qy=a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1]);d=((x-qx)**2+(y-qy)**2)**.5
+        if d<best[0]:best=(d,(s0+t*l)/T,(b[0]-a[0])*(y-a[1])-(b[1]-a[1])*(x-a[0]))
+        s0+=l
+    return best
+def syu_s(f,n,var=None,own=None):
+    v=LOCKS[var or HSV];d=SS[n];was=f.was;dx,dy=d['h'];by=d['b']
+    K=(4,6,4);FL=[(148,70,28),(204,118,68),(244,186,124),(252,214,164),(252,238,212)]
+    eye={(x,y):was(x,y) for y in range(24+dy,36+dy) for x in range(14+dx,24+dx) if was(x,y) and(max(was(x,y))<24 or min(was(x,y))>245)}
+    for q in list(eye): # the outline of the hair above it is black as well
+        if q[1]<25+dy or q[0]>22+dx:del eye[q]
+    cheek={q for q in f.all(lambda c,x,y:y<40 and near(c,(252,238,212),5))}
+    hand={q:was(*q) for q in f.all(lambda c,x,y:54<y<67 and isin(c,[(204,118,68),(252,214,164),(209,104,63),(251,179,124),(244,186,124),(244,162,124),(252,198,180)],7) and not(15<x<34 and n==11) and not(n==9 and x>19) and not(n in(8,10) and x<29))}
+    legs={q:was(*q) for q in f.all(lambda c,x,y:y>65 and q_leg(c,x,y,n))}
+    for y in range(H):
+        for x in range(W):f.put(x,y,None)
+    for (x,y),c in legs.items(): # a step a little shorter than it was, the soles not so pale
+        x2=x+(d['foot'] if x<27 else -d['foot']);c=(180,142,124) if isin(c,[(252,198,180),(251,198,181),(251,199,179)],6) and y>78 else c
+        if f.g(x2,y) is None or max(f.g(x2,y))<30:f.put(x2,y,c)
+    # the sword behind him
+    top=(36.4,38+by);tip=d['tip'];ax,ay=tip[0]-top[0],tip[1]-top[1];ln=(ax*ax+ay*ay)**.5;hilt=(top[0]-ax/ln*7,top[1]-ay/ln*7)
+    for y in range(H):
+        for x in range(W):
+            e,t,_=along([top,tip],x,y)
+            if e<=2.1:f.put(x,y,(GL if x<=top[0]+(y-top[1])*ax/ay else GD) if t>.9 or .3<t<.36 or t<.07 else(10,12,52) if e>1.25 else N1 if (x-top[0]-(y-top[1])*ax/ay)<-.4 else(32,46,124))
+            e2,t2,_=along([hilt,top],x,y)
+            if e2<=1.3 and t2<.95:f.put(x,y,N2 if (x+y)%3==0 else(32,46,124))
+    # the scarf's tail, from the nape
+    t0={8:(39,42,41.6,58),10:(39,42,43.4,57),9:(39,43,50,55),11:(39,43,46,57)}[n]
+    for y in range(t0[1],t0[3]+1):
+        v0=(y-t0[1])/(t0[3]-t0[1]);c=mix(t0[0],t0[2],v0**.85);hw=1.5+.7*v0
+        for x in range(W):
+            if abs(x-c)<=hw:f.put(x,y,C0 if x-c>hw-1 or y==t0[3] else(GL if x%2 else C1) if y==t0[3]-1 else C2 if x-c<-hw+1.1 else C1)
+    def sleeve(P,far=False):
+        for y in range(H):
+            for x in range(W):
+                e,t,sd=along(P,x,y);rr=3.5 if not far else 2.9;rr+=.5*(t>.7)
+                if e<=rr and not(t>=1 and e>1.2):
+                    f.put(x,y,O if e>rr-1 or t>=.985 else BT if .8<t<.9 else SHD if sd<-2 or far else WHT)
+    def hands(sel):
+        for q,c in hand.items():
+            if sel(q):f.put(*q,c)
+    if d['far']:sleeve(d['far'],True);hands(lambda q:q[0]<20)
+    # the coat
+    fr=spline([(18,42+by),(15.4,47+by),(14.9,52+by),(16.2,57+by),(15,64+by),(12.2,70+by),(9.8,75+by)]);bk=spline([(35.4,42+by),(37.6,47+by),(37.4,52+by),(36.2,57+by),(37.4,64+by),(40,71+by),(42.6+(n-8)*.0+{8:0,9:1.6,10:1,11:.6}[n],76.5+by)])
+    fx=lambda y:min(fr,key=lambda q:abs(q[1]-y))[0];bx=lambda y:min(bk,key=lambda q:abs(q[1]-y))[0];ha,hb=fr[-1],bk[-1]
+    low=lambda x:mix(ha[1],hb[1],(x-ha[0])/(hb[0]-ha[0]))+1.3*(1-(2*(x-ha[0])/(hb[0]-ha[0])-1)**2)
+    coat={(x,y) for y in range(42+by,84) for x in range(round(fx(y)),round(bx(y))+1) if y<=low(x)};wy=56+by
+    for x,y in coat:
+        a,b=fx(y),bx(y);u=(x-a)/(b-a);edge=(x-1,y) not in coat or(x+1,y) not in coat or(x,y+1) not in coat;c=WHT
+        if b-x<3.4 and y<wy or b-x<2.6:c=SHD
+        if y>wy+3:
+            for q in(.34,.58,.8):
+                if abs((u-q)*(b-a))<.55+(y-wy)/50 and y>wy+4+(q>.5)*2:c=SHD
+        if edge:c=O
+        elif (x,y+2) not in coat or x-a<1.6 and y>wy:c=BT
+        f.put(x,y,c)
+    k=50.6+by # strap over the chest
+    for x,y in coat:
+        e=(x-16)*.66+(y-54-by)
+        if y<wy and(x-1,y) in coat and(x+1,y) in coat and -.9<=e<=.9:f.put(x,y,S0 if abs(e)<.35 else S1)
+    for x in range(round(fx(wy)),round(bx(wy))+1): # the sash
+        y=round(wy-1+1.2*(1-(x-fx(wy))/(bx(wy)-fx(wy))))
+        for j,c in((-1,C2),(0,C1),(1,C0)):f.put(x,y+j,c)
+    # the scarf: two turns of thick wool, the lower one hangs in front
+    for (cx,cy,rx,ry) in((21.4,45,7,3),(26,41.2,11.6,3.9)):
+        m={(x,y) for y in range(H) for x in range(W) if((x-cx)/rx)**2+((y-cy-by)/ry)**2<=1}
+        for x,y in m:
+            u=(x-cx)/rx;w=(y-cy-by)/ry;fold=y==round(cy+by+.5-ry*.9*u*u+ry*.2) and -.6<u<.7
+            f.put(x,y,C0 if(x,y+1) not in m or(x+1,y) not in m and w>-.3 or fold else C2 if(x,y-1) not in m or u<-.3 and w<.1 else C1)
+        f.put(round(cx-rx*.45),round(cy+by-ry*.35),C3)
+    sleeve(d['near']);hands(lambda q:not d['far'] or q[0]>=20)
+    # the face: brow, a dot of a nose, a round chin
+    FP=spline([(q[0]+dx,q[1]+dy) for q in((13.4,20),(12.5,25),(12,28.6),(10.9,31),(12.3,32.4),(12.4,34.6),(14.2,37.2),(18.4,38.6),(23.4,37.4),(26.8,33.6),(28.4,28),(28.4,20))])
+    face={(x,y) for y in range(H) for x in range(W) if inside(FP,x+.01,y+.01)}
+    for y in range(35+dy,40+by):
+        for x in range(18+dx,33+dx):
+            if f.g(x,y) is None:f.put(x,y,FL[0])
+    for x,y in face:
+        nb=[q not in face for q in four(x,y)];c=FL[3]
+        if any(nb):c=FL[0] if y>35+dy else FL[1]
+        elif any(q not in face for p2 in four(x,y) for q in four(*p2)) or y<25+dy:c=FL[2]
+        elif (x,y) in cheek:c=FL[4]
+        f.put(x,y,c)
+    for q,c in eye.items():f.put(*q,c)
+    # the hair
+    C=(27.5+dx,4.6+dy);G=[]
+    for m,b,w in v:
+        m=(m[0]+dx,m[1]+dy);b=(b[0]+dx,b[1]+dy);G.append(([((1-t)**2*C[0]+2*t*(1-t)*m[0]+t*t*b[0],(1-t)**2*C[1]+2*t*(1-t)*m[1]+t*t*b[1],t) for t in[i/40 for i in range(41)]],w))
+    hair={}
+    for y in range(H):
+        for x in range(W):
+            best=None
+            for i,(P2,w) in enumerate(G):
+                e,t,sx=min((((x-q[0])**2+(y-q[1])**2)**.5,q[2],x-q[0]) for q in P2);hw=w/2*(min(1,.55+t*1.6) if t<.5 else max(.16,(1-t)/.5)**.75)
+                if e<=max(.55,hw) and(best is None or e/hw<best[0]):best=(e/hw,t,sx,i,hw)
+            if best:hair[(x,y)]=best
+    cr={(x,y) for y in range(H) for x in range(W) if((x-26.4-dx)/15.6)**2+((y-13.4-dy)/11.2)**2<=1 and y<16+dy}
+    for q in cr:hair.setdefault(q,(1,.3,0,-1,1))
+    NP=spline([(q[0]+dx,q[1]+dy) for q in((27,10),(42,12),(42.6,18),(40.6,25),(37.6,31),(36.4,36.4),(33,37.4),(30.4,35),(29.6,29),(26,24),(24,18))])
+    for y in range(H):
+        for x in range(W):
+            if inside(NP,x+.01,y+.01):hair.setdefault((x,y),(1,.62,0,-2,1))
+    ear={(x,y) for y in range(28+dy,34+dy) for x in range(28+dx,32+dx) if not(x in(28+dx,31+dx) and y in(28+dy,33+dy))}
+    for (x,y),(e,t,sx,i,hw) in hair.items():
+        if (x,y) in eye:continue
+        rim=any(q not in hair and q not in face for q in four(x,y))
+        k=2 if e<.62 else 1
+        if .24<t<.46 and e<.5 and sx<.6 and i%3!=1:k=3
+        elif e>.66 and t>.26:k=0
+        if i>=0 and abs(sx)<.5 and .5<t<.86 and hw>2 and i%2==0:k=0
+        if t>.9:k=min(k,1)
+        if rim:k=1 if t<.75 else 0
+        c=HB[k]
+        if k==0 and t>.5 and not rim:c=K
+        f.put(x,y,c)
+    for x,y in ear:
+        if (x,y) not in hair or hair[(x,y)][3] not in(4,) and y>28+dy or y>30+dy:f.put(x,y,FL[1] if x in(28+dx,31+dx) or y in(28+dy,33+dy) else FL[2])
+def q_leg(c,x,y,n): # boots and trousers, not the sword
+    if isin(c,[(20,26,108),(60,74,140),(84,114,180),(62,73,141),(82,114,180)],6):return y>65
+    sw=(x>=35 and y<81 or x>=35 and y>=81 and RKs(c) and 0) if n in(8,10) else(y<79 and(x>=33+(y-44)*.38 and(RKs(c) or RDs(c) or isin(c,[(60,62,60),(108,103,90),(103,108,90)],9)))) if n==9 else(x>=41 and y<79 and(RKs(c) or RDs(c) or isin(c,[(60,62,60),(108,103,90),(103,108,90)],9)))
+    return y>69 and not sw and not isin(c,[(244,186,124),(252,214,164)],6) or False
+def syu_all(f,n):return syu_s(f,n) if n>=8 and HSV!='0' else syu_d(f,n)
 # ---- Riel
 CR={'model':[(74,8,32),(104,12,42),(134,20,54),(168,34,70)],'mid':[(72,4,18),(94,6,22),(118,10,28),(146,18,36)],'old':[(69,0,1),(84,0,1),(99,0,2),(120,0,1)]}
 D0,D1=(40,14,40),(60,24,56);L0,L1=(84,40,28),(156,92,52)
@@ -656,9 +792,9 @@ def dress(name,src,fn,k=16):
     for n,m in enumerate((0,1,0,3,4,5,6,7,8,9,10,11,-8,-11,-10,-9)):
         t=lambda i:np.array(i.convert('RGBA') if m>=0 else i.convert('RGBA').transpose(Image.Transpose.FLIP_LEFT_RIGHT)).copy()
         own=np.array(src.crop((W*n,0,W*n+W,H)).convert('RGBA'));like=t(src.crop((W*abs(m),0,W*abs(m)+W,H)));d=t(D[abs(m)])
-        k=(own!=like).any(2)&(d==like).all(2);k[36:]=False;k&=m>=0 and m<8 or name!='riel';d[k]=own[k] # a frame keeps the few dots that are its own
+        k=(own!=like).any(2)&(d==like).all(2);k[36:]=False;k&=m>=0 and m<8 or name!='riel' and HSV=='0';d[k]=own[k] # a frame keeps the few dots that are its own
         o.paste(Image.fromarray(d,'RGBA'),(W*n,0))
     o.save(f'{OUT}/{name}.png')
 if __name__=='__main__':
-    os.makedirs(OUT,exist_ok=True);dress('syu',cut('Map2/Syu.bmp','syu.png'),syu_d);dress('riel',Image.open(RP).convert('RGBA'),riel_all)
+    os.makedirs(OUT,exist_ok=True);dress('syu',cut('Map2/Syu.bmp','syu.png'),syu_all);dress('riel',Image.open(RP).convert('RGBA'),riel_all)
     for n,fn in(('girl',girl_d),('merchant',merchant_d)):dress(n,Image.open(A3+n+'.png'),fn,1)
