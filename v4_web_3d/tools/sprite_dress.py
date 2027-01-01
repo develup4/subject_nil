@@ -270,10 +270,10 @@ RS={8:dict(neck=(20,37,37),cape=(15.2,47,41.3,48),waist=(61,18.2,37.5),hem=(12.5
  9:dict(neck=(21,38,38),cape=(16.2,48,42.3,49),waist=(62,18.8,38.5),hem=(10.5,83,47,84.5),far=((17,23,50),(11,17.5,57)),near=((27,36,50),(31,42,57)),tail=(33,31.5,40.5,[(34.4,49),(38.4,53),(41.6,49)])),
  10:dict(neck=(20,37,37),cape=(15.2,47,41.3,48),waist=(61,18.2,37.5),hem=(14,82,47,84),far=None,near=((24,33,49),(22.5,34,56)),tail=(33,30.5,39.5,[(33.4,50),(37.2,54),(40.4,49)])),
  11:dict(neck=(21,39,38),cape=(16,48,43.3,49),waist=(62,18.6,40),hem=(12.5,82.5,46,84.5),far=((36,42,50),(40,46,57)),near=((23,32,50),(15.5,27,56)),tail=(34,33.5,42.5,[(35.6,51),(39.2,55),(42,50)]))}
-RB={4:dict(neck=(16,40,38),cape=(7.5,49,48.5,49),waist=(61,17.6,39.4),hem=(6,78,50.5,78),sl=[((8,17,48),(5,15.5,57)),((39,48,48),(41,51.5,57))],tail=(37,18.6,36.6,[(21.5,49),(24.8,54),(28.4,58),(32,54),(35,49.5)])),
- 5:dict(neck=(17,41,39),cape=(10,48,47.5,50),waist=(62,18.6,40.4),hem=(5,78,49.5,78),sl=[((11,18,47),(9.5,18,53)),((38,47,49),(40.5,50,57))],tail=(38,19.6,37.6,[(22,50),(25.4,55),(28.8,59),(32.6,55),(35.6,50.5)])),
- 6:dict(neck=(16,40,38),cape=(7.5,49,48.5,49),waist=(61,17.6,39.4),hem=(6,78,50.5,78),sl=[((8,17,48),(5,15.5,57)),((39,48,48),(41,51.5,57))],tail=(37,18.6,36.6,[(21.5,49),(24.8,54),(28.4,58),(32,54),(35,49.5)])),
- 7:dict(neck=(16,39,38),cape=(8.5,50,45.5,47),waist=(62,16.6,39.4),hem=(7.5,78,52,78),sl=[((9,17,49),(8,18.5,57)),((38,45.5,46),(42.5,49.5,51))],tail=(37,18.6,36.6,[(21.8,49),(25.2,54),(28.8,58),(32.4,54),(35.4,49.5)]))}
+RB={4:dict(neck=(16,40,38),cape=(7.5,49,48.5,49),waist=(61,17.6,39.4),hem=(4.6,82.6,52,82.6),sl=[((8,17,48),(5,15.5,57)),((39,48,48),(41,51.5,57))],tail=(37,18.6,36.6,[(21.5,49),(24.8,54),(28.4,58),(32,54),(35,49.5)])),
+ 5:dict(neck=(17,41,39),cape=(10,48,47.5,50),waist=(62,18.6,40.4),hem=(3.4,82.6,50.6,82.6),sl=[((11,18,47),(9.5,18,53)),((38,47,49),(40.5,50,57))],tail=(38,19.6,37.6,[(22,50),(25.4,55),(28.8,59),(32.6,55),(35.6,50.5)])),
+ 6:dict(neck=(16,40,38),cape=(7.5,49,48.5,49),waist=(61,17.6,39.4),hem=(4.6,82.6,52,82.6),sl=[((8,17,48),(5,15.5,57)),((39,48,48),(41,51.5,57))],tail=(37,18.6,36.6,[(21.5,49),(24.8,54),(28.4,58),(32,54),(35,49.5)])),
+ 7:dict(neck=(16,39,38),cape=(8.5,50,45.5,47),waist=(62,16.6,39.4),hem=(6,82.6,53.4,82.6),sl=[((9,17,49),(8,18.5,57)),((38,45.5,46),(42.5,49.5,51))],tail=(37,18.6,36.6,[(21.8,49),(25.2,54),(28.8,58),(32.4,54),(35.4,49.5)]))}
 def strands(f,t,keep):
     top,a,b,E=t;k=len(E);w=(b-a+1)/k;hm={}
     for i,(ex,ey) in enumerate(E):
@@ -308,7 +308,7 @@ def riel_w(f,n):
         if y<=wy:t=max(0,(y-top)/(wy-top));return mix(nk[0]+.5 if not back else nk[0]+3,wa,t),mix(nk[1]+.5 if not back else nk[1]-3,wb,t)
         ta,tb=min(1,(y-wy)/(hay-wy)),min(1,(y-wy)/(hby-wy));return mix(wa,ha,ta**1.35),mix(wb,hb,tb**(1.35 if back else 1.2))
     def bottom(x):
-        v=(x-ha)/(hb-ha);return mix(hay,hby,v)+(5.2*(1-(2*v-1)**2) if back else 1.6*(1-(2*v-1)**2))
+        v=(x-ha)/(hb-ha);return mix(hay,hby,v)+(2.4*(1-(2*v-1)**2) if back else 1.6*(1-(2*v-1)**2))
     body={}
     for y in range(top,H):
         a,b=edges(y)
@@ -366,7 +366,7 @@ def riel_w(f,n):
     for y in range(nk[2]-1,62):
         ta,tb=min(1,max(0,(y-nk[2])/(cay-nk[2]))),min(1,max(0,(y-nk[2])/(cby-nk[2])));a,b=mix(nk[0],ca,ta**.62),mix(nk[1],cb,tb**.62)
         for x in range(round(a),round(b)+1):
-            v=(x-ca)/(cb-ca);hm=mix(cay,cby,v)+(4.6 if back else 2.6)*(1-(2*v-1)**2)
+            v=(x-ca)/(cb-ca);hm=mix(cay,cby,v)+(3.4 if back else 2.6)*(1-(2*v-1)**2)
             if y<=hm:cape[(x,y)]=(x-a)/max(1,b-a)
     for (x,y),u in cape.items():
         if (x,y) in head or(x,y) in hands and y>51:continue
@@ -395,6 +395,11 @@ def riel_w(f,n):
         for x,y in head:
             if robe(was(x,y)) and x<nk[0]+9 and y<nk[2]-1 and any(hair(was(*q)) for q in four(x,y)):f.put(x,y,GD)
     strands(f,tl,hands)
+    if back: # the edge of the hood lifts in the middle, over the hair
+        c=(tl[1]+tl[2])/2;h=(tl[2]-tl[1])/2+.8
+        for x in range(round(tl[1]),round(tl[2])+1):
+            t=round(tl[0]-4.4*(1-((x-c)/h)**2));f.put(x,t,T[0])
+            for y in range(t+1,tl[0]+2):f.put(x,y,RH['0' if y==t+1 else '3' if (x-round(c))%6==1 else '1' if (x-round(c))%6 in(3,4) else '2'])
 # ---- Riel from the side: only the face is the old one. The hood opens in one bow from above the brow to under the chin, its back runs down over the nape into the cape
 def spline(P,k=14): # a smooth line through points
     Q=[P[0]]+list(P)+[P[-1]];o=[]
@@ -561,7 +566,39 @@ def riel_s(f,n,var=None):
         o=near_o(x,y)
         if any(q not in hood and q not in cape for q in four(x,y)) and o>1.3:k=0
         f.put(x,y,(GL if y<20+dy or y%4 else GD) if o<=.95 and y<38.5+dy else T[0] if o<=1.9 and y<38+dy and 0 else T[k])
-def riel_all(f,n):return riel_d(f,n) if n<4 else riel_w(f,n) if n<8 else riel_s(f,n)
+# from the front: the skirt below the belt as long and as round as it is from the side
+FS={0:((4.6,82.6,52,82.6),29),1:((3,82.6,50,82.6),25),3:((4.6,82.6,52.4,82.6),30)}
+def riel_f(f,n):
+    riel_d(f,n);T=CR[RED];hem,c=FS[n];wy={0:65,1:68,3:68}[n]
+    isr=lambda x,y:f.g(x,y) in set(T)|{D0,D1}
+    row=[x for x in range(W) if isr(x,wy) or f.g(x,wy) in(GD,GL)];row=[x for x in row if abs(x-c)<17];a,b=min(row),max(row)
+    sk=bell(wy,a,b,hem,2.4);shoes={q for q in f.all(lambda q,x,y:y>74 and not robe(q) and q[0]>q[2]+12)};hold=set(f.all(lambda q,x,y:y<70 and isin(q,[(204,118,68),(244,186,124),(252,214,164),(236,158,124),(12,42,116),(252,254,252),(52,10,4)],9) and(x<16 or x>40)))
+    bu={(x,y):f.g(x,y) for y in range(wy,wy+4) for x in range(W) if f.g(x,y) in(L0,L1) or f.g(x,y) in(GD,GL) and abs(x-c)<2}
+    for y in range(wy,H):
+        for x in range(W):
+            if f.g(x,y) and (x,y) not in hold and(x,y) not in bu and f.g(x,y) in set(T)|{D0,D1,GD,GL}:f.put(x,y,f.was(x,y) if (x,y) in shoes else None)
+    ln=lambda y:hem[0]+(a-hem[0])*(1-min(1,(y-wy)/(hem[1]-wy))**1.25);rn=lambda y:hem[2]+(b-hem[2])*(1-min(1,(y-wy)/(hem[3]-wy))**1.25)
+    for x,y in sk:
+        if (x,y) in hold or(x,y) in bu:continue
+        u=(x-ln(y))/max(1,rn(y)-ln(y));k=3 if .22<u<.4 or .6<u<.72 else 2 if .1<u<.84 else 1;wd=rn(y)-ln(y)
+        for i,q in enumerate((.2,.78,.9)):
+            e=(u-q)*wd;ww=.5+(y-wy)/20
+            if y>wy+3+3*(i%2) and 0<=e+.5<ww+.4:k=max(0,k-(2 if y>wy+9 else 1))
+            elif y>wy+7 and -1.6<=e<-.5:k=min(3,k+1)
+        if (x-1,y) not in sk or(x+1,y) not in sk:k=0
+        if (x,y+4) not in sk:k=max(0,k-1)
+        h=3+(y-wy)*.17;d=abs(x-c);col=T[k]
+        if d<round(h)+1:col=D1 if x-c==-1 and y%5 or x-c==2 and y%3==0 else D0
+        elif d==round(h)+1:col=GD
+        if (x,y+1) not in sk:col=T[0]
+        elif (x,y+2) not in sk:col=GL if x%4 else GD
+        f.put(x,y,col)
+    for x in range(W):
+        ys=[y for xx,y in sk if xx==x];st=min((y for xx,y in shoes if xx==x and(not ys or y>max(ys))),default=0)
+        if ys and st:
+            for y in range(max(ys)+1,st):f.put(x,y,(52,10,4))
+    sole_riel(f,n) if 0 else None
+def riel_all(f,n):return riel_f(f,n) if n<4 else riel_w(f,n) if n<8 else riel_s(f,n)
 def girl_d(f,n):
     Y0,Y1,Y2,Y3=(160,98,32),(216,154,64),(244,196,100),(252,226,156);G,GD=(196,194,196),(108,106,108);was=f.was
     cloth=set(f.all(lambda c,x,y:40<y<62 and 14<=x<=40 and isin(c,[WHT,G,GD,(140,2,28),(244,54,68),(180,38,52),(0,0,0)],8)))
