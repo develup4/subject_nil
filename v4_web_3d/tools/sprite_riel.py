@@ -114,14 +114,18 @@ for n in range(4):
     d.polygon([(cx-9,38+j),(cx+9,38+j),(cx+12,48+j),(cx+10,60+j),(cx-9,60+j),(cx-12,50+j)],fill=R[0]);d.polygon([(cx-8,38+j),(cx+8,38+j),(cx+11,48+j),(cx+9,60+j),(cx-8,60+j),(cx-11,50+j)],fill=R[1]);d.polygon([(cx-9,46+j),(cx-3,44+j),(cx-4,60+j),(cx-7,60+j),(cx-10,51+j)],fill=R[3])
     for x in range(cx-8,cx+10):dot(im,x,60+j+(1 if x<cx else 0),w);dot(im,x,61+j+(1 if x<cx else 0),(222,169,169))
     for y in range(44+j,56+j):dot(im,cx-10+(y-44-j)//6,y,R[5]) # the ribbon at her throat, edge on
-    # hair behind, out from under the hood
-    lock(im,[(cx+6,34+j),(cx+9,44+j),(cx+9+sw*2,56+j)],[5,5,0]);lock(im,[(cx+10,32+j),(cx+13,43+j),(cx+13+sw*2,54+j)],[6,5,0]);lock(im,[(cx+14,30+j),(cx+17,40+j),(cx+17+sw*2,49+j)],[4,4,0])
     # the arm swings
     hx,hy={0:(cx-3,61),1:(cx-11,57),2:(cx-3,61),3:(cx+7,58)}[n];hy+=j
     d.ellipse((hx-3,hy-3,hx+4,hy+4),fill=SK[1]);d.ellipse((hx-2,hy-2,hx+2,hy+2),fill=SK[2])
     d.polygon([(cx-4,42+j),(cx+5,42+j),(hx+8,hy-2),(hx+1,hy+1),(hx-6,hy-2)],fill=R[0]);d.polygon([(cx-3,43+j),(cx+4,43+j),(hx+6,hy-3),(hx+1,hy-1),(hx-4,hy-3)],fill=R[2]);d.polygon([(cx-2,46+j),(cx+1,46+j),(hx+2,hy-4),(hx-2,hy-4)],fill=R[3])
     # hood, and the face in it
     b=(7,0+j,48,40+j);shade(im,b,[((0,0,0,0),0),((1,1,1,1),1),((5,4,4,4),2),((9,8,8,10),3)]);d=ImageDraw.Draw(im)
+    # the long hair comes out from under the back of the hood and lies down her back
+    edge=lambda x:round(20+20*max(0,1-((x-27.5)/20.5)**2)**.5)
+    for x0,a,e in((32,3,57),(35,4,60),(39,4,58),(42,3,54),(45,2,49)):lock(im,[(x0,edge(x0)-3+j),(x0+2,edge(x0)+7+j),(x0+2+sw*2,e+j)],[a,a+1,0])
+    for x in range(30,47):
+        t_=edge(x)-4-(2 if 35<x<43 else 0)+j;dot(im,x,t_,HR[0])
+        for y in range(t_+1,edge(x)+2+j):dot(im,x,y,HR[[2,3,1,2,1][(x*7+x//3)%5]])
     face=[(x,y) for y in range(15,39) for x in range(8,27) if ((x-16)/9.6)**2+((y-28)/10.8)**2<=1]
     rim=[(x,y) for y in range(12,42) for x in range(6,30) if ((x-16)/11.6)**2+((y-28)/12.8)**2<=1]
     for x,y in rim:
