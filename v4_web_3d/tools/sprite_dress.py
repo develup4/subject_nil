@@ -193,7 +193,7 @@ def syu_d(f,n,claude=False):
 HSV=A[4] if len(A)>4 else '0' # 1, 2: two heads for the side; 0: the side as the game has it
 HB=[(0,12,48),(12,2,84),(21,52,105),(84,114,180)]
 FRINGE=[((15,5),(9.2,23),7.5),((18.6,8),(11.4,26.6),7.5),((22.4,10),(15.4,24.8),7),((25.6,12),(20,26),7),((28.4,14),(24.2,32.6),7)]
-LOCKS={'1':FRINGE+[((31,13),(30.6,28.4),7),((34.4,13),(34.4,37),8),((39,12),(39.6,34.4),8),((42,10.5),(44,28.4),7.5),((42,6.6),(45.6,20.4),7)],
+LOCKS={'1':FRINGE+[((31,13),(30.6,28.4),7),((33.6,13),(36,37.2),8),((38,13),(41.2,33.4),8),((41,11.5),(45,27),8),((41.6,7),(46,19.6),7)],
  '2':FRINGE+[((31,13),(30.4,28),7),((34.4,13),(33,37.2),8),((38.4,12),(36.8,36.4),8),((42,11),(39.8,32),8),((42.6,8),(42.2,24.6),8)]}
 SS={8:dict(h=(0,0),b=0,near=[(31,46.5),(32.2,53),(32.8,60)],far=None,tip=(43.4,71),foot=0),
  9:dict(h=(-1,2),b=1,near=[(30,47.5),(26.5,54),(18.4,59)],far=None,tip=(45,71),foot=3),
@@ -225,7 +225,7 @@ def syu_s(f,n,var=None,own=None):
     for y in range(H):
         for x in range(W):
             e,t,_=along([top,tip],x,y)
-            if e<=2.1:f.put(x,y,(GL if x<=top[0]+(y-top[1])*ax/ay else GD) if t>.9 or .3<t<.36 or t<.07 else(10,12,52) if e>1.25 else N1 if (x-top[0]-(y-top[1])*ax/ay)<-.4 else(32,46,124))
+            if e<=(2.1 if t<.9 else 1.5):f.put(x,y,(GL if x<=top[0]+(y-top[1])*ax/ay else GD) if t>.93 or .3<t<.36 or t<.07 else(10,12,52) if e>1.25 else N1 if (x-top[0]-(y-top[1])*ax/ay)<-.4 else(32,46,124))
             e2,t2,_=along([hilt,top],x,y)
             if e2<=1.3 and t2<.95:f.put(x,y,N2 if (x+y)%3==0 else(32,46,124))
     # the scarf's tail, from the nape
@@ -276,7 +276,7 @@ def syu_s(f,n,var=None,own=None):
     # the face: brow, a dot of a nose, a round chin
     FP=spline([(q[0]+dx,q[1]+dy) for q in((13.4,20),(12.5,25),(12,28.6),(10.9,31),(12.3,32.4),(12.4,34.6),(14.2,37.2),(18.4,38.6),(23.4,37.4),(26.8,33.6),(28.4,28),(28.4,20))])
     face={(x,y) for y in range(H) for x in range(W) if inside(FP,x+.01,y+.01)}
-    for y in range(35+dy,40+by):
+    for y in range(32+dy,40+by):
         for x in range(18+dx,33+dx):
             if f.g(x,y) is None:f.put(x,y,FL[0])
     for x,y in face:
@@ -305,6 +305,7 @@ def syu_s(f,n,var=None,own=None):
         for x in range(W):
             if inside(NP,x+.01,y+.01):hair.setdefault((x,y),(1,.62,0,-2,1))
     ear={(x,y) for y in range(28+dy,34+dy) for x in range(28+dx,32+dx) if not(x in(28+dx,31+dx) and y in(28+dy,33+dy))}
+    KS={}
     for (x,y),(e,t,sx,i,hw) in hair.items():
         if (x,y) in eye:continue
         rim=any(q not in hair and q not in face for q in four(x,y))
@@ -313,10 +314,16 @@ def syu_s(f,n,var=None,own=None):
         elif e>.66 and t>.26:k=0
         if i>=0 and abs(sx)<.5 and .5<t<.86 and hw>2 and i%2==0:k=0
         if t>.9:k=min(k,1)
+        if k==2 and(e>.42 and t>.5 or y<8+dy and(x+i)%4 or i==-2):k=1
+        KS[(x,y)]=k
         if rim:k=1 if t<.75 else 0
         c=HB[k]
         if k==0 and t>.5 and not rim:c=K
         f.put(x,y,c)
+    for (x,y),k in KS.items(): # no holes in the light, no lone dots
+        m=[KS.get(q) for q in four(x,y)]
+        if k!=3 and m.count(3)>=3:f.put(x,y,HB[3])
+        if k==3 and m.count(3)<2:f.put(x,y,HB[2])
     for x,y in ear:
         if (x,y) not in hair or hair[(x,y)][3] not in(4,) and y>28+dy or y>30+dy:f.put(x,y,FL[1] if x in(28+dx,31+dx) or y in(28+dy,33+dy) else FL[2])
 def q_leg(c,x,y,n): # boots and trousers, not the sword
