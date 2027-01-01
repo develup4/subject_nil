@@ -19,6 +19,11 @@ class F: # one frame: get, put, and what it was
     def im(s):return Image.fromarray(s.a,'RGBA')
 def four(x,y):return((x-1,y),(x+1,y),(x,y-1),(x,y+1))
 # ---- Shurintz
+def sole_syu(f,n):
+    # the sole of the foot that comes forward was left pale and see-through: a sole like that of the other foot
+    for x,y in f.all(lambda c,x,y:y>80 and isin(c,[(182,141,121),(170,157,144),(172,158,148),(180,142,124)],12) and n<4):
+        b=f.was(x,y+1) is None
+        f.put(x,y,K if b else(116,42,20) if f.was(x,y+2) is not None else(180,142,124))
 WH,WS=(252,254,252),(216,210,220);SL,SB,K=(61,61,61),(92,90,92),(4,6,4);RD,RK=(148,2,4),(60,5,5);SK,SE=(244,186,124),(172,86,52)
 def syu(f,n):
     white=lambda c:c and min(c)>225 and c[2]>225
@@ -76,16 +81,17 @@ def syu(f,n):
                 dark=i in(0,len(r)-1) or (y*2+i)%9 in(0,1) # the cord goes round and round
                 c0=f.was(x,y)
                 if dark!=(c0[0]<100):f.put(x,y,RK if dark else RD)
-    # the sole of the foot that comes forward was left pale and see-through: a sole like that of the other foot
-    for x,y in f.all(lambda c,x,y:y>80 and isin(c,[(182,141,121),(170,157,144),(172,158,148),(180,142,124)],12) and n<4):
-        b=f.was(x,y+1) is None
-        f.put(x,y,K if b else(116,42,20) if f.was(x,y+2) is not None else(180,142,124))
+    sole_syu(f,n)
     # loose dots
     for x,y in f.all(lambda c,x,y:n in(1,3) and 50<y<54 and isin(c,[(60,5,5)],14) and not any(strap(*q) and q[1]!=y for q in four(x,y) if q[1]<50 or q[1]>53)):
         if f.was(x-1,y) is None or f.was(x+1,y) is None:f.put(x,y,None)
     for x,y in f.all(lambda c,x,y:y>40 and isin(c,[(252,250,212),(116,118,116),(76,74,76),(244,206,116),(140,74,76),(68,26,44)],4)):f.put(x,y,SK if side and y<50 else SE)
     for x,y in f.all(lambda c,x,y:side and y>62 and isin(c,[(20,54,108),(12,22,28)],5)):f.put(x,y,(20,26,108))
 # ---- Riel
+def sole_riel(f,n):
+    for x,y in f.all(lambda c,x,y:y>80 and isin(c,[(228,195,232),(227,182,209)],8)):f.put(x,y,(116,42,20))
+    for x,y in f.all(lambda c,x,y:y>77 and isin(c,[(182,141,121),(170,157,144),(151,108,89),(196,174,172)],12)):
+        b=f.was(x,y+1) is None;f.put(x,y,(52,10,4) if b else(116,42,20))
 R0,R1,R2,R3=(69,0,1),(84,0,1),(99,0,2),(120,0,1);robe=lambda c:c and isin(c,[R0,R1,R2,R3],5)
 def riel(f,n):
     back=4<=n<8;side=n>=8;right=n>=12
@@ -107,9 +113,7 @@ def riel(f,n):
             if rope(x,y) and robe(f.was(x,y+1)) and f.was(x,y+1)[0]>90:f.put(x,y+1,R1)
     # what is left of the ground: black at the book and in the loops of the ribbon; pale strips under the shoes; white dots on the hands
     for x,y in f.all(lambda c,x,y:y>40 and max(c)<10):f.put(x,y,R0)
-    for x,y in f.all(lambda c,x,y:y>80 and isin(c,[(228,195,232),(227,182,209)],8)):f.put(x,y,(116,42,20))
-    for x,y in f.all(lambda c,x,y:y>77 and isin(c,[(182,141,121),(170,157,144),(151,108,89),(196,174,172)],12)):
-        b=f.was(x,y+1) is None;f.put(x,y,(52,10,4) if b else(116,42,20))
+    sole_riel(f,n)
     for x,y in f.all(lambda c,x,y:50<y<66 and min(c)>245 and not any(rope(*q) or isin(f.was(*q) or(0,0,0),[(12,42,116)]) for q in four(x,y))):f.put(x,y,(252,214,164))
 # ---- the girl
 def girl(f,n):
