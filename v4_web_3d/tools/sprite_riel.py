@@ -60,7 +60,7 @@ for f in range(8,16):
     lb=[y for y in range(28,48) for x in range(18,34) if P(x,y)[:3]==(180,38,52)];j=min(lb) if lb else 36
     sk=[x for x in range(8,30) if P(x,j-9)[:3] in(S3,S4)];fx=max(sk)+1
     art(f,fx-1,j-18,['23','23','234','023','023','034','034','023','023','022','.22','.12','.12','.02','.02','.01','..0','..0'],R)
-    be=max(x for x in range(20,55) if P(x,j+4)[3]);E=[46,49,52,50,53,49,51,47,48,44];E=[e+j-36 for e in E]
+    be=max(x for x in range(20,55) if P(x,j+4)[3]);E=[43,48,50,46,52,53,48,51,45,46];E=[e+j-36 for e in E]
     fall(f,be-5,E,lambda x:max(y for y in range(10,j+2) if P(x,y)[3] and P(x,y)[0]<121 and P(x,y)[1]<3)-2 if any(P(x,y)[3] for y in range(10,j+2)) else j-4,R)
 S.save(OUT)
 n=np.array(S).astype(int);o=np.array(O).astype(int)
