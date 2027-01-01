@@ -1,7 +1,7 @@
 // The ending roll of the 2003-2005 game: black, three STAFF pages with a picture and the walkers, then "Fin".
 // The pictures are now small scenes played live by the 3D cast.
 import {G,cam,post,to,hold,clearFx} from './engine.js';import {opt,el,$} from './ui.js';import {playBgm} from './audio.js';
-import {A,stage,clear,KEYS} from './scenario.js';import {DOTS,FIN,GUEST} from './dots.js';
+import {A,stage,clear,KEYS} from './scenario.js';import {DOTS,FIN,GUEST,WALK} from './dots.js';
 const K='Kim, Seong-Hu',Y='Yu, Hwan-Guk';
 const shot=(a,b,t=9)=>{if(innerHeight>innerWidth){a={...a,dist:a.dist*2};b=b.dist?{...b,dist:b.dist*2}:b;}hold(cam,...KEYS);Object.assign(cam,{fov:30,raw:1,...a});to(cam,b,t,k=>k);post.ap=.15;post.focus=null;};
 const people=(l)=>l.map(([k,x,z,d],i)=>A('c'+i,k,x,z,d));
@@ -33,10 +33,11 @@ export async function credits(from){
   // two dates with twenty years between them: the old walkers alone, one word, then today, and a guest who joins the walkers
   out=true;clear();win.style.cssText='left:0;top:0;width:0;height:0;box-shadow:0 0 0 200vmax #000';
   const yr=el('div','yr'),a=el('div','old','2003-2005'),w=el('div','andw','...그리고'),n=el('div','now'),to=el('div','you','이 게임을 플레이 해주신 모든 유저 여러분'),dd=dots();n.append(el('b','','2026'));yr.append(a,w,n,to);pg.replaceChildren(yr,dd);
-  // at the very end the three on the right fade, Claude walks in from that side, and Shurintz and Riel each take a place over to make room: three in a row, standing still
+  // at the very end the three on the right fade, Claude walks in from that side, and Shurintz and Riel turn and walk a place over to make room: three in a row, standing still
   const g=el('i','guest');g.style.backgroundImage=`url(${GUEST})`;dd.append(g);
-  const meet=()=>{const k=dd.children,w=g.offsetWidth||55,pl=(k[1].offsetLeft-k[0].offsetLeft)/w||1.12,d=innerWidth/2+w*(.5-pl),v=w/55*142,T=Math.min(5.2,Math.max(1.8,d/v)),n=Math.max(1,Math.round(d/(w/55*68)*2)/2),q=f?.01:1; // one turn of the four frames carries him 68 of his own dots
-    dd.style.setProperty('--p',pl*100+'%');g.style.transitionDuration=T*q+'s';g.style.animationDuration=T/n*q+'s';const at=(s,c)=>setTimeout(()=>dd.classList.add(c),s*q*1000);at(0,'bye');at(.6,'in');at(.6+T-1.44,'shift');at(.6+T,'still');};
-  const on=(e,s)=>{e.classList.add('on');return rest(s,0);};await fade(0);await on(a,3.4);a.classList.add('dim');await on(w,3);setTimeout(meet,f?1:2700);await on(n,4.4);await rest(1.2,0);await on(to,5.5);await fade(1);
+  const meet=()=>{const k=dd.children,w=g.offsetWidth||55,pl=(k[1].offsetLeft-k[0].offsetLeft)/w||1.12,d=innerWidth/2+w*(.5-pl),v=w/55*106,T=Math.min(6,Math.max(1.8,d/v)),n=Math.max(1,Math.round(d/(w/55*52)*2)/2),q=f?.01:1; // one turn of the four frames carries him about 52 of his own dots, which is what the legs of these walkers reach
+    dd.style.setProperty('--p',pl*100+'%');g.style.transitionDuration=T*q+'s';g.style.animationDuration=T/n*q+'s';const at=(s,c)=>setTimeout(()=>dd.classList.add(c),s*q*1000);at(0,'bye');at(.6,'in');at(.6+T-1.1,'shift');at(.6+T,'still');
+    setTimeout(()=>[0,1].forEach(i=>Object.assign(k[i].style,{backgroundImage:`url(${WALK})`,backgroundSize:'400% 200%',backgroundPositionY:i*100+'%',animationDelay:'0s'})),(.6+T-1.1)*q*1000);setTimeout(()=>[0,1].forEach(i=>Object.assign(k[i].style,{backgroundImage:`url(${DOTS})`,backgroundSize:'',backgroundPositionY:i*25+'%'})),(.6+T)*q*1000);};
+  const on=(e,s)=>{e.classList.add('on');return rest(s,0);};await fade(0);await on(a,3.4);a.classList.add('dim');await on(w,3);setTimeout(meet,f?1:2000);await on(n,4.4);await rest(1.2,0);await on(to,5.5);await fade(1);
   const im=el('img','fin');im.src=FIN;im.alt='Fin';pg.replaceChildren(im);await fade(0);await rest(5);await fade(1);
   removeEventListener('resize',lay);cv.style.transform='';clearFx();playBgm(null);o.remove();}
