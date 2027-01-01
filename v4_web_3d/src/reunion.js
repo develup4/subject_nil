@@ -15,9 +15,9 @@ const tears=(a,n=5)=>{if(G.skip)return;let i=0;const f=()=>{if(i++>=n||!G.actors
 const petals=(x,z,n=60,p=1)=>{if(!G.skip)for(let i=0;i<n;i++)part({x:x+rnd(-5,3),y:rnd(.2,2.6),z:z+rnd(-3,3),vx:rnd(1.2,3)*p,vy:rnd(-.2,.7),vz:rnd(-.6,.6),l:rnd(2.4,4.6),s:rnd(.05,.1),r:rnd(1,1.2),gg:rnd(1,1.25),b:rnd(1.05,1.3),k:4,w:rnd(6),fi:1,rv:rnd(-4,4)});};
 const SIT={legL:[-1.02,0,.05],shinL:[1.0,0,0],legR:[-1.06,0,-.05],shinR:[1.05,0,0]},HOLD={armL:[-.78,0,.10],foreL:[-1.02,0,-.42],armR:[-.74,0,-.06],foreR:[-1.02,0,.40],spine:[.10,0,0],head:[.24,0,0]};
 let live=[];const every=f=>{G.updaters.add(f);live.push(f);};
-function pair(sx=-.27,rx=.27){const y=A(me,'syu',sx,-1.12,0),r=A('리엘','riel',rx,-1.12,0);for(const a of[y,r]){a.pose='sit';a.yaw=a.aim=0;}hush(y,r);return[y,r];}
+function pair(sx=-.27,rx=.27){const y=A(me,'syu',sx,-1.12,0),r=A('리엘','riel',rx,-1.12,0);for(const a of[y,r]){a.pose=a.gown||a.k==='riel2'?'sit':'low';a.yaw=a.aim=0;}hush(y,r);return[y,r];}
 const hush=(...l)=>{for(const a of l){a.arm(false);for(const w of[a.r.w,a.r.sh])if(w)w.visible=false;}};
-const sit=a=>{a.path=null;a.z=-1.12;a.pose='sit';a.aim=0;a.free=0;};
+const sit=a=>{a.path=null;a.z=-1.12;a.pose=a.gown||a.k==='riel2'?'sit':'low';a.aim=0;a.free=0;};
 function hold_(r){const b=book(r);r.g.parent.add(b);const f=()=>{if(!G.actors.has(r)){b.removeFromParent();G.updaters.delete(f);return;}b.userData.pose();};G.updaters.add(f);f();return b;}
 const scribble=(r,on)=>{r.wr=on;if(r.wf)return;r.wf=1;every(()=>{if(!r.fix||!r.wr)return;const t=G.time*9;r.fix.foreR=[HOLD.foreR[0]+Math.sin(t)*.05,0,HOLD.foreR[2]+Math.sin(t*.37)*.07];r.fix.handR=[.2+Math.sin(t*1.3)*.08,0,0];});};
 // one head on one shoulder; his hands on his knees, her hand over his (angles: tools/hands.mjs)

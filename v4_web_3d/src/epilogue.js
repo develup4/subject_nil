@@ -13,9 +13,9 @@ const fixTo=(a,f,t=1)=>{const o=a.fix||(a.fix={}),b=a.r.b,st={};for(const k in f
 const petals=(x,z,n=60,p=1)=>{if(!G.skip)for(let i=0;i<n;i++)part({x:x+rnd(-5,3),y:rnd(.2,2.6),z:z+rnd(-3,3),vx:rnd(1.2,3)*p,vy:rnd(-.2,.7),vz:rnd(-.6,.6),l:rnd(2.4,4.6),s:rnd(.05,.1),r:rnd(1,1.2),gg:rnd(1,1.25),b:rnd(1.05,1.3),k:4,w:rnd(6),fi:1,rv:rnd(-4,4)});};
 const SIT={legL:[-1.02,0,.05],shinL:[1.0,0,0],legR:[-1.06,0,-.05],shinR:[1.05,0,0]},HOLD={armL:[-.78,0,.10],foreL:[-1.02,0,-.42],armR:[-.74,0,-.06],foreR:[-1.02,0,.40],spine:[.10,0,0],head:[.24,0,0]};
 let shut=null,live=[];const every=f=>{G.updaters.add(f);live.push(f);};
-function pair(sx=-.27,rx=.27){const y=A(me,'syu2',sx,-1.12,0),r=A('리엘','riel2',rx,-1.12,0);for(const a of[y,r]){a.pose='sit';a.yaw=a.aim=0;}hush(y,r);r.r.sp.fat=1.3;return[y,r];}
+function pair(sx=-.27,rx=.27){const y=A(me,'syu2',sx,-1.12,0),r=A('리엘','riel2',rx,-1.12,0);for(const a of[y,r]){a.pose=a.gown||a.k==='riel2'?'sit':'low';a.yaw=a.aim=0;}hush(y,r);r.r.sp.fat=1.3;return[y,r];}
 const hush=(...l)=>{for(const a of l){a.arm(false);for(const w of[a.r.w,a.r.sh])if(w)w.visible=false;}};
-const sit=a=>{a.path=null;a.z=-1.12;a.pose='sit';a.aim=0;a.free=0;};
+const sit=a=>{a.path=null;a.z=-1.12;a.pose=a.gown||a.k==='riel2'?'sit':'low';a.aim=0;a.free=0;};
 function hold_(r){const b=book(r);r.g.parent.add(b);const f=()=>{if(!G.actors.has(r)){b.removeFromParent();G.updaters.delete(f);return;}b.userData.pose();};G.updaters.add(f);f();return b;}
 const scribble=(r,on)=>{r.wr=on;if(r.wf)return;r.wf=1;every(()=>{if(!r.fix||!r.wr)return;const t=G.time*9;r.fix.foreR=[HOLD.foreR[0]+Math.sin(t)*.05,0,HOLD.foreR[2]+Math.sin(t*.37)*.07];r.fix.handR=[.2+Math.sin(t*1.3)*.08,0,0];});};
 // one line down the cheek, slowly
@@ -37,7 +37,7 @@ async function third(){
   // 1. the field, two people apart
   cut({x:-1,y:4.6,z:-3,dist:17,pitch:.16,yaw:.75,fov:32},{x:-.95,y:1.0,z:-.4,dist:7.4,pitch:.07,yaw:.12},9,k=>1-(1-k)**2.4);await inn(2.4);UI.place('이스테니아','그리고, 세 번째 봄');await W(3.4);await note('봄. 이스테니아. 바람 좋음.',3.2);
   // 2. he comes over and sits down without a word
-  y.fix=null;y.aim=undefined;cut({x:-.1,y:.98,z:-1,dist:4.9,pitch:.05,yaw:.3},{dist:4.2,yaw:.18},9);y.go([[-1.4,.5],[-.3,-.62]],1.5);await W(2.3);fixTo(r,{head:[.10,-.3,0]},.6);y.path=null;y.aim=0;await W(.7);y.pose='sit';y.x=-.27;tween(.5,k=>{y.z=-.62-.5*k;});fixTo(y,{...HY,spine:SP},.9);await W(.8);fixTo(r,{head:HOLD.head},.8);await W(1.4);
+  y.fix=null;y.aim=undefined;cut({x:-.1,y:.98,z:-1,dist:4.9,pitch:.05,yaw:.3},{dist:4.2,yaw:.18},9);y.go([[-1.4,.5],[-.3,-.62]],1.5);await W(2.3);fixTo(r,{head:[.10,-.3,0]},.6);y.path=null;y.aim=0;await W(.7);y.pose='low';y.x=-.27;tween(.5,k=>{y.z=-.62-.5*k;});fixTo(y,{...HY,spine:SP},.9);await W(.8);fixTo(r,{head:HOLD.head},.8);await W(1.4);
   // 3. both look at the flowers
   cut({x:0,y:.95,z:-1.1,dist:4.3,pitch:.05,yaw:-.16},{dist:3.7,yaw:-.04},10);petals(-2,0,50);y.fix={...HY,spine:SP,head:[-.05,.05,0]};await W(1.6);await s(y,'......많군요.',2.2);await W(.3);await s(r,'또 그 말.',1.8);await W(.6);
   // 4. her profile, the pen

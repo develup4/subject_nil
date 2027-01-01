@@ -1,5 +1,5 @@
 // What is kept. From the fourth chapter on, the day ends with three lines and only one of them can stay; it stays as a small strength in
-// the fights that follow, and comes back at the very end. The answers given along the way are kept here too.
+// the fights that follow, and comes back at the very end. A finger still tapping through the talk must not choose: the lines wait until all three can be read. The answers given along the way are kept here too.
 import {G} from './engine.js';import {$,el,opt} from './ui.js';import {sfx} from './audio.js';
 const rd=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d;}catch(e){return d;}},wr=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
 export const flags=Object.assign({route:0},rd('snw_fl',{}));export const mark=(k,v)=>{if(G.recall)return v;flags[k]=v;wr('snw_fl',flags);return v;};
@@ -12,6 +12,6 @@ export const PAGE={
 export const mem=rd('snw_mem',{});export const has=k=>Object.keys(mem).some(n=>PAGE[n]&&PAGE[n][mem[n]]&&PAGE[n][mem[n]][1]===k);
 export const lines=()=>Object.keys(PAGE).filter(n=>mem[n]!==undefined).map(n=>PAGE[n][mem[n]][0]);
 export const pack=()=>({m:mem,f:flags});export const unpack=d=>{if(d.m&&typeof d.m==='object'){const m={};for(const n in PAGE)if([0,1,2].includes(d.m[n]))m[n]=d.m[n];wr('snw_mem',m);}if(d.f&&typeof d.f==='object'){const f={};for(const k of['route','claude','fils'])if([0,1].includes(d.f[k]))f[k]=d.f[k];wr('snw_fl',f);}};
-export async function keep(n){if(G.recall)return;G.skip=false;$('#skip').classList.remove('v');const o=el('div','');o.id='book';o.className='keep';const d=el('div'),pg=el('div','pg');d.append(pg);o.append(d);pg.append(el('small','','하나만 남길 수 있다면'));sfx('step');
-  const i=await new Promise(r=>{PAGE[n].forEach(([t,,e],i)=>{const b=el('button','');b.append(el('b','',t),el('span','',e));b.style.animationDelay=opt.fast?'0s':.3+i*.35+'s';b.onclick=ev=>{ev.stopPropagation();if(o.dataset.p)return;o.dataset.p=1;b.classList.add('pick');sfx('get');setTimeout(()=>r(i),opt.fast?0:1500);};pg.append(b);});$('#ui').append(o);});
+export async function keep(n){if(G.recall)return;G.skip=false;$('#skip').classList.remove('v');const o=el('div','');o.id='book';o.className='keep';const d=el('div'),pg=el('div','pg');d.append(pg);o.append(d);pg.append(el('small','','하나만 남길 수 있다면'));if(!Object.keys(mem).length){const p=el('p','tip','오늘 가운데 하나만 남고, 나머지는 잊힌다.');p.append(el('br'),'남긴 것은 앞으로의 싸움에 힘이 된다.');pg.append(p);}sfx('step');const t0=performance.now();
+  const i=await new Promise(r=>{PAGE[n].forEach(([t,,e],i)=>{const b=el('button','');b.append(el('b','',t),el('span','',e));b.style.animationDelay=opt.fast?'0s':.3+i*.35+'s';b.onclick=ev=>{ev.stopPropagation();if(o.dataset.p||!opt.fast&&performance.now()-t0<1400)return;o.dataset.p=1;b.classList.add('pick');sfx('get');setTimeout(()=>r(i),opt.fast?0:1500);};pg.append(b);});$('#ui').append(o);});
   mem[n]=i;wr('snw_mem',mem);o.classList.add('out');setTimeout(()=>o.remove(),600);$('#skip').classList.add('v');}
