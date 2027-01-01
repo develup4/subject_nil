@@ -6,7 +6,7 @@ import {map,cell} from './world.js';
 import {UI,$,el} from './ui.js';
 import {sfx} from './audio.js';
 // skills that hit whoever stands around: pointless with nobody there
-const HIT=new Set(['spin','cross','sweep','cleave']);
+const HIT=new Set(['spin','cross','sweep','cleave','swing']);
 const BACK=new Set(['riel','rena','claude','kisisA']),TANK=new Set(['park','roman','shmar','mael']);
 export class Hand{
   constructor(B,A){this.B=B;this.A=A;this.x=innerWidth*.6;this.y=innerHeight*.7;this.q=[];this.gap=.4;this.job=null;this.resume=null;this.home=null;this.saver=null;this.ultAt=B.st.t+1;this.log={};this.parries=0;
@@ -98,7 +98,7 @@ export class Hand{
   want(q,w){return this.A.dist(q,w)*.5+q.hp/q.max*2.2-(q===this.focus?1.4:0)-(q.mark?3:0)-(q.d.ai==='caster'||q.d.ai==='bomb'?1:0)-(q.stun>0?.8:0);}
   // stun or gather them just before the big one
   setup(u,free,s){const A=this.A;for(const q of free){if(q===u)continue;for(const id of['ice','quake'])if(this.can(q,id)){const k=A.think(q,.6,i=>i===id);if(k)return this.skill(q,k,'묶어 두기');}}return null;}
-  skill(u,s,why,kind='skill'){const A=this.A,B=this.B,[id,x,z]=s,k=A.SK[id],n=u.d.sk.indexOf(id),f=()=>UI.sb&&UI.sb[n]&&UI.sb[n][0];this.say(u,why&&why!==k.n?`${why}: ${k.n}`:k.n);const job={k:kind,u,id};u.last=id;const w=u.worn||(u.worn={});for(const i in w)w[i]*=.75;w[id]=(w[id]||0)+1;
+  skill(u,s,why,kind='skill'){const A=this.A,B=this.B,[id,x,z]=s,k={...A.SK[id],...(u.d.alt||{})[id]},n=u.d.sk.indexOf(id),f=()=>UI.sb&&UI.sb[n]&&UI.sb[n][0];this.say(u,why&&why!==k.n?`${why}: ${k.n}`:k.n);const job={k:kind,u,id};u.last=id;const w=u.worn||(u.worn={});for(const i in w)w[i]*=.75;w[id]=(w[id]||0)+1;
     // the field moves while the hand does: look once more before letting go, and keep the TP if nobody is left there
     const heal=k.t==='ally'||!!k.u,still=()=>heal?[id,x,z]:A.think(u,.01,q=>q===id);
     if(k.t==='self'){return this.go(job,[...this.pick(u),this.btn(f,()=>{if(HIT.has(id)&&!still())return this.again(u);A.cast(u,id,u.cx,u.cz);})]);}

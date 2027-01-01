@@ -202,7 +202,7 @@ async function s14(){ // S#14~17
   const P=[['syu',3,5],['claude',2,6],['park',4,3],['mael',3,2]];
   await battle({map:'forest',mood:'forest',lv:6,title:'숲의 잔존 세력',allies:P,waves:[[['slimeb',9,3],['slimeb',9,6],['mush',10,5],['ghost',11,2],['ghostred',13,3],['ghostred',13,7],['slimeb',11,8]]]});
   await stage('forest','night',{d:14,x:1,bgm:'dread'});four();const b=A('b','boss',6,.4,2,{scale:1.8});b.appear(1.4);await inn();sfx('rage');G.shake=.8;await T(`슈린츠|저 녀석이 우두머리인 것 같군요.\n파크|그런가. 어서 해치우고 돌아가도록 하지.\n클로드|아, 다리 아파. 얼른 끝내고 밥 먹자, 슈린츠!\n마엘|......`);await engage();clear();cine(false);
-  await battle({map:'forest',mood:'night',lv:7,title:'망령의 우두머리',bgm:'boss',goal:'우두머리를 물리치세요',allies:P,waves:[[['boss',11,5],['ghost',9,2],['ghost',9,8]]]});}
+  await battle({map:'forest',mood:'night',lv:7,title:'망령의 우두머리',bgm:'boss',goal:'우두머리를 물리치세요',allies:P,waves:[[['boss',11,5,{hp:.60,atk:.54}],['ghost',9,2],['ghost',9,8]]]});}
 async function s18(){
   await stage('plaza','dusk',{d:13,z:1.8,bgm:'town'});A('노인','oldman',2.2,2.4,2);A('슈린츠','syu',-1.4,2.4,3);A('클로드','claude',-2.8,3.2,3);A('파크','park',-2.8,1.6,3,{});A('마엘','mael',-4.2,2.4,3,{});UI.place('르노 섬','마을 광장');await inn(1.2);
   await T(`노인|수고들 했네. 어서 돌아오게. 이제 마을 안의 정리도 거의 다 되어 가네. 그건 그렇고 슈린츠 군, 그들의 실력은 어떻던가?\n슈린츠|제가 더 이상 이 마을에 머물지 않아도 될 만큼 좋았습니다.\n노인|그런가? 다행이군...\n클로드|슈린츠, 마을에 머물지 않는다니? 네가 숲에서 살고 있었다는 건 알고 있지만 그곳도 마을 안이잖아?`);C['슈린츠'].dir=2;
