@@ -3,14 +3,16 @@
 # the collar for an orange scarf, no sword. The eyes, the skin, the hands, the folds and the boots are dot for dot as they were.
 # On his head sits the apricot spirit with a mint sprout that young Shurintz wore in this place before him.
 # ten frames of 55x114, feet on the same line as the walkers' 55x90: four of a walk, standing with a smile, the same with the eyes closed, four of a walk to the left
-# usage: python3 tools/sprite_guest.py [OUT.png|-] [DIR]   with OUT.png only the guest is written there; else everything goes into src/dots.js: the five
-# of DOTS, the guest, and the sideways walk of Shurintz and Riel. Riel is the one of sprite_riel.py. DIR: take the walkers that sprite_polish.py wrote there
+# usage: python3 tools/sprite_guest.py [OUT.png|-] [DIR] [dress]   with OUT.png only the guest is written there; else everything goes into src/dots.js: the five
+# of DOTS, the guest, and the sideways walk of Shurintz and Riel. Riel is the one of sprite_riel.py. DIR: take the walkers that sprite_polish.py wrote there; with dress, those of
+# sprite_dress.py (and a ghost.png), and the guest wears what his model wears
 from PIL import Image,ImageDraw
 import base64,io,re,os,sys,subprocess,tempfile
-OUT=os.path.abspath(sys.argv[1]) if len(sys.argv)>1 and sys.argv[1]!='-' else None;POL=os.path.abspath(sys.argv[2]) if len(sys.argv)>2 else None;RT=os.path.abspath(os.path.dirname(__file__))+'/sprite_riel.py'
+OUT=os.path.abspath(sys.argv[1]) if len(sys.argv)>1 and sys.argv[1]!='-' else None;POL=os.path.abspath(sys.argv[2]) if len(sys.argv)>2 else None;DR=len(sys.argv)>3;RT=os.path.abspath(os.path.dirname(__file__))+'/sprite_riel.py'
 os.chdir(os.path.dirname(os.path.abspath(__file__))+'/../..');V='v1_vb_dx7/resources/final/';A3='v3_android_reboot/game/assets/'
 def cut(bmp,png):im=Image.open(V+bmp).convert('RGB').convert('RGBA');im.putalpha(Image.open(A3+png).convert('RGBA').split()[3]);return im
-SYU=Image.open(POL+'/syu.png') if POL else cut('Map2/Syu.bmp','syu.png')
+SYU=Image.open(POL+'/syu.png') if POL and not DR else cut('Map2/Syu.bmp','syu.png')
+if DR:sys.path.insert(0,os.path.dirname(RT));from sprite_dress import syu_d,F
 W,H,HT=55,90,24;S=Image.new('RGBA',(W*10,H+HT),(0,0,0,0))
 near=lambda c,L,t=14:any(abs(c[0]-q[0])<t and abs(c[1]-q[1])<t and abs(c[2]-q[2])<t for q in L)
 HAIR=[((12,2,84),(184,130,50)),((0,12,48),(156,104,38)),((4,14,52),(156,104,38)),((21,52,105),(232,184,86)),((4,38,76),(206,152,64)),((84,114,180),(255,234,154)),((92,106,164),(252,222,130)),((4,4,4),(108,66,24)),((20,26,108),(184,130,50)),((60,74,140),(232,184,86))]
@@ -38,7 +40,9 @@ def body(f,kind=''):
                 p=next(((x-k,y-k) for k in range(1,5) if ok(x-k,y-k)),None);q=next(((x+k,y+k) for k in range(1,5) if ok(x+k,y+k)),None)
                 if not p or not q:continue
                 X,Y=p if near(g(*p)[:3],[(252,254,252)],6) else q
-            c=g(X,Y)[:3];eye=(14<=x<=22 and 25+dy<=y<=35+dy) if side else (12<=x<=21 or 28<=x<=38) and 27+dy<=y<=36+dy
+            c=g(X,Y)[:3]
+            if DR:put(x,y,c);continue
+            eye=(14<=x<=22 and 25+dy<=y<=35+dy) if side else (12<=x<=21 or 28<=x<=38) and 27+dy<=y<=36+dy
             if near(c,[(216,210,220)],3) and y>=chin:c=(40,128,86)
             elif near(c,[(92,90,92)],3) and y>=chin:c=(252,248,236)
             elif y<chin:
@@ -54,14 +58,25 @@ def body(f,kind=''):
             elif near(c,[q[0] for q in BELT],9) and y<62:c=to(c,BELT)
             elif c[2]>c[0]+20:c=to(c,LEG)
             put(x,y,c)
+    if DR: # in the clothes of his model, then the hair and the legs in his colours
+        q=F(im);syu_d(q,f,True);im=q.im();px=im.load()
+        for y in range(H):
+            for x in range(W):
+                if not px[x,y][3]:continue
+                c=px[x,y][:3];eye=(14<=x<=22 and 25+dy<=y<=35+dy) if side else(12<=x<=21 or 28<=x<=38) and 27+dy<=y<=36+dy
+                if c[1]>c[2]+8:continue
+                if y<chin+1 and c[2]>c[0]+20:put(x,y,to(c,HAIR))
+                elif y<chin and max(c)<16 and not eye:put(x,y,HAIR[7][1])
+                elif y<chin+3 and near(c,[(61,61,61),(4,4,4)],8) and not eye:put(x,y,(140,70,24))
+                elif y>=chin and c[2]>c[0]+20:put(x,y,to(c,LEG))
     # the sleeves had no line around them on black; give the pale ones a shade where they end
-    for y in range(40,66):
+    for y in range(40,66) if not DR else():
         for x in range(1,W-1):
             if im.getpixel((x,y))[:3]==CREAM and im.getpixel((x,y))[3] and (not im.getpixel((x+1,y))[3] or not im.getpixel((x,y+1))[3]):put(x,y,CR2)
     # one end of the scarf
     k=[0,1,0,-1][f%4]
     T=['OOO...','OyyO..','OoyyO.','.OoyO.','.OoyO.','.OoyyO','..OoyO','..OoyO','..OooO','...OO.'] if not side else ['OOOOO......','yyyyyOOO...','oooyyyyyOO.','OOOoooyyyyO','...OOOoooO.','......OOO..']
-    for j,r in enumerate(T):
+    for j,r in enumerate(T if not DR else()):
         for i,z in enumerate(r):
             if z!='.':put((32 if not side else 33)+i+(k if not side and j>5 else 0),(41 if not side else 38)+j+dy+(k if side and i>6 else 0),{'O':SC[0],'o':SC[1],'y':SC[2]}[z])
     if kind: # the smile
