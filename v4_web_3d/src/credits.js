@@ -30,9 +30,13 @@ export async function credits(from){
   for(let i=from==='end'?99:0;i<CAST.length;i++){const[n,k]=CAST[i];await stage('blank','blank',{d:8});const a=A(n,k,0,.6,0,k==='kid'?{scale:.62}:{});a.yaw=-1.1;a.aim=.12;const h=k==='kid'?.62:.95;shot({x:0,z:.6,y:h,dist:k==='kid'?3.4:4.7,pitch:.03,yaw:.14},{yaw:-.1},4);post.fade=0;cap.textContent=n;nm.append(el('span','',n));lay();if(i===0)await fade(0);if(['syu','fils','ryumi','shmar','mael','roman','kisis','claude'].includes(k)){setTimeout(()=>{if(G.actors.has(a)){a.arm(true);a.play(['atk0','atk1','strikeH'][i%3],.7);}},f?5:900);}else if(['riel','rena','ben'].includes(k))setTimeout(()=>{if(G.actors.has(a))a.play('cast',1.1);},f?5:900);await rest(2.3);}
   await fade(1);
   for(const p of from==='end'?[]:PAGES){await SC[p.s]();post.fade=0;page(p.t,p.l,p.and?[el('div','and',p.and)]:[]);await fade(0);await rest(8.5);await fade(1);}
-  // two dates with twenty years between them: the old walkers alone, one word, then today, with a guest hurrying in to stand beside it
+  // two dates with twenty years between them: the old walkers alone, one word, then today, and a guest who joins the walkers
   out=true;clear();win.style.cssText='left:0;top:0;width:0;height:0;box-shadow:0 0 0 200vmax #000';
-  const yr=el('div','yr'),a=el('div','old','2003-2005'),w=el('div','andw','...그리고'),n=el('div','now'),g=el('i','guest'),to=el('div','you','이 게임을 플레이 해주신 모든 유저 여러분'),dd=dots();n.append(el('b','','2026'),g);g.append(el('small','','Claude'));g.style.backgroundImage=`url(${GUEST})`;yr.append(a,w,n,to);pg.replaceChildren(yr,dd);
-  const on=(e,s)=>{e.classList.add('on');return rest(s,0);};await fade(0);await on(a,3.4);a.classList.add('dim');await on(w,3);await on(n,4.4);g.classList.add('here');await rest(1.2,0);await on(to,5.5);await fade(1);
+  const yr=el('div','yr'),a=el('div','old','2003-2005'),w=el('div','andw','...그리고'),n=el('div','now'),to=el('div','you','이 게임을 플레이 해주신 모든 유저 여러분'),dd=dots();n.append(el('b','','2026'));yr.append(a,w,n,to);pg.replaceChildren(yr,dd);
+  // at the very end the three on the right fade, Claude walks in from that side, and Shurintz and Riel each take a place over to make room: three in a row, standing still
+  const g=el('i','guest');g.style.backgroundImage=`url(${GUEST})`;dd.append(g);
+  const meet=()=>{const k=dd.children,w=g.offsetWidth||55,pl=(k[1].offsetLeft-k[0].offsetLeft)/w||1.12,d=innerWidth/2+w*(.5-pl),v=w/55*142,T=Math.min(5.2,Math.max(1.8,d/v)),n=Math.max(1,Math.round(d/(w/55*68)*2)/2),q=f?.01:1; // one turn of the four frames carries him 68 of his own dots
+    dd.style.setProperty('--p',pl*100+'%');g.style.transitionDuration=T*q+'s';g.style.animationDuration=T/n*q+'s';const at=(s,c)=>setTimeout(()=>dd.classList.add(c),s*q*1000);at(0,'bye');at(.6,'in');at(.6+T-1.44,'shift');at(.6+T,'still');};
+  const on=(e,s)=>{e.classList.add('on');return rest(s,0);};await fade(0);await on(a,3.4);a.classList.add('dim');await on(w,3);setTimeout(meet,f?1:2700);await on(n,4.4);await rest(1.2,0);await on(to,5.5);await fade(1);
   const im=el('img','fin');im.src=FIN;im.alt='Fin';pg.replaceChildren(im);await fade(0);await rest(5);await fade(1);
   removeEventListener('resize',lay);cv.style.transform='';clearFx();playBgm(null);o.remove();}
