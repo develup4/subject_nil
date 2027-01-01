@@ -16,7 +16,7 @@ export const DEF={
  trail:{n:'복면의 트레일',m:'mage',hp:480,atk:14,sp:2.8,tp:310,ai:'ben',boss:1,call:[],say:['......','......리...']},husk:{n:'마을의 그림자',hp:560,atk:15,sp:2,tp:330,ai:'king',boss:1,scale:1.9,m:'boss',call:['ghost','ghostred']},ryumi:{n:'류미',hp:560,atk:14,sp:4.2,tp:340,ai:'ryumi',boss:1},ben:{n:'궁정마법사 벤',hp:640,atk:17,sp:2.8,tp:330,ai:'ben',boss:1},
  // twelve years ago: her own side, and the ones coming over the bridge
  ryumiA:{n:'류미',m:'ryumi',hp:210,mp:64,atk:34,sp:4.6,sk:['dash','spin','moon','cross']},otto:{n:'오토',m:'man1',gear:{w:['blade'],w2:['shield']},hp:180,mp:30,atk:20,sp:3.5,sk:['taunt','bash']},bella:{n:'벨라',m:'woman1',gear:{w:['spear']},hp:135,mp:34,atk:22,sp:3.8,sk:['pierce','sweep']},yujin:{n:'유진',m:'man2',gear:{w:['dagger']},hp:125,mp:44,atk:18,sp:3.8,sk:['aid','wind']},
- fatherA:{n:'아버지',m:'father',hp:170,mp:40,atk:12,sp:4.1,sk:['smoke']},hunter:{n:'류미',m:'ryumi',hp:9999,atk:15,sp:3.4,tp:330,ai:'ryumi',boss:1,mute:['......','......']},
+ fatherA:{n:'아버지',m:'scholar',hp:170,mp:40,atk:12,sp:4.1,sk:['smoke']},hunter:{n:'류미',m:'ryumi',hp:9999,atk:15,sp:3.4,tp:330,ai:'ryumi',boss:1,mute:['......','......']},
  war:{n:'적병',m:'pirate',tint:[.62,.74,1.1],hp:60,atk:14,sp:2.9,tp:290,ai:'melee'},warsh:{n:'적 방패병',m:'pirate',gear:{w2:['shield']},tint:[.5,.6,.95],hp:78,atk:13,sp:2.3,tp:255,ai:'melee',wall:1},warmg:{n:'적 술사',m:'mage',tint:[.6,.8,1.3],hp:50,atk:16,sp:2.2,tp:250,ai:'caster'},
  chief:{n:'복면의 검사',m:'thug',hp:250,atk:13,sp:3.6,tp:300,ai:'ryumi',boss:1,mute:['훗훗...','......아직이다.']},
  // three who change how a fight is read: one to walk around, one to watch the back line for, one to stop first

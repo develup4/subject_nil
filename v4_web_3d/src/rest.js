@@ -37,3 +37,6 @@ export async function wake(a,d=.55,pose){if(a.quilt){const q=a.quilt;a.quilt=nul
 export function tuck(a){if(a.quilt){const q=a.quilt;q.removeFromParent();a.quilt=hang(a,cover(a,CL[a.k]||0x6c6458,a.yaw,.06),a.x,a.y,a.z,a.yaw);}}
 // a moment passes: the picture goes dark while people change places
 export async function dim(f){if(!G.skip)await to(post,{fade:1},.5);f();if(!G.skip)await new Promise(r=>setTimeout(r,250));await to(post,{fade:0},.7);}
+
+// a child asleep on the back of whoever carries it
+export function piggy(k,a){k.pose='piggy';k.eyes=0;k.path=null;k.gz=null;if(!a.armed)a.ges='carry';const u=()=>{if(!G.actors.has(a)||!G.actors.has(k)){G.updaters.delete(u);if(G.actors.has(k))k.remove();return;}const y=a.yaw,l=.05*a.wk;k.aim=k.free=y;k.yaw=y;k.x=a.x-Math.sin(y)*(.19+l)-Math.cos(y)*.07;k.z=a.z-Math.cos(y)*(.19+l)+Math.sin(y)*.07;k.y=.66+(a.y||0)+(a.hop||0)+Math.abs(Math.sin(a.ph||0))*.03*a.wk;};G.updaters.add(u);u();return k;}

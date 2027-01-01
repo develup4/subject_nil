@@ -98,6 +98,8 @@ export const POSE={
  // asleep: on the back with a hand on the belly, or on the side with the knees drawn up
  lie:{_y:.10,_p:-1.5,spine:[.02,0,0],head:[.10,.34,0],armR:[-.52,.10,-.16],foreR:[-1.42,0,.75],armL:[.02,0,.20],foreL:[-.22,0,0],legL:[-.34,0,.07],shinL:[.60,0,0],legR:[-.06,0,-.09],shinR:[.10,0,0]},
  side:{_y:.20,_p:-1.5,_t:1.38,spine:[.16,0,0],head:[.10,0,-.16],armR:[-.95,0,.08],foreR:[-.95,0,.25],armL:[-.62,0,.06],foreL:[-1.35,0,-.35],legL:[-.95,0,.02],shinL:[1.25,0,0],legR:[-.55,0,-.02],shinR:[.95,0,0]},
+ // a child asleep on somebody's back
+ piggy:{spine:[.30,0,0],head:[.16,.62,.20],armL:[-1.35,0,-.10],foreL:[-.55,0,-.30],armR:[-1.35,0,.10],foreR:[-.55,0,.30],legL:[-1.05,0,.52],shinL:[1.15,0,0],legR:[-1.05,0,-.52],shinR:[1.15,0,0]},
  victory:{spine:[-.06,0,0],head:[-.05,0,0],armR:[-2.6,0,-.25],foreR:[-.15,0,0],armL:[.1,0,.5],foreL:[-1.5,0,-.5],legL:[-.05,0,.09],legR:[.05,0,-.09]},
  pend:{armR:[-1.05,0,.22],foreR:[-1.1,0,.35],armL:[-.2,0,.12],foreL:[-.3,0,0],head:[.28,0,0]},
  dg0:{_y:-.42,spine:[.42,.22,0],head:[.10,-.12,0],armR:[-1.25,0,.10],foreR:[-.25,0,0],armL:[-.62,0,.12],foreL:[-1.25,0,-.2],legL:[-1.5,0,.12],shinL:[1.5,0,0],legR:[.1,0,-.08],shinR:[1.45,0,0]},
@@ -127,11 +129,12 @@ export const GES={
  sink:{spine:[.30,0,0],head:[.26,0,0],armL:[-.46,0,.04],foreL:[-.80,0,-.46],armR:[-.46,0,-.04],foreR:[-.80,0,.46]}, // the same with the head down
  point:{armR:[-1.12,0,-.08],foreR:[-.38,0,.04],armL:[.05,0,.18],foreL:[-.30,0,0],spine:[.03,-.06,0]},
  fist:{armR:[-.55,0,-.20],foreR:[-1.75,0,.18],armL:[.05,0,.18],foreL:[-.45,0,0],spine:[.05,0,0]},
+ carry:{spine:[.16,0,0],head:[-.10,0,0],armL:[.34,0,.20],foreL:[-.72,0,-.34],armR:[.34,0,-.20],foreR:[-.72,0,.34]}, // holding the legs of a child on the back
  bow:{spine:[.20,0,0],head:[.22,0,0],armL:[.02,0,.10],foreL:[-.16,0,0],armR:[.02,0,-.10],foreR:[-.16,0,0]},
  aside:{head:[.10,.42,0],spine:[.03,.14,0]}
 };
 const ACT={atk0:[['a00',.0,.32],['a01',.42,.75],['ready',1]],atk1:[['a10',0,.32],['a11',.42,.75],['ready',1]],atk2:[['a20',0,.36],['a21',.46,.8],['ready',1]],wind:[['a00',.0,1]],windup:[['a20',.0,1]],strike:[['a21',0,.6],['ready',1]],strikeH:[['a01',0,.6],['ready',1]],hurt:[['hurt',0,.55],['ready',1]],cast:[['cast',0,1]],dash:[['dash',0,.7],['ready',1]],guard:[['guard',0,1]],smash:[['a20',0,.5],['a21',.62,1]],dig:[['dg0',0,.16],['dg1',.25,.41],['dg0',.5,.66],['dg1',.75,1]]};
-const GOWN=['riel','rena','trail'],LOWP=['sit','low','rest','knees','perch','kneel','crouch','down','slump','spent'];
+const GOWN=['riel','rena','trail'],LOWP=['piggy','sit','low','rest','knees','perch','kneel','crouch','down','slump','spent'];
 const CLOTH=['skF','skB','skL','skR','cape','cape2','cape3','tail','tail2','scA','scB','scC'];
 const blobT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,2,32,32,32);g.addColorStop(0,'rgba(10,14,34,.6)');g.addColorStop(.55,'rgba(10,14,34,.28)');g.addColorStop(1,'rgba(10,14,34,0)');x.fillStyle=g;x.fillRect(0,0,64,64);return new THREE.CanvasTexture(c);})();const blobG=new THREE.PlaneGeometry(1,1);blobG.rotateX(-PI/2);
 const _q=new THREE.Quaternion(),_e=new THREE.Euler();
