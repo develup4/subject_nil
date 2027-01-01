@@ -89,7 +89,7 @@ class Springs{constructor(js,B,g){this.B=B;this.g=g;this.j=[];this.on=true;const
      if(len>.09){d.copy(c).add(pv).multiplyScalar(.5);b.copy(d).sub(x.w);const e2=b.lengthSq();if(e2<R*R&&e2>1e-9){const pu=R-Math.sqrt(e2);c.addScaledVector(b.normalize(),pu*1.2);b.copy(c).sub(pv).setLength(len);c.copy(pv).add(b);}}}
     // a long coat: a leg that steps back lifts the strips either side of it together, so the boot cannot come out between two of them
     if(j.od){od.copy(j.od).applyQuaternion(hq);od.y=0;od.normalize();for(const x of this.col.boot){const R=x.wr*(x.o===this.B.shinL||x.o===this.B.shinR?this.lg:1.12)+j.r*S;b.copy(c).sub(x.w);const rr=R*R-b.y*b.y;if(rr<=0)continue;const ra=b.x*od.x+b.z*od.z,tg=Math.max(0,Math.abs(b.x*od.z-b.z*od.x)-.07*S),h2=rr-tg*tg;if(h2<=0)continue;const pu=Math.sqrt(h2)-ra;if(pu>0&&pu<.5*S){c.addScaledVector(od,pu);b.copy(c).sub(pv).setLength(len);c.copy(pv).add(b);}}}
-    const fl=(j.c==='legs'?.065:.03)*S;if(c.y<fl){c.y=fl;c.x+=(j.cur.x-c.x)*.35;c.z+=(j.cur.z-c.z)*.35;}
+    const fl=(j.c==='legs'?this.tuck?.088:.065:.03)*S;if(c.y<fl){c.y=fl;c.x+=(j.cur.x-c.x)*.35;c.z+=(j.cur.z-c.z)*.35;}
     j.prv.copy(j.cur);j.cur.copy(c);}
    b.copy(j.cur).sub(pv).normalize();q.setFromUnitVectors(a,b);q2.copy(pq).invert().multiply(q).multiply(pq);o.quaternion.copy(q2);o.matrix.compose(o.position,o.quaternion,o.scale);o.matrixWorld.multiplyMatrices(p.matrixWorld,o.matrix);}
   }}
@@ -109,10 +109,10 @@ export function rigOf(k){const m=lib[k],js=m.js;use(m.bt);use(m.ft);const u={uFl
  r.post=(dt,o)=>{for(const s of'LR'){const sg=s==='L'?1:-1;B['arm'+s].quaternion.copy(vb['arm'+s].quaternion).multiply(D[s]);B['fore'+s].quaternion.copy(Di[s]).multiply(vb['fore'+s].quaternion).multiply(D[s]);B['hand'+s].quaternion.copy(Di[s]).multiply(vb['hand'+s].quaternion).multiply(D[s]);
    const ar=vb['arm'+s].rotation;const lift=Math.max(0,-ar.x-.9)*.16;B['sh'+s].rotation.set(0,sg*-Math.min(.25,Math.max(0,-ar.x)*.10),sg*lift);
    const f=o.fist[s]*(o.fist[s]>.9?1.18:1);B['fi1'+s].rotation.set(0,0,-sg*(.28+f*1.15));B['fi2'+s].rotation.set(0,0,-sg*(.34+f*1.35));B['th1'+s].rotation.set(sg*0,-sg*-(.15+f*.35),-sg*(.12+f*.45));B['th2'+s].rotation.set(0,sg*(.1+f*.6),0);
-   const lx=B['leg'+s].rotation.x+B['shin'+s].rotation.x;B['foot'+s].rotation.x=o.flat*Math.max(-.5,Math.min(.8,-lx));}
+   const lx=B['leg'+s].rotation.x+B['shin'+s].rotation.x;B['foot'+s].rotation.x=o.tuck?.95:o.flat*Math.max(-.5,Math.min(.8,-lx));B['foot'+s].scale.setScalar(o.tuck?.01:1);B['shin'+s].scale.setScalar(o.tuck?.78:1);}
   for(const e of[B.eyeL,B.eyeR])if(e)e.rotation.set(0,(o.ey||0)*.42,0);
   B.uchest.rotation.set(B.chest.rotation.x*.4,B.spine.rotation.y*.25,0);const lod=o.far&&m.bg2?m.bg2:m.bg;if(mesh.geometry!==lod){mesh.geometry=lod;line.geometry=lod;}
   if(r.pole){const w=r.w;w.quaternion.setFromUnitVectors(ZU,UPR);g.updateWorldMatrix(true,false);root.updateWorldMatrix(false,true);w.parent.getWorldQuaternion(q);q.invert();a.set(r.px||0,1,r.pz||0).normalize().applyQuaternion(q);q2.setFromUnitVectors(ZU,a);w.quaternion.slerp(q2,r.pole*.86);}
-  if(o.sim){sp.lap=o.lap;sp.run(dt,o.wind,o.t,o.yaw);}else sp.fresh=true;};
+  if(o.sim){sp.lap=o.lap;sp.tuck=o.tuck;sp.run(dt,o.wind,o.t,o.yaw);}else sp.fresh=true;};
  r.paint=()=>{};r.express=(dt,emo,open,mouth,t)=>{wearU.value=G.quality>0&&!G.plain?1:0;const E=EM[emo]||EM[''];const e=1-Math.exp(-dt*14);for(let i=0;i<js.mn;i++){let v=E[i]||0;mv[i]+=(v-mv[i])*(dt?e:1);face.morphTargetInfluences[i]=mv[i];}const cl=(emo==='joy'?0:1-open);face.morphTargetInfluences[5]=Math.max(0,Math.min(1-mv[0],cl));const ph=(t*7|0)%3,mm=mouth*(emo==='wide'?.5:.85);face.morphTargetInfluences[7]=ph===0?mm:mm*.25;face.morphTargetInfluences[8]=ph===1?mm*.7:0;face.morphTargetInfluences[9]=ph===2?mm*.8:0;};
  r.dispose=()=>{m.bt.userData.n--;m.ft.userData.n--;bm.dispose();fm.dispose();lm.dispose();sk.dispose();r.wp.forEach(w=>w.userData.mats.forEach(m=>m.dispose()));};return r;}
