@@ -22,7 +22,8 @@ def fam(pkg,name,ws,txt=txt):
 k='/tmp/fcache';sig=str(hash(''.join(sorted(txt))))
 import hashlib;sig=hashlib.md5((''.join(sorted(txt))+open('src/credits.js').read()+open('src/battle.js').read()).encode()).hexdigest()
 if not(os.path.exists(k) and open(k).read(32)==sig): open(k,'w').write(sig+fam('hahmlet','Hah',[400,700])+fam('ibm-plex-sans-kr','Plex',[400,600])+fam('noto-serif-kr','Hj',[700],set(c for c in open('src/battle.js').read() if '\u4e00'<=c<='\u9fff' or '\uf900'<=c<='\ufaff'))+fam('iceland','Ice',[400],set(map(chr,range(33,127))))+fam('nanum-myeongjo','Myeong',[400],set(map(chr,range(33,127)))|set(re.sub(r'\s','',re.sub(r'//.*','',open('src/credits.js').read())))))
-fonts=open(k).read()[32:]
+import sys;sys.path.insert(0,'tools');from dots import dots
+fonts=open(k).read()[32:]+dots('ibm-plex-sans-kr','PlexD')+dots('hahmlet','HahD')
 subprocess.run(['npx','esbuild','src/main.js','--bundle','--minify','--format=iife','--target=es2020','--outfile=/tmp/w.js','--log-level=warning'],check=True)
 js=open('/tmp/w.js').read().replace('</script','<\\/script')
 h='<!DOCTYPE html>\n<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><title>Subject Nil</title>\n<meta name="claude:search" content="Subject Nil(제목 없음), 브라우저에서 바로 하는 한국어 3D 실시간 SRPG. 칸을 눌러 움직이며 파이어볼을 피하고 받아치는 전투와, 슬픔을 잊은 검사 슈린츠의 이야기를 즐기는 게임. 2003년 학생 게임의 웹 리부트. Real-time tactical RPG, web game remake.">\n<style>'+fonts+open('src/style.css').read()+'</style></head><body><canvas id="c"></canvas>'+open('src/body.html').read()+'<script>/*A*/window.AV="'+hashlib.md5(b''.join(open('dist/a/'+f,'rb').read() for f in sorted(os.listdir('dist/a')))).hexdigest()[:8]+'";'+js+'</script></body></html>'
