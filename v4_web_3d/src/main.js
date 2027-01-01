@@ -1,6 +1,7 @@
 import {version} from '../package.json';
 import {drop as uncut,shatter} from './cutaway.js';
-import {THREE,initEngine,render,update,Actor,cam,G,post,to,hold,setQuality,project,renderer,view,clamp} from './engine.js';
+import {THREE,POSE,initEngine,render,update,Actor,cam,G,post,to,hold,setQuality,project,renderer,view,clamp} from './engine.js';
+import * as REST from './rest.js';
 import {initWorld,loadMap,cell,map as M0} from './world.js';
 import {UI,$,uiTap,opt,saveOpt,el,btn} from './ui.js';
 import {initAudio,playBgm,nowPlaying,suspend,vol,setVol,sfx} from './audio.js';
@@ -18,7 +19,7 @@ vol.m=opt.m;vol.s=opt.s;
 // 'auto' starts from what this device could hold last time, gives way a little at a time and comes back up only on another day
 const LV=[[0,.8],[0,1],[1,.8],[1,1],[2,.8],[2,1]],auto={on:()=>opt.q>2,i:5,save(){try{localStorage.setItem('snw_lv',JSON.stringify([this.i,Date.now()]));}catch(e){}},init(){let i=(navigator.deviceMemory||8)<4?3:5;try{const[k,t]=JSON.parse(localStorage.getItem('snw_lv'));if(LV[k])i=Date.now()-t>1728e5?Math.min(5,k+1):k;}catch(e){}this.i=i;},down(){if(this.i<1)return;this.i--;this.save();setQuality(...LV[this.i]);},start(){setQuality(...(this.on()?LV[this.i]:[opt.q,1]));}};auto.init();UI.quality=()=>auto.start();[G.quality,G.rs]=auto.on()?LV[auto.i]:[opt.q,1];
 try{initEngine($('#c'));}catch(e){$('#load span').textContent='이 브라우저에서는 3D 그래픽(WebGL)을 켤 수 없어요. 크롬이나 사파리 최신 버전에서 열어 주세요.';throw e;}initWorld();
-window.SN={THREE,shatter,color:c=>new THREE.Color(c),Actor,epilogue,loadMap,settled,ready,UI,G,opt,BT,CH,playBgm,nowPlaying,credits,cam,post,cell,project,mapName:()=>M0&&M0.name,info:()=>{const r=renderer.info.render;return[r.calls,r.triangles];},step:update,draw:render,get B(){return BT.B;},play};
+window.SN={THREE,POSE,rest:REST,shatter,color:c=>new THREE.Color(c),Actor,epilogue,loadMap,settled,ready,UI,G,opt,BT,CH,playBgm,nowPlaying,credits,cam,post,cell,project,mapName:()=>M0&&M0.name,info:()=>{const r=renderer.info.render;return[r.calls,r.triangles];},step:update,draw:render,get B(){return BT.B;},play};
 let lt=0,acc=0,slow=0,fr=0;function loop(t){requestAnimationFrame(loop);if(document.hidden)return;const dt=Math.min(.05,(t-lt)/1000||0);lt=t;if(window.HOLD)return;const n=window.FAST||1;for(let i=0;i<n;i++)if(!(BT.B&&BT.B.paused))update(n>1?1/30:dt);if(!window.NORENDER&&!lost)render();if(n===1&&auto.on()){fr++;acc+=dt;if(acc>2.5){const f=fr/acc;slow=f<27?slow+1:0;if(slow>=2){auto.down();slow=0;}fr=0;acc=0;}}}
 // a phone may take the picture away while the game is in the background. three.js draws everything again when it comes back; if it does not, offer the way in again
 let lost=0;$('#c').addEventListener('webglcontextlost',e=>{e.preventDefault();lost=1;const B=BT.B;if(B)B.paused=true;const l=$('#load');l.querySelector('button')?.remove();$('#load span').textContent='화면을 다시 그리는 중';l.style.display='';l.classList.remove('off');clearTimeout(lt2);lt2=setTimeout(()=>{if(!lost)return;$('#load span').textContent='화면이 돌아오지 않아요. 이 장면부터 다시 열게요.';$('#load span').after(btn('다시 열기',()=>location.reload()));},5000);});let lt2=0;
