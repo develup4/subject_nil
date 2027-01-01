@@ -5,7 +5,7 @@
 # The girl: yellow dress, white apron and sleeves, dark stockings. The merchant: a long shirt with two red bands, a wide belt. Claude (sprite_guest.py calls
 # syu_d with CLAUDE): the green tunic edged with gold, the orange scarf, white sleeves with leather cuffs.
 # the frames to the right are the mirror of those to the left, as they are in the originals
-# usage: python3 tools/sprite_dress.py DIR RIEL.png [model|mid]   writes syu riel girl merchant .png ; RIEL.png: what sprite_riel.py made; the red of the robe
+# usage: python3 tools/sprite_dress.py DIR RIEL.png [model|mid] [a|b|c]   writes syu riel girl merchant .png ; RIEL.png: what sprite_riel.py made; the red of the robe, the hood from the side
 import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 A=sys.argv[1:] if __name__=='__main__' else ['.'];sys.argv=[sys.argv[0],A[0]]+A[1:2]
 from sprite_polish import *
@@ -395,7 +395,173 @@ def riel_w(f,n):
         for x,y in head:
             if robe(was(x,y)) and x<nk[0]+9 and y<nk[2]-1 and any(hair(was(*q)) for q in four(x,y)):f.put(x,y,GD)
     strands(f,tl,hands)
-def riel_all(f,n):return riel_d(f,n) if n<4 else riel_w(f,n)
+# ---- Riel from the side: only the face is the old one. The hood opens in one bow from above the brow to under the chin, its back runs down over the nape into the cape
+def spline(P,k=14): # a smooth line through points
+    Q=[P[0]]+list(P)+[P[-1]];o=[]
+    for i in range(1,len(Q)-2):
+        a,b,c,d=Q[i-1:i+3]
+        for j in range(k):
+            t=j/k;o.append(tuple(.5*(2*b[m]+(c[m]-a[m])*t+(2*a[m]-5*b[m]+4*c[m]-d[m])*t*t+(3*b[m]-a[m]-3*c[m]+d[m])*t**3) for m in(0,1)))
+    return o+[tuple(P[-1])]
+def inside(poly,x,y):
+    c=False;j=len(poly)-1
+    for i in range(len(poly)):
+        (xi,yi),(xj,yj)=poly[i],poly[j]
+        if(yi>y)!=(yj>y) and x<(xj-xi)*(y-yi)/(yj-yi)+xi:c=not c
+        j=i
+    return c
+HOOD={'a':dict(open=[(12.6,9),(18,12.2),(22.6,18.5),(24.9,26.5),(24.2,33.5),(20.6,39)],back=[(12.6,9),(17.5,3.6),(26,.9),(35,2.4),(42,8),(45.4,16.5),(44.9,25),(42.6,31),(39.6,36.4)],c=(27,13)),
+ 'b':dict(open=[(14.6,5.6),(18.6,12),(22,19.5),(24.4,27),(24.4,33.5),(21,39)],back=[(14.6,5.6),(21,2.4),(30,1),(37.6,3.6),(42.4,10.5),(44.4,20),(43.8,27.5),(41.8,32.6),(39.4,36.6)],c=(28,13)),
+ 'c':dict(open=[(12.6,9),(18,12.2),(22.6,18.5),(24.9,26.5),(24.2,33.5),(20.6,39)],back=[(12.6,9),(17.5,3.6),(26,1),(35,2.8),(42,8.6),(46.6,16.5),(49.6,24.6),(49,29),(44.6,32.4),(39.8,36.4)],c=(28,13))}
+HV=A[3] if len(A)>3 else 'c'
+# moves of the head against the first frame; outlines of the robe, front and back, from the cape down; hem; sleeves as before
+SD={8:dict(h=(0,0),fr=[(18.6,44),(17.6,52),(16.6,60),(14,70),(10.4,79),(7.4,84.5)],bk=[(38.6,44),(39.4,52),(40.6,61),(43.8,71),(48,80),(51.4,86)],sag=1.2),
+ 9:dict(h=(1,0),fr=[(19.4,44),(18.2,52),(16.8,60),(13.6,70),(9.2,79),(5.6,84.5)],bk=[(39.4,44),(40.4,52),(42,61),(45.6,71),(49.8,80),(53,86)],sag=1.4),
+ 10:dict(h=(0,0),fr=[(18.6,44),(17.7,52),(16.9,60),(14.8,70),(11.6,79),(8.8,84.5)],bk=[(38.6,44),(39.6,52),(41.2,61),(44.8,71),(49.4,80),(53,86)],sag=1.2),
+ 11:dict(h=(1,1),fr=[(19.4,45),(18.2,53),(17,61),(14.2,71),(10.2,79.5),(7,84.8)],bk=[(39.8,45),(40.6,53),(41.8,62),(44.6,72),(48.6,80),(51.8,86)],sag=1.4)}
+def riel_s(f,n,var=None):
+    h=HOOD[var or HV];d=SD[n];p=RS[n];was=f.was;T=CR[RED];dx,dy=d['h'];mv=lambda P:[(x+dx,y+dy) for x,y in P]
+    flesh=[(204,118,68),(244,186,124),(252,214,164),(236,158,124),(252,238,212)];green=lambda c:c and c[1]>c[0]+8
+    sole_riel(f,n)
+    hands={q for q in f.all(lambda c,x,y:45<y<67 and isin(c,flesh[:4],9))};book={q for q in f.all(lambda c,x,y:45<y<70 and isin(c,[(12,42,116)],6))};hands|=book
+    hands|={(x,y) for x,y in f.all(lambda c,x,y:45<y<70 and(min(c)>205 or isin(c,[(52,10,4)],6)) and any(q in book for q in((x-1,y),(x+1,y),(x,y-1),(x-1,y-1),(x+1,y-1),(x,y+1))))}
+    shoes={q for q in f.all(lambda c,x,y:y>80 and not robe(c))}
+    face={(x,y):f.g(x,y) for x,y in f.all(lambda c,x,y:y<40+dy and x<24+dx and not robe(c) and not green(c) and not isin(c,[(212,66,60),(180,38,52),(156,18,20),(108,14,20)],12) and(y>18+dy or isin(c,flesh,9)))}
+    for x,y in f.all(lambda c,x,y:green(c) and 18+dy<y<24+dy and 14+dx<x<23+dx):face.setdefault((x,y),(204,118,68))
+    keep={q:f.g(*q) for q in hands|shoes}
+    for y in range(H):
+        for x in range(W):f.put(x,y,keep.get((x,y)))
+    O=spline(mv(h['open']));B=spline(mv(h['back']));RM=spline([O[-1],(27+dx,40.6+dy),(34+dx,39.6+dy),B[-1]]);hood={(x,y) for y in range(H) for x in range(W) if inside(O+RM+B[::-1],x+.01,y+.01)}
+    tp=min(y for x,y in hood);hood={q for q in hood if q[1]>tp or sum(y==tp for x,y in hood)>4} # no lone dot on top
+    OP=lambda t:O[min(len(O)-1,int(t*(len(O)-1)))]
+    near_o=lambda x,y:min((x-a)**2+(y-b)**2 for a,b in O)**.5
+    # the robe
+    fr,bk=spline(d['fr']),spline(d['bk']);fx=lambda y:min(fr,key=lambda q:abs(q[1]-y))[0];bx=lambda y:min(bk,key=lambda q:abs(q[1]-y))[0]
+    hay,hby=d['fr'][-1][1],d['bk'][-1][1];ha,hb=d['fr'][-1][0],d['bk'][-1][0]
+    bottom=lambda x:mix(hay,hby,(x-ha)/(hb-ha))+d['sag']*(1-(2*(x-ha)/(hb-ha)-1)**2)
+    body={};t0=d['fr'][0][1]
+    for y in range(t0,H):
+        a,b=fx(y),bx(y)
+        for x in range(round(a),round(b)+1):
+            if y<=bottom(x):body[(x,y)]=(x-a)/max(1,b-a)
+    for (x,y),u in body.items():
+        k=3 if .3<u<.55 else 2 if .16<u<.74 else 1
+        wy=p['waist'][0];wd=bx(y)-fx(y)
+        if y>wy+3:
+            for i,q in enumerate((.4,.6,.8)):
+                e=(u-q)*wd;ww=.5+(y-wy)/24
+                if y>wy+4+4*(i%2) and 0<=e+.5<ww+.4:k=max(0,k-(2 if y>wy+12 else 1))
+                elif y>wy+9 and -1.6<=e<-.5:k=min(3,k+1)
+        if (x-1,y) not in body or(x+1,y) not in body:k=0
+        if y>bottom(x)-4:k=max(0,k-1)
+        f.put(x,y,T[k])
+    for x in range(W):
+        ys=[y for xx,y in body if xx==x]
+        if ys:
+            y=max(ys);f.put(x,y,T[0])
+            if y>wy+10:f.put(x,y-1,GL if x%4 else GD)
+    for y in range(t0,H): # dark cloth and gold line, bending with the front
+        a=round(fx(y));w=1 if y<wy else 2+(y-wy)//10
+        for i in range(w+1):
+            q=(a+i,y)
+            if q in body and y<max(yy for xx,yy in body if xx==a+i)-1:f.put(*q,GD if i==w else D1 if i==1 and y%4 else D0)
+    for (x,y) in shoes:
+        if (x,y) not in body:f.put(x,y,keep[(x,y)])
+    def sleeve(s):
+        (a0,b0,y0),(a1,b1,y1)=s
+        for y in range(y0,y1+1):
+            t=(y-y0)/(y1-y0);a,b=mix(a0,a1,t),mix(b0,b1,t)
+            for x in range(round(a),round(b)+1):
+                u=(x-a)/max(1,b-a);f.put(x,y,(GL if x%3 else GD) if y==y1 else T[0] if x==round(a) or x==round(b) else T[3] if .15<u<.55 else T[2] if u<.78 else T[1])
+    if p['far']:sleeve(p['far']);[f.put(x,y,keep[(x,y)]) for x,y in hands if abs(x-sum(p['far'][1][:2])/2)<8 and(x,y) not in book]
+    # belt: to be seen from the buckle to the arm
+    a,b=fx(wy),bx(wy)
+    for x in range(round(a),round(b)+1):
+        v=(x-a)/(b-a);y=round(wy+1-1.6*v)
+        for j,c in((0,L1),(1,L0)):
+            if (x,y+j) in body:f.put(x,y+j,c)
+    x,y=round(a)+1,wy
+    for i in range(-1,2):
+        for j in range(0,4):f.put(x+i,y+j,L0 if i==0 and j in(1,2) else GD if j==3 or i==1 else GL)
+    if n==9 or n==11:
+        for q in book|hands:f.put(*q,keep[q])
+    sleeve(p['near'])
+    for q in hands:
+        if not p['far'] or abs(q[0]-sum(p['near'][1][:2])/2)<11 or q in book:f.put(*q,keep[q])
+    # cape
+    ca,cay,cb,cby=p['cape'];nk=(20+dx,39.4+dx,38+dy);cape={}
+    for y in range(nk[2]-2,60):
+        ta,tb=min(1,max(0,(y-nk[2]+1)/(cay-nk[2]+1))),min(1,max(0,(y-nk[2]+1)/(cby-nk[2]+1)));a,b=mix(nk[0],ca,ta**.7),mix(nk[1],cb,tb**.8)
+        for x in range(round(a),round(b)+1):
+            v=(x-ca)/(cb-ca)
+            if y<=mix(cay,cby,v)+2.6*(1-(2*v-1)**2):cape[(x,y)]=(x-a)/max(1,b-a)
+    for (x,y),u in cape.items():
+        if (x,y) in hands and y>51:continue
+        low=max(yy for xx,yy in cape if xx==x);k=3 if .26<u<.52 else 2 if .1<u<.72 else 1
+        if (x-1,y) not in cape or(x+1,y) not in cape:k=0
+        for q in(.34,.58,.8):
+            if y>nk[2]+4 and abs((u-q)*(cb-ca))<.55:k=max(0,k-1)
+        c=T[k]
+        if y==low:c=GL if .08<u<.92 else GD
+        elif y==low-3 and round(x-ca)%5==2 and .1<u<.92:c=GD
+        f.put(x,y,c)
+        if y==low and(x,y+1) not in hands and f.g(x,y+1) and f.g(x,y+1) not in(D0,D1):f.put(x,y+1,T[0])
+    gx,gy=round(nk[0])-1,nk[2]+5
+    for i in range(-1,2):
+        for j in range(-1,3):f.put(gx+i,gy+j,GD)
+    f.put(gx,gy,(160,240,200));f.put(gx,gy+1,(40,168,124))
+    # strands of hair: a tapering line from root over a bend to the tip
+    def lock(a,m,b,w0,w1,tone=0):
+        P=[((1-t)**2*a[0]+2*t*(1-t)*m[0]+t*t*b[0],(1-t)**2*a[1]+2*t*(1-t)*m[1]+t*t*b[1],t) for t in[i/60 for i in range(61)]]
+        for y in range(H):
+            for x in range(W):
+                e,t,sx=min((((x-q[0])**2+(y-q[1])**2)**.5,q[2],x-q[0]) for q in P);hw=mix(w0,w1,t**1.3)/2
+                if e<=max(.5,hw):f.put(x,y,RH['0' if t>.9 or sx>hw*.45 and hw>.8 else('4' if tone and .15<t<.4 else '3') if sx<-hw*.1 and t<.6 and hw>.8 else '2' if t<.75 else '1'])
+    ox,oy=dx,dy
+    bk0=36+ox
+    for a,m,b,w0,w1,tn in(((33.6+ox,36+oy),(35.4+ox,44+oy),(38.6+ox,50.5+oy),3.6,.8,0),((40+ox,34.6+oy),(43.4+ox,43+oy),(42+ox,52+oy),3.6,.8,0),((37+ox,35+oy),(40+ox,45+oy),(40.8+ox,56+oy),4.4,.8,1)):lock(a,m,b,w0,w1,tn)
+    G=set(RH.values())
+    for y in range(36+oy,50+oy): # no holes between the strands
+        r=[x for x in range(30+ox,W) if f.g(x,y) in G]
+        for a,b in zip(r,r[1:]):
+            if 1<b-a<4:[f.put(x,y,RH['0']) for x in range(a+1,b)]
+    for q in hands:
+        if q[0]>38 and q[1]>51:f.put(*q,keep[q])
+    # inside the hood, then the face, then the hair over the brow
+    for y in range(H):
+        for x in range(W):
+            if (x,y) not in hood and O[0][1]+2<y<39+dy and(near_o(x,y)<2.3 and x>13+dx or y>29+dy and 17+dx<x<25+dx) and(y<36+dy or x>19+dx) and((x,y) not in cape or y<37+dy):f.put(x,y,D0)
+    for y in range(13+dy,20+dy):
+        for x in range(14+dx,23+dx):
+            if (x,y) not in hood and x>14.5+dx-(y-13-dy)*.3:f.put(x,y,(204,118,68))
+    for q,c in face.items():
+        if q not in hood:f.put(*q,c)
+    a0,a1,a2,a3=OP(.06),OP(.2),OP(.33),OP(.46)
+    lock((a3[0]-.2,a3[1]),(a3[0]+2.3,a3[1]+9),(23.4+dx,38+dy),2.8,.9,1)
+    # over the brow: three locks that part, drawn dot by dot
+    for y in range(round(O[0][1])+1-dy,15):
+        c=11+max(0,13-y)*.62
+        for x in range(9,24):
+            if x>=c-.5 and (x+dx,y+dy) not in hood:k=int((x-c)*1.1+(y*.45));f.put(x+dx,y+dy,RH['3' if x<c+.5 else '4' if x<c+1.5 and y>9 else '2312'[k%4]])
+    ART=['.343221233210','.332210233211','.3221s2321s21','.3210s2321s321','.221ss1321s210','.210sss210ss10','..10ss.10.s.10','..1.....0....0','..1','..0']
+    for j,q in enumerate(ART):
+        for i,c in enumerate(q):
+            if c!='.' and (10+i+dx,14+j+dy) not in hood:f.put(10+i+dx,14+j+dy,RH[c] if c!='s' else(204,118,68))
+    for q,c in face.items():
+        if q not in hood and max(c)<10 and 19+dy<=q[1]<23+dy:f.put(*q,c)
+    # the hood
+    cx,cy=h['c'][0]+dx,h['c'][1]+dy
+    F1=spline(mv([(33,7),(37.2,14),(38.6,22),(37.2,31),(35.6,38)]));dist=lambda L,x,y:min((x-a)**2+(y-b)**2 for a,b in L)**.5
+    for x,y in hood:
+        e=((x-cx-(y-cy)*.3)/16.5)**2+((y-cy)/18)**2;k=3 if e<.2 else 2 if e<.55 else 1
+        if dist(F1,x,y)<.6 and y>9+dy:k=max(0,k-1)
+        elif dist(F1,x+1,y)<.6 and y>12+dy:k=min(3,k+1)
+        if dist(RM,x,y)<2.4:k=min(k,1)
+        if dist(RM,x,y)<1.1:k=0
+        o=near_o(x,y)
+        if any(q not in hood and q not in cape for q in four(x,y)) and o>1.3:k=0
+        f.put(x,y,(GL if y<20+dy or y%4 else GD) if o<=.95 and y<38.5+dy else T[0] if o<=1.9 and y<38+dy and 0 else T[k])
+def riel_all(f,n):return riel_d(f,n) if n<4 else riel_w(f,n) if n<8 else riel_s(f,n)
 def girl_d(f,n):
     Y0,Y1,Y2,Y3=(160,98,32),(216,154,64),(244,196,100),(252,226,156);G,GD=(196,194,196),(108,106,108);was=f.was
     cloth=set(f.all(lambda c,x,y:40<y<62 and 14<=x<=40 and isin(c,[WHT,G,GD,(140,2,28),(244,54,68),(180,38,52),(0,0,0)],8)))
@@ -453,7 +619,7 @@ def dress(name,src,fn,k=16):
     for n,m in enumerate((0,1,0,3,4,5,6,7,8,9,10,11,-8,-11,-10,-9)):
         t=lambda i:np.array(i.convert('RGBA') if m>=0 else i.convert('RGBA').transpose(Image.Transpose.FLIP_LEFT_RIGHT)).copy()
         own=np.array(src.crop((W*n,0,W*n+W,H)).convert('RGBA'));like=t(src.crop((W*abs(m),0,W*abs(m)+W,H)));d=t(D[abs(m)])
-        k=(own!=like).any(2)&(d==like).all(2);k[36:]=False;d[k]=own[k] # a frame keeps the few dots that are its own
+        k=(own!=like).any(2)&(d==like).all(2);k[36:]=False;k&=m>=0 and m<8 or name!='riel';d[k]=own[k] # a frame keeps the few dots that are its own
         o.paste(Image.fromarray(d,'RGBA'),(W*n,0))
     o.save(f'{OUT}/{name}.png')
 if __name__=='__main__':
