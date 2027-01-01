@@ -47,7 +47,7 @@ export const range=u=>u.rageT>0?99:Math.floor(u.tp/COST.step);
 class Unit{
   constructor(k,cx,cz,team,o={}){const d=DEF[k];this.k=k;this.d=d;this.name=o.name||d.n;this.team=team;this.cx=cx;this.cz=cz;const[x,z]=cell(cx,cz);
     const lv=B.lv;const f=team?(B.cfg.allies.length>1&&!opt.help&&!opt.auto?.8:1)*(1.5+.2*lv)*(d.boss?1+.34*(B.hands-1):1+.46*(B.hands-1)):1+.12*lv;this.max=Math.round(d.hp*f*(o.hp||1));this.hp=this.max;this.mmp=(d.mp||0)+(team?0:lv*4);this.mp=this.mmp;this.atk=d.atk*(o.atk||1)*(team?1.25+.13*lv:1+.12*lv);
-    this.a=new Actor(d.m||k,x,z,{dir:team?0:1,scale:d.scale||1,armed:true,pose:'ready',gear:d.gear,tint:d.tint});if(!team&&d.own&&this.a.r.u.uOwn)this.a.r.u.uOwn.value.set(...d.own);this.tp=team?rnd(0,350):600;this.path=[];this.order=null;this.busy=0;this.g=0;this.def=0;this.hit=0;this.rage=0;this.rageT=0;this.keen=0;this.ph=0;this.lastMove=-9;this.lastPos=[x,z];this.stun=0;this.near=new Set();
+    this.a=new Actor(d.m||k,x,z,{dir:team?0:1,scale:d.scale||1,armed:true,pose:'ready',gear:d.gear,tint:d.tint});if(B.cfg.bare&&B.cfg.bare.includes(k)){if(this.a.r.bg)this.a.r.bg.visible=false;this.face=k+'0';}if(!team&&d.own&&this.a.r.u.uOwn)this.a.r.u.uOwn.value.set(...d.own);this.tp=team?rnd(0,350):600;this.path=[];this.order=null;this.busy=0;this.g=0;this.def=0;this.hit=0;this.rage=0;this.rageT=0;this.keen=0;this.ph=0;this.lastMove=-9;this.lastPos=[x,z];this.stun=0;this.near=new Set();
     if(!team){if(has('potato'))this.max=this.hp=Math.round(this.max*1.1);if(has('same'))this.atk*=1.08;if(has('letter'))this.tp=1000;}
     if(team===0&&B.cfg.guard&&B.cfg.guard.includes(k)){this.max=this.hp=Math.round(this.max*1.6);}
     this.el=UI.bar(this);}

@@ -2,7 +2,7 @@
 // hill before the capital. Outline: documents/scenario/synopsis_2026.md
 import {THREE,G,Actor,cam,post,to,part,burst,light,rnd,scene as scene3} from './engine.js';import {map} from './world.js';
 import {UI} from './ui.js';import {lines} from './memory.js';import {sfx,playBgm} from './audio.js';import {battle} from './battle.js';
-import {seat,bed,up,wake,dim,piggy} from './rest.js';
+import {seat,bed,up,wake,dim,piggy} from './rest.js';import {cup,notice} from './cup.js';
 import {A,C,T,W,emo,flashW,unflash,stage,clear,out,away,engage,inn,look,cine} from './scenario.js';
 const fight=async c=>{await engage();clear();cine(false);return battle(c);};
 const end=async(t=2)=>{await out(t);G.skip=false;cine(false);clear();};
@@ -15,6 +15,7 @@ async function mill(){
   await T(`키시스|언제 돼? 아까부터 언제 돼?\n레나|다 됐어요! 조금만... 앗.\n필스|탄 냄새가 나는군.\n레나|아니에요. 고소한 냄새예요.\n키시스|까만 고소한 냄새도 있어?`);await W(.4);f.pose='kneel';sfx('step');await UI.item('필스가 그릇을 다섯 개 늘어놓았다.');
   await T(`키시스|아저씨, 넷인데? 하나 남잖아.\n필스|......\n필스|그렇군. 버릇이 돼서.`);await W(.5);await UI.item('필스가 가장 작은 그릇을 짐 속에 다시 넣었다.');f.pose='stand';
   await T(`레나|자, 드세요. ......맛없죠?\n슈린츠|탔습니다.\n레나|그럴 땐 괜찮다고 해 주는 거예요.\n슈린츠|괜찮습니다. 탔지만.\n키시스|푸핫! 야, 너 그거 농담이야?\n슈린츠|아닙니다.\n필스|......한 그릇 더 다오.\n레나|네? 정말요!?\n필스|탄 죽은 오랜만이라.`);await W(.4);
+  const wc=cup();wc.hold(n);n.pose='stand';sfx('clink');await W(.5);await T(`레나|오빠도 그랬어요. 탄 죽을 다 먹고, 아무 말도 안 하고 물을 뜨러 나갔어요.\n키시스|맛없어서 도망간 거네.\n레나|제가 울 때도 그랬어요. 달래 줄 줄을 몰라서 물만 떠 왔거든요. 한 번은 다섯 잔이 됐다니까요.\n필스|그 오빠는 지금 어디 있냐.\n레나|수도에서 기사를 해요. 이름은 슈마르트. ......편지가 끊긴 지 삼 년 됐어요.`);await W(.5);
   await T(`*레나|신전에서는 식탁이 조용했다. 다들 편안한 얼굴로, 아무 맛도 나지 않는다는 듯이 먹었다.\n*레나|맛없다는 말을 들은 건 정말 오랜만이다. 조금, 기뻤다.`);await away();
   await stage('mill','indoorNight',{d:9.6,x:0,z:.4});playBgm('dream');const q=A('키시스','kisis',1.2,1.4,2),y=A('슈린츠','syu',-.8,-1.2,3),g=A('필스','fils',-4.2,-.6,3),e=A('레나','rena',-2.8,1.2,2);bed(y,3);bed(g,3,{side:1});bed(e,2);UI.place('한밤중','방앗간');await inn(1.4);await W(.6);
   await T(`*키시스|세 사람 다 잔다. 문도 안 잠그고, 지갑도 머리맡에 두고.\n*키시스|나를 뭘로 보는 거야. 도둑이라고 말했잖아.`);await q.go([[-1.2,.8],[-1.4,.1]],1.4);q.pose='crouch';sfx('step');await W(.6);await UI.item('지갑 세 개를 챙겼다.');q.pose='stand';
@@ -107,7 +108,8 @@ async function alone(){
 async function eve(){
   await stage('bluff','night',{d:10.5,x:0,z:.8,bgm:'dream'});const s=A('슈린츠','syu',.4,-1.7,1),f=A('필스','fils',-1.8,.2,1),k=A('키시스','kisis',3.4,1.4,2),n=A('레나','rena',2.2,.2,1);UI.place('수도 전야','성벽이 보이는 언덕');await inn(1.8);await W(.6);
   await T(`레나|......불빛이 예쁘네요. 저렇게 많은데.\n필스|다 같은 시각에 켜지고, 같은 시각에 꺼진다. 아까부터 보고 있었어.\n레나|......\n필스|노래하는 집도, 싸우는 집도 없군. 저 큰 도시에.`);await W(.4);k.go([[1.9,1]],2);await T(`키시스|짠! 복면 네 개! 하나에 하나씩!\n레나|훔쳤어요!?\n키시스|빨래터에 널려 있던데. 줄 맞춰서.\n키시스|이거 쓰고 큰길로 들어가면 돼. 대신 연습해야 해. 말하지 않기, 웃지 않기, 놀라지 않기!`);[f,n,k].forEach(a=>a.gaze(s));s.dir=0;await W(.4);
-  await T(`필스|......\n레나|......\n키시스|......푸흡. 안 되겠어, 아저씨 얼굴이!\n필스|네가 먼저 웃었다.\n키시스|너는 어때. 자, 놀라지 않기! 왁!!\n슈린츠|......\n키시스|우와. 완벽해. 넌 연습 안 해도 되겠다.\n슈린츠|......그렇군요.\n키시스|......\n키시스|......미안. 방금 건 취소.\n슈린츠|괜찮습니다. 사실이니까요.\n키시스|안 괜찮아. 취소라고 했다!`);await away();
+  await T(`필스|......\n레나|......\n키시스|......푸흡. 안 되겠어, 아저씨 얼굴이!\n필스|네가 먼저 웃었다.\n키시스|너는 어때. 자, 놀라지 않기! 왁!!\n슈린츠|......\n키시스|우와. 완벽해. 넌 연습 안 해도 되겠다.\n슈린츠|......그렇군요.\n키시스|......\n키시스|......미안. 방금 건 취소.\n슈린츠|괜찮습니다. 사실이니까요.\n키시스|안 괜찮아. 취소라고 했다!`);await W(.4);const nt=notice();nt.hold(k);sfx('rustle');[s,f,n].forEach(a=>a.gaze(k));await T(`키시스|아, 그리고 이거. 초소 벽에 붙어 있길래 떼어 왔어. 우리 얘기야.`);n.go([[n.x+(k.x-n.x)*.45,n.z+(k.z-n.z)*.45]],1.4).then(()=>{n.gaze(k);nt.hold(n);k.ges='';});await W(.9);
+  await T(`레나|‘일행 다섯. 북쪽 고개에서 눈사태에 묻힘. 수색을 마침. 슈마르트 카르반.’\n키시스|북쪽 고개? 우린 거기 간 적도 없는데?\n필스|그래서 길목마다 조용했군.\n레나|......오빠는 거짓말을 못 해요. 하면 얼굴에 다 쓰여요.\n필스|그러니 종이에 썼겠지.`);await W(.6);await away();
   await stage('bluff','night',{d:8,x:.4,z:-.4});playBgm('memory');const y=A('슈린츠','syu',.4,-2.27,0),g=A('필스','fils',-2,.3,3),a=A('키시스','kisis',2.8,1.6,2),e=A('레나','rena',1.8,2.2,2);y.pose='sit';y.y=.12;bed(a,2,{side:1});bed(e,3);UI.place('모두 잠든 뒤','언덕');await inn(1.4);await T(`*슈린츠|책을 처음부터 다시 읽었다. 내일은 읽을 시간이 없을지도 모른다.`);
   {const l=lines();await UI.book([['눈이 많다고 함. (세 번째)','키시스가 넘어짐. 여섯 번.','물고기를 놓아줌. 배고프다면서.'],['한스. 미나. 토비.','같이 봐서 다행이라고 했다.'],...(l.length?[l]:[]),['감자. 두 개.','오늘은 네 사람이 웃었다. 하나가 모자랐다.']]);}
   await T(`*슈린츠|처음 읽을 때는 남의 이야기 같았다. 세 번째에는 조금 부러웠다.\n*슈린츠|오늘은, 이 사람이 되고 싶다고 생각했다.`);await W(.5);await T(`필스|민트는 몇 장 남았냐.\n슈린츠|한 잎입니다.\n필스|내일이잖아. 안 씹냐?`);sfx('step');await UI.item('마지막 민트 잎을 책 사이에 끼웠다.');

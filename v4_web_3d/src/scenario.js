@@ -51,7 +51,7 @@ async function opening(n){G.skip=false;let off=null;if(n===3){await stage('deck'
 const mood=(k,n,t)=>{if(k==='syu'&&G.tears)return/얼굴이었|괜찮아|엄마가|슈린츠예요/.test(t)?'smile':'sad';if(k==='syu')return /!\?|뭐|우욱/.test(t)?'wide':/!/.test(t)?'angry':'';if(k==='kid')return /울|가지마|헤어|싫/.test(t)?'sad':/와아|정말!/.test(t)?'smile':'';if(/이익|칫|쳇|이보라구|감히|에잇/.test(t))return'angry';if(/하하|허허|헤헤|헤에|후후|반가워|축하|~/.test(t))return'smile';if(/!\?|\?!|!!|뭐|이런|정말인가/.test(t))return'wide';if(/미안|불행|마지막|못할|힘들|흑|싫어|제발|죽었|울어도/.test(t))return'sad';return'';};
 const HP={kisis:'hips',oldman:'stand',frank:'hips',mael:'think'};
 // "이름|대사" one line per box. "이름{open}|대사" says it with the hands (GES in engine.js); cross, hips, chin, lean and sink stay until "{}". "이름@k|대사" picks another body. "*이름" is an inner monologue.
-const STAY=new Set(['cross','hips','chin','lean','sink','carry']);
+const STAY=new Set(['cross','hips','chin','lean','sink','carry','cup','drink']);
 async function T(txt){const L=txt.trim().split('\n').map(l=>{const i=l.indexOf('|');let n=l.slice(0,i).trim(),t=l.slice(i+1).trim(),mono=false;if(n[0]==='*'){mono=true;n=n.slice(1);}const g=/\{(\w*)\}$/.exec(n);if(g)n=n.slice(0,g.index);let p=PT[n];const k=n.indexOf('@');if(k>0){p=n.slice(k+1);n=n.slice(0,k);}return{n,t,p,mono,g:g&&g[1],a:C[n]||(k>0||n==='일행'||n==='괴한들'||n==='해적들'?Object.values(C).find(q=>q.k===p):null)};});
   const cast=new Set(L.filter(l=>!l.mono&&l.a).map(l=>l.a)),ok=(a,b)=>b&&b!==a&&G.actors.has(b)&&far(a,b)<9&&!(b.path&&!cast.has(b));
   const mate=i=>{const a=L[i].a;for(let j=i-1;j>=0;j--)if(!L[j].mono&&ok(a,L[j].a))return L[j].a;for(let j=i+1;j<L.length;j++)if(!L[j].mono&&ok(a,L[j].a))return L[j].a;const g=a.gz||a.tg||a.pick();return ok(a,g)?g:null;};

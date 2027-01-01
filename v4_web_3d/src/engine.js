@@ -117,6 +117,8 @@ export const POSE={
 };
 // what the hands do while someone talks: laid over whatever pose the legs are in. Spine and head are added, arms replace
 export const GES={
+ cup:{armR:[-.34,0,-.04],foreR:[-1.22,0,.34],armL:[.04,0,.12],foreL:[-.24,0,0]}, // something full in the right hand
+ drink:{armR:[-.86,0,.06],foreR:[-1.72,0,.52],armL:[.02,0,.12],foreL:[-.24,0,0],head:[-.16,0,0]},
  open:{armL:[-.34,0,.34],foreL:[-1.05,0,.30],armR:[-.34,0,-.34],foreR:[-1.05,0,-.30]}, // both palms out: well, that is how it is
  give:{armR:[-.72,0,-.06],foreR:[-.72,0,.06],armL:[-.06,0,.16],foreL:[-.35,0,0],spine:[.06,-.08,0]}, // one hand held out
  cross:{armL:[-.52,0,.06],foreL:[-1.52,0,-1.02],armR:[-.60,0,-.06],foreR:[-1.50,0,1.02]},

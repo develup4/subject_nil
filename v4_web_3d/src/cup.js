@@ -1,0 +1,21 @@
+// Small things that pass from hand to hand: the cup of water that stands for Schmart when he is not there, a notice torn off a wall, a pail,
+// and the insignia he leaves on the floor. Each lives as long as the place it was made in.
+import {THREE,G} from './engine.js';import {map} from './world.js';
+const V=new THREE.Vector3(),U=new THREE.Vector3(),M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.5,...o});
+const add=(g,q,m,x=0,y=0,z=0)=>{const e=new THREE.Mesh(q,m);e.position.set(x,y,z);e.castShadow=e.receiveShadow=true;g.add(e);return e;};
+const lathe=(l,n=20)=>new THREE.LatheGeometry(l.map(p=>new THREE.Vector2(...p)),n);
+// pale tin with a dark rim, a little larger than life so that it reads from across a room; the water catches the light
+function cupG(k=1){const g=new THREE.Group(),t=M(0xe2ddd0,{roughness:.42,side:THREE.DoubleSide});add(g,lathe([[0,0],[.040,0],[.043,.012],[.049,.112],[.045,.112],[.039,.014],[0,.014]]),t);add(g,new THREE.TorusGeometry(.047,.0048,6,22),M(0x3a5f9c),0,.112,0).rotation.x=Math.PI/2;g.water=add(g,new THREE.CircleGeometry(.0435,20),M(0x9cd4f0,{roughness:.08,emissive:0x3c7ca4,emissiveIntensity:.9}),0,.092,0);g.water.rotation.x=-Math.PI/2;g.scale.setScalar(k);return g;}
+function pailG(f=1){const g=new THREE.Group(),w=M(0x8a6240,{side:THREE.DoubleSide,roughness:.85}),i=M(0x3c424e,{roughness:.5});add(g,lathe([[0,0],[.115,0],[.15,.25],[.138,.25],[.105,.015],[0,.015]],18),w);for(const[y,r]of[[.05,.124],[.2,.145]])add(g,new THREE.TorusGeometry(r,.007,5,24),i,0,y,0).rotation.x=Math.PI/2;const h=add(g,new THREE.TorusGeometry(.147,.006,5,20,Math.PI),i,0,.245,0);h.rotation.y=.4;g.water=add(g,new THREE.CircleGeometry(.128,22),M(0x86bfe0,{roughness:.08,emissive:0x2c6088,emissiveIntensity:.8}),0,.03+.19*f,0);g.water.rotation.x=-Math.PI/2;g.water.visible=f>0;g.water.scale.setScalar(.84+.16*f);return g;}
+function noteG(){const g=new THREE.Group(),c=document.createElement('canvas');c.width=96;c.height=128;const x=c.getContext('2d');if(x){x.fillStyle='#efe3c4';x.fillRect(0,0,96,128);x.fillStyle='#5a4a3c';x.fillRect(30,12,36,7);for(let i=0;i<7;i++)x.fillRect(12,32+i*10,i===6?40:72-(i*17)%14,3);x.fillStyle='#8a2c34';x.beginPath();x.arc(74,110,8,0,7);x.fill();}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;add(g,new THREE.PlaneGeometry(.2,.27),new THREE.MeshStandardMaterial({map:t,roughness:.9,side:THREE.DoubleSide}));return g;}
+// a thing in a hand follows the hand and stays upright; on the ground it just stands
+const thing=(g,lift)=>{const home=map.group;let a=null,s='R';home.add(g);const up=()=>{if(map.group!==home||!g.parent){G.updaters.delete(up);return;}if(!a)return;if(!G.actors.has(a)){g.visible=false;return;}a.g.updateMatrixWorld(true);a.r.b['hand'+s].getWorldPosition(V);a.r.b['fore'+s].getWorldPosition(U);U.subVectors(V,U).normalize();g.position.copy(V).addScaledVector(U,lift[1]);g.position.y+=lift[0];g.rotation.y=a.yaw;g.visible=a.r.g.visible;};G.updaters.add(up);
+  return Object.assign(g,{hold(b,h='R'){a=b;s=h;b.ges=lift[2];up();return g;},set(x,z,y=.03){if(a)a.ges='';a=null;g.visible=true;g.position.set(x,y,z);return g;},off(){if(a)a.ges='';a=null;g.removeFromParent();return g;},empty(){if(g.water)g.water.visible=false;return g;}});};
+export const cup=(k=1.05)=>thing(cupG(k),[-.035,.064,'cup']);
+export const pail=(f=1)=>thing(pailG(f),[-.30,.03,'']);
+function leafG(){const g=new THREE.Group(),m=M(0x4fc48a,{side:THREE.DoubleSide,roughness:.6,emissive:0x1c5a3c,emissiveIntensity:.5}),s=new THREE.Shape();s.moveTo(0,-.045);s.quadraticCurveTo(.038,-.01,0,.05);s.quadraticCurveTo(-.038,-.01,0,-.045);const e=add(g,new THREE.ShapeGeometry(s,8),m,0,.008,0);e.rotation.x=-Math.PI/2+.12;e.rotation.z=.7;const v=add(g,new THREE.CylinderGeometry(.0018,.0018,.085,4),M(0x2f8a5c),0,.011,0);v.rotation.set(Math.PI/2,0,-.7);return g;}
+export const leaf=()=>thing(leafG(),[0,0,'']);
+export const notice=()=>thing(noteG(),[.10,.07,'cup']);
+// he wears the insignia until he lays it down
+export const bare=a=>{if(a.r.bg)a.r.bg.visible=false;return a;};
+export function layDown(a,x,z){const b=a.r.bg;if(!b)return;b.removeFromParent();map.group.add(b);b.visible=true;b.position.set(x,.045,z);b.rotation.set(-Math.PI/2,0,.35);b.scale.set(1.9,1.9,.8);return b;}

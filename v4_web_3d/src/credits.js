@@ -1,7 +1,7 @@
 // The ending roll of the 2003-2005 game: black, three STAFF pages with a picture and the walkers, then "Fin".
 // The pictures are now small scenes played live by the 3D cast.
 import {G,cam,post,to,hold,clearFx} from './engine.js';import {opt,el,$} from './ui.js';import {playBgm} from './audio.js';
-import {A,stage,clear,KEYS} from './scenario.js';import {DOTS,FIN,GUEST,WALK} from './dots.js';
+import {A,stage,clear,KEYS} from './scenario.js';import {OLD,DOTS,FIN,GUEST,WALK} from './dots.js';
 const K='Kim, Seong-Hu',Y='Yu, Hwan-Guk';
 const shot=(a,b,t=9)=>{if(innerHeight>innerWidth){a={...a,dist:a.dist*2};b=b.dist?{...b,dist:b.dist*2}:b;}hold(cam,...KEYS);Object.assign(cam,{fov:30,raw:1,...a});to(cam,b,t,k=>k);post.ap=.15;post.focus=null;};
 const people=(l)=>l.map(([k,x,z,d],i)=>A('c'+i,k,x,z,d));
@@ -22,8 +22,9 @@ export async function credits(from){
   const lay=()=>{if(out)return;const W=innerWidth,H=innerHeight,P=H>W,u=Math.min(W/100,H*1.5/100);const w=P?W*.86:u*39,h=P?H*.27:u*30,x=P?W*.07:W/2+u*4.5,y=P?H*.145:u*21;Object.assign(win.style,{left:x+'px',top:y+'px',width:w+'px',height:h+'px'});const k=Math.max(w/W,h/H);cv.style.transformOrigin='50% 50%';cv.style.transform=`translate(${x+w/2-W/2}px,${y+h/2-H/2}px) scale(${k})`;for(const c of pg.querySelectorAll('.cap'))Object.assign(c.style,{left:x+'px',width:w+'px',top:y+h+(P?10:u*1.2)+'px'});
     // the list takes what is left between the picture (or the title) and whatever stands below it, and shrinks if that is not enough
     const l=pg.querySelector('.l');if(l){const cp=pg.querySelector('.cap'),an=pg.querySelector('.and'),dt=pg.querySelector('.dots');l.style.transform='';l.style.top=P?y+h+(cp?W*.115:H*.022)+'px':'';const top=l.offsetTop,end=(an?an.offsetTop:P?dt.offsetTop:H-u*2)-(P?W*.035:u),s=Math.min(1,(end-top)/l.offsetHeight);l.style.transformOrigin=P?'50% 0':'0 0';if(s<1)l.style.transform=`scale(${s})`;else if(P)l.style.top=top+(end-top-l.offsetHeight)*.4+'px';}};
-  const dots=()=>{const d=el('div','dots');for(let i=0;i<5;i++){const e=el('i');e.style.backgroundImage=`url(${DOTS})`;e.style.backgroundPositionY=i*25+'%';e.style.animationDelay=-i*.13+'s';d.append(e);}return d;};
+  const dots=()=>{const d=el('div','dots');for(let i=0;i<5;i++){const e=el('i');e.style.backgroundImage=`url(${OLD})`;e.style.backgroundPositionY=i*25+'%';e.style.animationDelay=-i*.13+'s';d.append(e);}return d;};
   const page=(t,l,x=[])=>{const b=el('div','l');for(const[a,c]of l)if(c===undefined)b.append(el('h3','',a));else if(a==='*')b.append(el('div','team',c));else{const p=el('p');p.append(el('span','',a),el('b','',c));p.lastChild.style.fontWeight=400;b.append(p);}pg.replaceChildren(el('h1','',t),b,...x,dots());lay();};
+  const ready=[OLD,DOTS,WALK,GUEST].map(u=>{const m=el('img');m.src=u;m.decode&&m.decode().catch(()=>0);return m;}); // so that no change of clothes ever shows an empty place
   addEventListener('resize',lay);G.skip=false;veil.style.opacity=1;await rest(1.5,0);playBgm('credit');
   // 등장인물: one after another in the frame, their names gathering on the left
   const cap=el('div','cap');page('CAST',[['Characters']],[cap]);const list=pg.querySelector('.l');const nm=el('div','cs');list.append(nm);
@@ -38,6 +39,8 @@ export async function credits(from){
   const meet=()=>{const k=dd.children,w=g.offsetWidth||55,pl=(k[1].offsetLeft-k[0].offsetLeft)/w||1.12,d=innerWidth/2+w*(.5-pl),v=w/55*106,T=Math.min(6,Math.max(1.8,d/v)),n=Math.max(1,Math.round(d/(w/55*52)*2)/2),q=f?.01:1; // one turn of the four frames carries him about 52 of his own dots, which is what the legs of these walkers reach
     dd.style.setProperty('--p',pl*100+'%');g.style.transitionDuration=T*q+'s';g.style.animationDuration=T/n*q+'s';const at=(s,c)=>setTimeout(()=>dd.classList.add(c),s*q*1000);at(0,'bye');at(.6,'in');at(.6+T-1.1,'shift');at(.6+T,'still');
     setTimeout(()=>[0,1].forEach(i=>Object.assign(k[i].style,{backgroundImage:`url(${WALK})`,backgroundSize:'400% 200%',backgroundPositionY:i*100+'%',animationDelay:'0s'})),(.6+T-1.1)*q*1000);setTimeout(()=>[0,1].forEach(i=>Object.assign(k[i].style,{backgroundImage:`url(${DOTS})`,backgroundSize:'',backgroundPositionY:i*25+'%'})),(.6+T)*q*1000);};
-  const on=(e,s)=>{e.classList.add('on');return rest(s,0);};await fade(0);await on(a,3.4);a.classList.add('dim');await on(w,3);setTimeout(meet,f?1:2000);await on(n,4.4);await rest(1.2,0);await on(to,5.5);await fade(1);
+  // as 2026 lights up the walkers put on what they wear today, one after another from the left; the step they are in goes on
+  const turn=()=>[...dd.children].slice(0,5).forEach((e,i)=>setTimeout(()=>{if(!f&&e.animate&&!matchMedia('(prefers-reduced-motion:reduce)').matches)e.animate([{filter:'none'},{filter:'brightness(1.75) drop-shadow(0 0 5px rgba(150,214,255,.85))',offset:.4},{filter:'none'}],{duration:620,easing:'ease-out'});setTimeout(()=>e.style.backgroundImage=`url(${ready[1].src})`,f?0:200);},f?0:700+i*300));
+  const on=(e,s)=>{e.classList.add('on');return rest(s,0);};await fade(0);await on(a,3.4);a.classList.add('dim');await on(w,3);turn();setTimeout(meet,f?1:4700);await on(n,4.4);await rest(1.2,0);await on(to,8.2);await fade(1);
   const im=el('img','fin');im.src=FIN;im.alt='Fin';pg.replaceChildren(im);await fade(0);await rest(5);await fade(1);
   removeEventListener('resize',lay);cv.style.transform='';clearFx();playBgm(null);o.remove();}
