@@ -2,6 +2,7 @@
 import {G,cam,post,to,hold,tween,part,burst,light,ring,pillar,slash,trail,rnd,camera,view,THREE,scene as S3} from './engine.js';
 import {UI} from './ui.js';import {keep,flags,lines} from './memory.js';import {sfx,playBgm} from './audio.js';import {battle} from './battle.js';import {map} from './world.js';
 import {seat,bed,up,wake,dim,tuck} from './rest.js';import {cup,pail,leaf,bare,layDown} from './cup.js';
+import {gust} from './lodge.js';
 import {settle,mill,graves,names,past1,past2,past3,alone,eve} from './more.js';
 import {A,C,T,W,emo,flashW,unflash,stage,clear,out,away,engage,inn,look,cine,follow,scan,KEYS,PIT,endShot} from './scenario.js';
 const fight=async c=>{await engage();clear();cine(false);return battle(c);};
@@ -154,7 +155,7 @@ async function s31(){
   await up(r,.4);await r.go([[2,-.9],[1.7,-1.5],[1,-1.1]],1.4);seat(r,{x:-.6,z:-2.2});sfx('step');await UI.item('리엘이 파란 책을 꺼냈다.');
   await T(`슈린츠|마법서입니까?\n리엘|빈 책이에요. 원래는 당신을 감시한 걸 적으려고 가져온 거지만... 뭐, 종이는 종이니까요.\n리엘|오늘 있었던 일을 말해 봐요. 제가 적을 테니까.\n슈린츠|왜 그런 일을 합니까?\n리엘|같은 얘기를 세 번 듣는 것보단 낫잖아요!\n슈린츠|......눈이 많았습니다.\n리엘|또요.\n슈린츠|키시스 씨가 넘어졌습니다. 다섯 번.\n리엘|여섯 번이에요. 또.\n슈린츠|리엘 씨가... 웃었습니다. 필스 씨가 국을 엎었을 때.\n리엘|...제가요?\n슈린츠|예. 그건 잊고 싶지 않다고 생각했습니다.\n리엘|......`);await W(.6);
   await T(`*리엘|이 사람은 자기가 무슨 말을 했는지 모른다.\n*리엘|내일이면 정말로 모를 것이다. 그러니까... 적어두어야 한다.`);
-  sfx('knock');G.shake=.2;await W(.8);await up(f,.35);f.arm(true);emo(k,'!');wake(k);await T(`필스|누구냐.`);sfx('door');G.shake=.15;const h=A('슈마르트','shmar',0,5,1);up(s);up(r);wake(n);await h.go([[.25,3.3],[.1,2.35]],1.1);h.pose='spent';sfx('step');playBgm('tension');[s,r,f,k,n].forEach(a=>a.gaze(h));await W(.9);
+  sfx('knock');G.shake=.2;await W(.8);await up(f,.35);f.arm(true);emo(k,'!');wake(k);await T(`필스|누구냐.`);sfx('door');G.shake=.15;const h=A('슈마르트','shmar',0,5,1);gust(h);up(s);up(r);wake(n);await h.go([[.25,3.3],[.1,2.35]],1.1);h.pose='spent';sfx('step');playBgm('tension');[s,r,f,k,n].forEach(a=>a.gaze(h));await W(.9);
   await T(`슈마르트|......눈보라에... 길을 잃었습니다. 불을 좀... 나눠 주십시오.`);n.pose='stand';emo(n,'!?','warn');n.gaze(h);await W(.45);await T(`레나|......오빠!?`);h.pose='kneel';h.gaze(n);n.go([[1.55,2.5]],1.5).then(()=>n.gaze(h));await W(.6);await T(`슈마르트|......레아.`);
   k.pose='stand';sfx('step');k.jump(.22,.3);emo(k,'!','warn');k.gaze(h);await W(.35);await T(`키시스|뭐야, 뭐야!? 제국 기사잖아!`);h.pose='stand';await W(.75);h.gaze(n);
   await T(`슈마르트|제국 기사단, 슈마르트 카르반. ...동생을 데리러 왔습니다.\n레나|레아는 이제 없어요. 저는 레나예요. 신전에서 받은 이름이요.`);h.go([[.55,2.4]],.9).then(()=>h.gaze(n));await T(`슈마르트|네가 본 것을 잊겠다고만 하면 돼. 그러면 목숨은 살려준다고 했어. 레아, 오빠가 약속을 받아 왔어.`);await n.go([[2.15,2.4]],1.8);n.gaze(h);await W(.15);

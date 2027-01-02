@@ -2,6 +2,7 @@
 import {gi} from './gi.js';
 import * as THREE from 'three';
 import {G} from './engine.js';
+import {fineMat} from './figure.js';
 const lib={},V3=THREE.Vector3,Q4=THREE.Quaternion,SKIN={};
 export const has=k=>!!lib[k];
 const bytes=async(k,on)=>{const e=window.ASSETS&&window.ASSETS[k];if(e){const b=atob(e),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}const r=await fetch((window.ABASE||'a/')+k+'.bin?v='+(window.AV||''));if(!r.ok)throw new Error(k+' '+r.status);return new Uint8Array(await r.arrayBuffer());};
@@ -41,7 +42,7 @@ c*=mix(1.,.86+.26*n31(p*30.),wM*wF);}
 vec3 wbend(vec3 N,vec3 V){vec3 sx=dFdx(V),sy=dFdy(V),a=cross(sy,N),b=cross(N,sx);float d=dot(sx,a);vec3 g=sign(d)*(dFdx(wH)*a+dFdy(wH)*b);float m=abs(d)*.75,e=length(g);if(e>m)g*=m/max(e,1e-9);return normalize(abs(d)*N-g*wF);}
 `;
 let L=null,ramp;export function setup(l,r){L=l;ramp=r;}
-function mat(map,u,face){const m=new THREE.MeshToonMaterial({map,gradientMap:ramp,side:face?THREE.FrontSide:THREE.DoubleSide,transparent:!!face,alphaTest:face?.03:.45});
+function mat(map,u,face){if(G.fine&&G.quality>0)return fineMat(map,u,face,L);const m=new THREE.MeshToonMaterial({map,gradientMap:ramp,side:face?THREE.FrontSide:THREE.DoubleSide,transparent:!!face,alphaTest:face?.03:.45});
  m.onBeforeCompile=s=>{gi(s);Object.assign(s.uniforms,u,{uRim:L.rim,uWear:wearU});s.vertexShader='attribute vec2 aFx;varying float vK;varying vec3 vMP,vRN;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvK=aFx.x;vMP=position;vRN=normal;');
  s.fragmentShader='varying float vK;varying vec3 vMP;uniform vec4 uFlash;uniform vec3 uRim,uGlow,uOwn;uniform float uDis,uFade;'+NZ+'\n'+s.fragmentShader.replace('void main() {',WEAR+'void main() {').replace('#include <map_fragment>','#include <map_fragment>\nwear(diffuseColor.rgb);').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(wF>0.)normal=wbend(normal,-vViewPosition);').replace('#include <opaque_fragment>',`
   if(uFade<1.&&h31(vec3(gl_FragCoord.xy,1.))>uFade)discard;
@@ -63,7 +64,7 @@ function hull(map,u){const m=new THREE.MeshBasicMaterial({map,side:THREE.BackSid
 const a=new V3(),b=new V3(),c=new V3(),d=new V3(),q=new Q4(),q2=new Q4(),pq=new Q4(),sc=new V3(),pv=new V3(),wd=new V3(),ta=new V3(),b2=new V3(),tL=new V3(),tR=new V3(),up=new V3(0,1,0),od=new V3(),hq=new Q4();
 const COL={body:[['hips',0,.02,.0,.125],['chest',0,.04,0,.125],['uchest',0,.02,0,.13],['head',0,.08,.0,.115],['legL',0,-.2,0,.075],['legR',0,-.2,0,.075]],legs:[['hips',0,-.04,0,.125],['legL',0,-.05,.01,.098],['legL',0,-.15,.01,.096],['legL',0,-.27,0,.084],['legL',0,-.40,0,.066],['legR',0,-.05,.01,.098],['legR',0,-.15,.01,.096],['legR',0,-.27,0,.084],['legR',0,-.40,0,.066],['shinL',0,-.1,0,.062],['shinL',0,-.24,-.01,.058],['shinL',0,-.38,0,.05],['shinR',0,-.1,0,.062],['shinR',0,-.24,-.01,.058],['shinR',0,-.38,0,.05]],boot:[],head:[['head',0,.09,.0,.10],['neck',0,.02,0,.06],['uchest',0,.02,0,.125],['shL',.07,-.02,0,.07],['shR',-.07,-.02,0,.07]]};
 class Springs{constructor(js,B,g){this.B=B;this.g=g;this.j=[];this.on=true;const P={};js.bones.forEach(x=>P[x[0]]=new V3(x[2],x[3],x[4]));
-  for(const h of js.ch){const pts=[...h.b.map(n=>P[n]),new V3(...h.e)];let run=0;h.b.forEach((n,i)=>{const ax=pts[i+1].clone().sub(pts[i]),l=ax.length();if(l<1e-4)return;const o=B[n];this.j.push({o,p:o.parent,ax:ax.normalize(),l,st:h.s,g:h.g,d:h.d,r:h.r,c:h.c,cur:new V3(),prv:new V3(),pos:o.position,k:i,lap:h.c==='legs'&&P.hips?Math.max(0,Math.min(1,(pts[0].z-P.hips.z)/.07))*Math.max(0,Math.min(1,(.40-run)/.12)):0,sx:pts[0].x,od:js.lg&&h.c==='legs'&&pts[0].z<P.hips.z+.05?new V3(pts[0].x-P.hips.x,0,pts[0].z-P.hips.z).normalize():null});run+=l;});}
+  for(const h of js.ch){const pts=[...h.b.map(n=>P[n]),new V3(...h.e)];let run=0;h.b.forEach((n,i)=>{const ax=pts[i+1].clone().sub(pts[i]),l=ax.length();if(l<1e-4)return;const o=B[n];this.j.push({o,p:o.parent,ax:ax.normalize(),l,st:h.s,g:h.g,d:h.d,r:h.r,c:h.c,cur:new V3(),prv:new V3(),pos:o.position,k:i,lap:h.c==='legs'&&P.hips?Math.max(0,Math.min(1,(pts[0].z-P.hips.z)/.07))*Math.max(0,Math.min(1,(.40-run)/.12)):0,sx:pts[0].x,fr:h.c==='legs'&&P.hips?Math.max(0,Math.min(1,(pts[0].z-P.hips.z)/.07)):0,far:Math.max(0,Math.min(1,(run+l*.5-.33)/.10)),od:js.lg&&h.c==='legs'&&pts[0].z<P.hips.z+.05?new V3(pts[0].x-P.hips.x,0,pts[0].z-P.hips.z).normalize():null});run+=l;});}
   this.col={};for(const k in COL)this.col[k]=COL[k].filter(x=>B[x[0]]).map(x=>({o:B[x[0]],v:new V3(x[1],x[2],x[3]),r:x[4],w:new V3(),wr:0}));this.lg=js.lg;if(js.lg)for(const s of'LR')this.col.boot.push(...this.col.legs.filter(x=>x.o===B['leg'+s]||x.o===B['shin'+s]),...[[.0,-.01,.062],[-.46,-.02,.05]].map(q=>({o:B['shin'+s],v:new V3(0,q[0],q[1]),r:q[2],w:new V3(),wr:0})));this.fresh=true;this.lp=new V3();this.ly=null;this.hp=1/60;}
  // steps are at most a sixtieth long and weighed by their length, so cloth hangs the same on a 30, 60 or 120 Hz screen and does not twitch when a frame comes late
  run(dt,wind,t,yaw=null){const g=this.g;g.updateWorldMatrix(true,true);a.setFromMatrixPosition(this.B.hips.matrixWorld);if(a.distanceToSquared(this.lp)>.8)this.fresh=true;const mx=a.x-this.lp.x,mz=a.z-this.lp.z;this.lp.copy(a);
@@ -82,7 +83,7 @@ class Springs{constructor(js,B,g){this.B=B;this.g=g;this.j=[];this.on=true;const
    else if(this.fresh||!dt){if(this.fresh){j.cur.copy(pv).addScaledVector(a,len);j.prv.copy(j.cur);}}
    else{const kf=this.loose?0:j.c==='legs'?.90:.74,fx=mvx*kf,fz=mvz*kf;j.cur.x+=fx;j.cur.z+=fz;j.prv.x+=fx;j.prv.z+=fz; // most of the walk is carried along; what is left over is the breeze of walking, so a gown sways instead of flying
     b.copy(j.cur).sub(j.prv).multiplyScalar(Math.pow(1-j.d,f*.9)*vs);const m=len*.35;if(b.lengthSq()>m*m)b.setLength(m);c.copy(j.cur).add(b);
-    const H=h*f;    let st=j.st;ta.copy(a);if(j.lap&&(bL||bR)){const w=Math.max(0,Math.min(1,.5+j.sx/.08)),bn=j.lap*(bL*w+bR*(1-w));if(bn>.01){b2.copy(tL).multiplyScalar(w).addScaledVector(tR,1-w).normalize();ta.lerp(b2,bn).normalize();st=j.st+(1.1-j.st)*bn;}}
+    const H=h*f;    let st=j.st;ta.copy(a);if(G.fine&&j.fr&&j.far&&(bL||bR)){const w=Math.max(0,Math.min(1,.5+j.sx/.08)),bn=j.fr*j.far*(bL*w+bR*(1-w));if(bn>.01){b2.set(0,-1,0).addScaledVector(tL,.16*w).addScaledVector(tR,.16*(1-w)).normalize();ta.lerp(b2,bn).normalize();st=j.st+(1.0-j.st)*bn;}}if(j.lap&&(bL||bR)){const w=Math.max(0,Math.min(1,.5+j.sx/.08)),bn=j.lap*(bL*w+bR*(1-w));if(bn>.01){b2.copy(tL).multiplyScalar(w).addScaledVector(tR,1-w).normalize();ta.lerp(b2,bn).normalize();st=j.st+(1.1-j.st)*bn;}}
     c.addScaledVector(ta,st*H*1.9*len*4);c.y-=j.g*H*.55;c.x+=wx*H*.10*(1-j.st*.6)*(1+j.k*.5);c.z+=wz*H*.10*(1-j.st*.6);
     b.copy(c).sub(pv).setLength(len);c.copy(pv).add(b);
     for(const x of this.col[j.c]||[]){const R=x.wr+j.r*S;b.copy(c).sub(x.w);const e=b.lengthSq();if(e<R*R&&e>1e-9){c.copy(x.w).addScaledVector(b,R/Math.sqrt(e));b.copy(c).sub(pv).setLength(len);c.copy(pv).add(b);}
@@ -95,10 +96,10 @@ class Springs{constructor(js,B,g){this.B=B;this.g=g;this.j=[];this.on=true;const
   }}
 const ZU=new V3(0,0,1),UPR=new V3(.89,.40,.24).normalize();
 const EM={'':{},angry:{1:.85},smile:{4:1,0:.0},joy:{0:1},sad:{2:.9},wide:{3:.6}};
-export function rigOf(k){const m=lib[k],js=m.js;use(m.bt);use(m.ft);const u={uFlash:{value:new THREE.Vector4(1,1,1,0)},uGlow:{value:new V3()},uOwn:{value:new V3()},uDis:{value:0},uFade:{value:1},uThick:{value:1},uT:{value:0}};
+export function rigOf(k){const m=lib[k],js=m.js;use(m.bt);use(m.ft);const u={uFlash:{value:new THREE.Vector4(1,1,1,0)},uGlow:{value:new V3()},uOwn:{value:new V3()},uDis:{value:0},uFade:{value:1},uThick:{value:1},uT:{value:0},uSnow:{value:0}};
  const g=new THREE.Group(),root=new THREE.Bone();g.add(root);const bs=js.bones.map(x=>{const o=new THREE.Bone();o.name=x[0];return o;});js.bones.forEach((x,i)=>{const p=x[1]<0?null:js.bones[x[1]];bs[i].position.set(x[2]-(p?p[2]:0),x[3]-(p?p[3]:0),x[4]-(p?p[4]:0));(p?bs[x[1]]:root).add(bs[i]);});g.updateMatrixWorld(true);
  const sk=new THREE.Skeleton(bs),I=new THREE.Matrix4(),bm=mat(m.bt,u,0),fm=mat(m.ft,u,1),lm=hull(m.bt,u);const mesh=new THREE.SkinnedMesh(m.bg,bm),line=new THREE.SkinnedMesh(m.bg,lm),face=new THREE.SkinnedMesh(m.fg,fm);
- for(const x of[mesh,line,face]){x.bind(sk,I);x.frustumCulled=false;g.add(x);}mesh.castShadow=true;mesh.receiveShadow=face.receiveShadow=false;face.renderOrder=1;face.morphTargetInfluences=new Array(js.mn).fill(0);
+ for(const x of[mesh,line,face]){x.bind(sk,I);x.frustumCulled=false;g.add(x);}mesh.castShadow=true;mesh.receiveShadow=face.receiveShadow=G.fine===2;face.renderOrder=1;face.morphTargetInfluences=new Array(js.mn).fill(0);
  const B=Object.fromEntries(js.bones.map((x,i)=>[x[0],bs[i]]));const hipY=B.hips.position.y;const pose={};for(const n of['spine','chest','neck','head','hips','legL','shinL','legR','shinR'])pose[n]=B[n];
  // pose space has the arms hanging; the mesh is modelled as a T
  const A=1.49,D={L:new Q4().setFromEuler(new THREE.Euler(0,0,-A)),R:new Q4().setFromEuler(new THREE.Euler(0,0,A))},Di={L:D.L.clone().invert(),R:D.R.clone().invert()};const vb={};for(const s of'LR')for(const n of['arm','fore','hand'])vb[n+s]=pose[n+s]=new THREE.Object3D();
@@ -107,10 +108,10 @@ export function rigOf(k){const m=lib[k],js=m.js;use(m.bt);use(m.ft);const u={uFl
  const sp=new Springs(js,B,g),mv=new Array(js.mn).fill(0);const fist={L:0,R:0};
  const r={g,mesh,line,face,mat:bm,lm,u,b,pose,B,js,k:hipY/.88,wp:[],fs:{eye:'',open:1,mouth:0},sp,fist,near:true};
  r.post=(dt,o)=>{for(const s of'LR'){const sg=s==='L'?1:-1;B['arm'+s].quaternion.copy(vb['arm'+s].quaternion).multiply(D[s]);B['fore'+s].quaternion.copy(Di[s]).multiply(vb['fore'+s].quaternion).multiply(D[s]);B['hand'+s].quaternion.copy(Di[s]).multiply(vb['hand'+s].quaternion).multiply(D[s]);
-   const ar=vb['arm'+s].rotation;const lift=Math.max(0,-ar.x-.9)*.16;B['sh'+s].rotation.set(0,sg*-Math.min(.25,Math.max(0,-ar.x)*.10),sg*lift);
-   const f=o.fist[s]*(o.fist[s]>.9?1.18:1);B['fi1'+s].rotation.set(0,0,-sg*(.28+f*1.15));B['fi2'+s].rotation.set(0,0,-sg*(.34+f*1.35));B['th1'+s].rotation.set(sg*0,-sg*-(.15+f*.35),-sg*(.12+f*.45));B['th2'+s].rotation.set(0,sg*(.1+f*.6),0);
+   const ar=vb['arm'+s].rotation;const lift=Math.max(0,-ar.x-.9)*.16;B['sh'+s].rotation.set(0,sg*-Math.min(.25,Math.max(0,-ar.x)*.10),sg*(lift+(o.br||0)*.035));
+   const f=o.fist[s]*(o.fist[s]>.9?1.18:1)+(o.fq?(.05*Math.sin(o.t*.7+o.fq*9+sg)+.03*Math.sin(o.t*1.9+sg*2))*(o.fist[s]>.9?.2:1):0);B['fi1'+s].rotation.set(0,0,-sg*(.28+f*1.15));B['fi2'+s].rotation.set(0,0,-sg*(.34+f*1.35));B['th1'+s].rotation.set(sg*0,-sg*-(.15+f*.35),-sg*(.12+f*.45));B['th2'+s].rotation.set(0,sg*(.1+f*.6),0);
    const lx=B['leg'+s].rotation.x+B['shin'+s].rotation.x;B['foot'+s].rotation.x=o.tuck?.95:o.flat*Math.max(-.5,Math.min(.8,-lx));B['foot'+s].scale.setScalar(o.tuck?.01:1);B['shin'+s].scale.setScalar(o.tuck?.78:1);}
-  for(const e of[B.eyeL,B.eyeR])if(e)e.rotation.set(0,(o.ey||0)*.42,0);
+  for(const e of[B.eyeL,B.eyeR])if(e)e.rotation.set(-(o.ep||0)*.42,(o.ey||0)*.42,0);
   B.uchest.rotation.set(B.chest.rotation.x*.4,B.spine.rotation.y*.25,0);const lod=o.far&&m.bg2?m.bg2:m.bg;if(mesh.geometry!==lod){mesh.geometry=lod;line.geometry=lod;}
   if(r.pole){const w=r.w;w.quaternion.setFromUnitVectors(ZU,UPR);g.updateWorldMatrix(true,false);root.updateWorldMatrix(false,true);w.parent.getWorldQuaternion(q);q.invert();a.set(r.px||0,1,r.pz||0).normalize().applyQuaternion(q);q2.setFromUnitVectors(ZU,a);w.quaternion.slerp(q2,r.pole*.86);}
   if(o.sim){sp.lap=o.lap;sp.tuck=o.tuck;sp.run(dt,o.wind,o.t,o.yaw);}else sp.fresh=true;};
