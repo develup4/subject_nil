@@ -12,7 +12,7 @@ export const nU={nT:{value:noise3}},tM={value:0};
 // n3(p,l): value noise, one fetch, already smoothed by distance when l (the level) is given
 export const N3=`uniform highp sampler3D nT;float n3l(vec3 p,float l){vec3 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return textureLod(nT,(i+f+.5)/64.,l).r;}float n3(vec3 p){return n3l(p,0.);}\n`;
 // kinds
-export const K={plain:0,stone:2,clay:3,log:4,wool:5,fur:6,iron:7,snow:8,floor:9,end:10,leather:11,dressed:12,wood:1,far:13};
+export const K={plain:0,stone:2,clay:3,log:4,wool:5,fur:6,iron:7,snow:8,floor:9,end:10,leather:11,dressed:12,wood:1,far:13,hull:14,gilt:15};
 const SURF=`varying vec4 vL;varying vec3 vMW;float mR=.85,mM=0.,mG=0.,mFw;
 float q3(vec3 p,float f){return n3l(p,max(0.,log2(f*mFw*2.6+1e-6)));}
 float wv(float x,float f){return (sin(x*f)*.5)*smoothstep(1.6,.5,mFw*f);}
@@ -28,6 +28,8 @@ float mH(vec3 p,int k){
  if(k==7){return q3(p*46.,46.)*.0022+q3(p*12.,12.)*.003;}
  if(k==8){return q3(p*9.,9.)*.012+q3(p*31.,31.)*.0022;}
  if(k==11){return q3(p*120.,120.)*.0010+q3(p*30.,30.)*.0026;}
+ if(k==14){vec2 q=vec2(p.x*.42,p.y/.165);float r0=floor(q.y),e=min(fract(q.y),1.-fract(q.y))*.165,j=abs(fract(q.x+r0*.37+q3(vec3(r0,3.,1.),0.))-.5)/.42;return -smoothstep(.016,.0,e)*.014*smoothstep(.06,.012,mFw)-smoothstep(.014,.0,j)*.010*smoothstep(.06,.012,mFw)+q3(vec3(p.x*1.3,p.y*46.,r0),46.)*.0024;}
+ if(k==15){return q3(p*30.,30.)*.0020+q3(p*9.,9.)*.004;}
  if(k==13){return q3(p*1.7,1.7)*.16+q3(p*5.,5.)*.07;}
  if(k==12){return q3(p*9.,9.)*.0050+q3(p*40.,40.)*.0016+q3(p*130.,130.)*.0006;}
  return q3(p*24.,24.)*.0024+q3(p*90.,90.)*.0006;}
@@ -42,6 +44,8 @@ void matter(inout vec3 c){int k=int(vL.w+.5);vec3 p=vL.xyz;vec3 fw=max(abs(dFdx(
  else if(k==6){vec2 h=mFur(p);c*=.34+.66*h.x+.56*h.y;c*=.8+.4*q3(p*3.,3.);mR=.95;}
  else if(k==7){float a=q3(p*16.,16.),b=q3(p*60.,60.);c*=.66+.5*a;c=mix(c,vec3(.20,.085,.035),smoothstep(.62,.85,a*.6+b*.4)*.55);mR=.42+.3*b;mM=.55;}
  else if(k==8){float a=q3(p*6.,6.);c*=.88+.2*a+.05*step(.80,q3(p*210.,210.));mR=.75;}
+ else if(k==14){/* strakes of a hull: caulked seams, butts that never line up, tar and salt */vec2 q=vec2(p.x*.42,p.y/.165);float r0=floor(q.y),e=min(fract(q.y),1.-fract(q.y))*.165,jj=q.x+r0*.37+q3(vec3(r0,3.,1.),0.),j=abs(fract(jj)-.5)/.42,t=q3(vec3(floor(jj+.5),r0,5.)*1.7+.5,0.);float fa=smoothstep(.09,.02,mFw);c*=mix(1.,.74+.55*t,fa);float g=q3(vec3(p.x*1.3,p.y*46.,r0),46.);c*=.78+.40*g;c*=1.-.72*fa*max(smoothstep(.018,.002,e),smoothstep(.014,.002,j));c=mix(c,c*vec3(.72,.80,.92),smoothstep(.5,.8,q3(vec3(p.x*.7,p.y*.5,2.),1.))*.5);vec2 nq=vec2(j,abs(e-.05));c*=1.-.5*fa*smoothstep(.011,.006,length(vec2(j-.05,e-.045)));mR=.50+.22*g;}
+ else if(k==15){/* gold leaf over carved wood */float a=q3(p*9.,9.),b=q3(p*48.,48.);c*=.62+.42*a+.26*b;c=mix(c,c*vec3(.52,.36,.24),smoothstep(.66,.84,b*.5+a*.5)*.7);mR=.34+.22*b;mM=.55;}
  else if(k==13){/* a wooded slope seen from far off */float a=q3(p*.42,.42),b=q3(p*1.9,1.9),d=q3(p*5.7,5.7);c*=.52+.42*a+.40*b+.30*d;c=mix(c,c*vec3(1.22,1.06,.66),smoothstep(.45,.8,q3(p*.23+4.,.23))*.5);mR=1.;}
  else if(k==12){/* stone that was cut and rubbed smooth */float a=q3(p*2.1,2.1),b=q3(p*11.,11.),d=q3(p*64.,64.);vec3 w=p*1.3+q3(p*2.7+3.,2.7)*1.4;float vn=smoothstep(.030,.0,abs(q3(w,1.5)-.5));c*=.80+.20*a+.14*b+.10*d;c=mix(c,c*vec3(.80,.82,.88),vn*.30);c=mix(c,c*vec3(.94,.88,.76),smoothstep(.55,.85,q3(p*1.1+7.,1.1))*.5);mR=.62+.16*b;}
  else if(k==11){float a=q3(p*22.,22.),b=q3(p*120.,120.);c*=.66+.34*a+.30*b;mR=.52+.2*b;}
