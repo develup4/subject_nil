@@ -67,7 +67,9 @@ export function fineMat(map,u,face,L){const m=new THREE.MeshToonMaterial({map,si
    if(skin>.5)outgoingLight=mix(outgoingLight,alb*mix(vec3(1.17,.95,.88),vec3(1.10,.985,.92),clamp(k,0.,1.))*(1.13+.60*k)*mix(.55,1.,ln),uSoft*.92);
    else if(ey>.5){vec3 e=max(vec3(0.),mix(vec3(dot(alb,w3)),alb,2.1));outgoingLight=mix(outgoingLight,e*max(k,.60)*.86,uSoft*.94);}
    else if(vK>1.5)outgoingLight*=1.+uSoft*(.28+.6*smoothstep(.25,.75,y));
-   else outgoingLight=max(vec3(0.),mix(vec3(y),outgoingLight,1.+.16*uSoft))*(1.+uSoft*(.62+.60*smoothstep(.30,.70,y))*(1.-.85*smoothstep(.50,.82,y)));}
+   else outgoingLight=max(vec3(0.),mix(vec3(y),outgoingLight,1.+.16*uSoft))*(1.+uSoft*(.62+.60*smoothstep(.30,.70,y))*(1.-.85*smoothstep(.50,.82,y)));
+   /* under a strong lamp the glow is already there: it stops before white cloth and skin lose their drawing */
+   float z=dot(outgoingLight,w3),zk=skin>.5?.92:.80;if(z>zk)outgoingLight*=(zk+.30*(1.-exp(-(z-zk)/.55)))/z;}
   outgoingLight+=uGlow*pow(fr,1.6);
   if(uDis>0.){float n=n3(vMP*9.)*.75+vMP.y*.14;if(n<uDis)discard;outgoingLight+=vec3(1.2,1.6,2.4)*smoothstep(uDis+.09,uDis,n)*1.6;}
   /* a strand seen end on has no direction: never let that reach the picture */if(!(dot(outgoingLight,vec3(1.))<900.))outgoingLight=alb*.4;
