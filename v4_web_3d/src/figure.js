@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import {gi} from './gi.js';
 import {G} from './engine.js';
 import {N3,nU} from './matter.js';
+import {softU} from './soft.js';
 // what the rest of the room gives back to the side the fire does not reach
 export const roomU={value:new THREE.Vector3()};
 const PARS=`varying float vK;varying vec3 vMP,vRN;vec3 gT=vec3(0.,1.,0.);float gS=0.,gWool=0.,gMet=0.,gLea=0.,gOcc=1.;\n`;
@@ -51,8 +52,8 @@ vec3 wbend(vec3 N,vec3 V){vec3 sx=dFdx(V),sy=dFdy(V),a=cross(sy,N),b=cross(N,sx)
 void frost(inout vec3 c,vec3 n,mat4 vm){if(uSnow<=0.||vK>2.5)return;float u=dot(n,vm[1].xyz),q=n3(vMP*9.)*.5+n3(vMP*31.)*.3+n3(vMP*90.)*.2;float k=smoothstep(.72,.98,q*.55+u*.62+uSnow*.22-.05)*.92*min(1.,uSnow*1.6)*(vK>.5&&vK<1.5?.35:1.);c=mix(c,vec3(.80,.86,.95),k);gOcc=mix(gOcc,1.,k);}
 `;
 export function fineMat(map,u,face,L){const m=new THREE.MeshToonMaterial({map,side:face?THREE.FrontSide:THREE.DoubleSide,transparent:!!face,alphaTest:face?.03:.45});
- m.onBeforeCompile=s=>{gi(s);Object.assign(s.uniforms,u,nU,{uRim:L.rim,uRoom:roomU});s.vertexShader='attribute vec2 aFx;varying float vK;varying vec3 vMP,vRN;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvK=aFx.x;vMP=position;vRN=normal;');
- s.fragmentShader=PARS+s.fragmentShader.replace('#include <lights_toon_pars_fragment>',LIGHT).replace('void main() {','uniform vec4 uFlash;uniform vec3 uRim,uGlow,uOwn;uniform float uDis,uFade;'+N3+WEAR+'void main() {').replace('#include <map_fragment>','#include <map_fragment>\nwear(diffuseColor.rgb);').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(wF>0.)normal=wbend(normal,-vViewPosition);frost(diffuseColor.rgb,normal,viewMatrix);if(vK>1.5&&vK<2.5){vec3 t=vT(-vViewPosition,vMP.y),y=viewMatrix[1].xyz;t=t*900.+(y-normal*dot(y,normal))*.15;float tl=length(t);gT=tl>1e-4&&tl<1e6?t/tl:y;}').replace('#include <opaque_fragment>',`
+ m.onBeforeCompile=s=>{gi(s);Object.assign(s.uniforms,u,nU,{uRim:L.rim,uRoom:roomU,uSoft:softU});s.vertexShader='attribute vec2 aFx;varying float vK;varying vec3 vMP,vRN;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvK=aFx.x;vMP=position;vRN=normal;');
+ s.fragmentShader=PARS+s.fragmentShader.replace('#include <lights_toon_pars_fragment>',LIGHT).replace('void main() {','uniform vec4 uFlash;uniform vec3 uRim,uGlow,uOwn;uniform float uDis,uFade,uSoft;'+N3+WEAR+'void main() {').replace('#include <map_fragment>','#include <map_fragment>\nwear(diffuseColor.rgb);').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(wF>0.)normal=wbend(normal,-vViewPosition);frost(diffuseColor.rgb,normal,viewMatrix);if(vK>1.5&&vK<2.5){vec3 t=vT(-vViewPosition,vMP.y),y=viewMatrix[1].xyz;t=t*900.+(y-normal*dot(y,normal))*.15;float tl=length(t);gT=tl>1e-4&&tl<1e6?t/tl:y;}').replace('#include <opaque_fragment>',`
   if(uFade<1.&&fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.5)>uFade)discard;
   vec3 nn=normalize(normal),vv=normalize(vViewPosition);float fr=1.-clamp(dot(nn,vv),0.,1.),skin=step(.5,vK)*step(vK,1.5),ey=step(2.5,vK);vec3 alb=diffuseColor.rgb;
   /* firelight would turn a fair face to brick: skin keeps part of its own colour */if(skin>.5){float y=dot(outgoingLight,vec3(.3,.59,.11)),ya=max(dot(alb,vec3(.3,.59,.11)),.05);float k=clamp(y/ya,0.,1.);outgoingLight=mix(outgoingLight,alb*(y/ya)*mix(vec3(1.13,.93,.86),vec3(1.02,1.,.97),smoothstep(.18,.62,k)),.50)*1.10;}
@@ -61,6 +62,12 @@ export function fineMat(map,u,face,L){const m=new THREE.MeshToonMaterial({map,si
   if(vK<.5){float y=dot(outgoingLight,vec3(.3,.59,.11)),ya=max(dot(alb,vec3(.3,.59,.11)),.02);outgoingLight=mix(outgoingLight,alb*y/ya,.28);}
   outgoingLight+=uRim*smoothstep(.62,.86,fr*(.62+.38*nn.y+.28*nn.x))*(.16-.07*skin)*(alb+.10)*(1.-ey);
   {float m=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));if(m>.66)outgoingLight*=(.66+.50*(m-.66)/(m-.66+.60))/m;}
+  /* soft focus: in a scene skin glows and lights what is next to it. Only the light is lifted, never the drawing, so eyes and mouth stay as clear as they were */
+  if(uSoft>0.){vec3 w3=vec3(.3,.59,.11);float y=dot(outgoingLight,w3),ya=max(dot(alb,w3),.04),k=clamp(y/ya,0.,1.4),ln=smoothstep(.10,.55,ya);
+   if(skin>.5)outgoingLight=mix(outgoingLight,alb*mix(vec3(1.17,.95,.88),vec3(1.10,.985,.92),clamp(k,0.,1.))*(1.08+.58*k)*mix(.55,1.,ln),uSoft*.92);
+   else if(ey>.5){vec3 e=max(vec3(0.),mix(vec3(dot(alb,w3)),alb,2.1));outgoingLight=mix(outgoingLight,e*max(k,.60)*.86,uSoft*.94);}
+   else if(vK>1.5)outgoingLight*=1.+uSoft*(.28+.6*smoothstep(.25,.75,y));
+   else outgoingLight*=1.+uSoft*(.20+.95*smoothstep(.30,.70,y))*(1.-.85*smoothstep(.58,.86,y));}
   outgoingLight+=uGlow*pow(fr,1.6);
   if(uDis>0.){float n=n3(vMP*9.)*.75+vMP.y*.14;if(n<uDis)discard;outgoingLight+=vec3(1.2,1.6,2.4)*smoothstep(uDis+.09,uDis,n)*1.6;}
   /* a strand seen end on has no direction: never let that reach the picture */if(!(dot(outgoingLight,vec3(1.))<900.))outgoingLight=alb*.4;
