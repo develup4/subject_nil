@@ -58,7 +58,7 @@ async function attack(u,t,counter=false){faceTo(u,t.cx,t.cz);u.combo=((u.combo||
   if(!counter&&t.alive&&u.alive&&!B.over&&d0<2&&!t.st.stun&&dUU(u,t)<=2&&Math.random()<(t.st.guard?.75:t.k==='mael'?.55:.36)){UI.pop(t,'반격!','gold');await wait(.14);await attack(t,u,true);}else if(!t.big&&t.alive&&!counter)faceTo(t,u.cx,u.cz);}
 // ---- illustrated ultimate intro
 const UN={syu:[.35,.55,.95],claude:[.4,.8,.45],park:[.3,.75,.8],mael:[.85,.25,.35],kisis:[.75,.45,1],mage:[1,.5,.2],thug:[.5,.55,.65]};
-async function cutin(u,name){const k=u.k;let A=null,Cc=null;try{[A,Cc]=await Promise.all([img(`a_${k}.webp`),img(`c_${k}.webp`)]);}catch(e){}const T=UN[k]||[.7,.3,.8];let t=0;const til=[...Array(46)].map(()=>[rnd(),rnd(-.1,1.1),rnd(.5,1.6),rnd(.5,1.8)]);UI.hide=1;sfx('cutin');
+async function cutin(u,name){const k=u.k;let A=null,Cc=null;try{[A,Cc]=await Promise.all([img(`a_${k}.webp`,1),img(`c_${k}.webp`,1)]);}catch(e){}const T=UN[k]||[.7,.3,.8];let t=0;const til=[...Array(46)].map(()=>[rnd(),rnd(-.1,1.1),rnd(.5,1.6),rnd(.5,1.8)]);UI.hide=1;sfx('cutin');
   const L=push({modal:true,draw(g){const W=view.W,H=view.H,p=view.portrait,fl=u.team?-1:1;const e=clamp(t*5,0,1),o=clamp((2.25-t)*5,0,1),a=e*o;g.globalAlpha=a*.82;g.fillStyle='#03040c';g.fillRect(0,0,W,H);
     // shimmering diamond tiles
     g.globalCompositeOperation='lighter';for(const[x,y,s,v]of til){const X=((x+t*v*.55*fl)%1+1)%1*W*1.1-W*.05,Y=y*H,q=9*s+3;g.globalAlpha=a*(.25+.5*Math.abs(Math.sin(t*4+x*20)));g.fillStyle=`rgb(${T.map(z=>z*200|0)})`;g.beginPath();g.moveTo(X,Y-q);g.lineTo(X+q*1.5,Y);g.lineTo(X,Y+q);g.lineTo(X-q*1.5,Y);g.fill();}g.globalCompositeOperation='source-over';
