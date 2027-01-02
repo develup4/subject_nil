@@ -2,11 +2,12 @@
 import * as THREE from 'three';
 import {G,lerp,clamp} from './engine.js';
 import {trunk,disc,stone,noise,K,N3,nU} from './matter.js';
-import {board,lathe,drape,flameM,coalM,T} from './lodge.js';
+import {board as bevelled,lathe,drape,flameM,coalM,T} from './lodge.js';
 const PI=Math.PI,C=c=>new THREE.Color(c);let sd=5;
 const r=(a=1,b)=>{sd=(sd*16807+11)%2147483647;const v=sd/2147483647;return b===undefined?v*a:a+v*(b-a);};
 export const kseed=n=>{sd=n*971+7;};
-const hq=()=>G.fine===2,shade=(c,a=.84,b=1.12)=>C(c).multiplyScalar(r(a,b));
+// at the ordinary level a board keeps square edges: a phone has many of them to draw
+const hq=()=>G.fine===2,board=(w,h,d,e)=>G.fine===2&&Math.max(w,h,d)>.16?bevelled(w,h,d,e):new THREE.BoxGeometry(w,h,d),shade=(c,a=.84,b=1.12)=>C(c).multiplyScalar(r(a,b));
 // o: r [x,y,z] turned in the order y,x,z, s scale, k kind, ax long axis, c2 colour at the top
 export const put=(b,g,c,p,o={})=>{const q=o.r||[0,0,0];b.add(g,c,p[0],p[1],p[2],q[1],o.s??1,q[0],q[2],{k:o.k??0,ax:o.ax,c2:o.c2,m:o.m,fine:1});};
 const cyl=(a,b,h,n=12,o)=>new THREE.CylinderGeometry(a,b,h,n,1,!!o);
@@ -65,8 +66,8 @@ function quilt(w,d,k0){const nx=hq()?30:16,nz=hq()?26:14,g=new THREE.PlaneGeomet
 function drapeCloth(w,h,d,k0){const g=new THREE.PlaneGeometry(w,1,hq()?60:28,6),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),v=.5-p.getY(i);p.setY(i,-v*h*(1-.05*Math.abs(Math.sin(x*7+k0))));p.setZ(i,v*.03+Math.sin(x*16+k0)*.018*v+Math.sin(x*37+k0)*.006*v);}g.computeVertexNormals();return g;}
 // ---------------------------------------------------------------- houses
 // a tile: a shallow trough of fired clay, or a split shingle
-let TL=null;const tileG=()=>{if(TL)return TL;const mk=(n)=>{const g=new THREE.BoxGeometry(1,.06,1,n,1,2),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,p.getY(i)*(.5+.5*(z+.5))+.10*Math.cos(x*PI)-.05);if(z>.4)p.setZ(i,z-.10*x*x*4);}g.computeVertexNormals();return g;};return TL=[mk(4),mk(2)];};
-function roof(b,x,z,w,d,h,rh,c){const D=d/2+.42,sl=Math.hypot(D,rh),an=Math.atan2(rh,D),far=z<-15,n=Math.round(sl/(far?.40:.27)),tw=far?.44:.27,m=Math.round((w+.8)/tw),W=(w+.8)/m,g=tileG()[hq()&&!far?0:1];
+let TL=null;const tileG=()=>{if(TL)return TL;const mk=(n)=>{const g=new THREE.BoxGeometry(1,.06,1,n,1,2),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),z=p.getZ(i);p.setY(i,p.getY(i)*(.5+.5*(z+.5))+.10*Math.cos(x*PI)-.05);if(z>.4)p.setZ(i,z-.10*x*x*4);}g.computeVertexNormals();return g;};const lo=new THREE.BoxGeometry(1,.07,1);{const p=lo.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)*(.5+.5*(p.getZ(i)+.5)));lo.computeVertexNormals();}return TL=[mk(4),lo];};
+function roof(b,x,z,w,d,h,rh,c){const D=d/2+.42,sl=Math.hypot(D,rh),an=Math.atan2(rh,D),far=z<-15,L=hq()?1:1.45,n=Math.round(sl/(far?.44:.27*L)),tw=(far?.50:.27)*L,m=Math.round((w+.8)/tw),W=(w+.8)/m,g=tileG()[hq()&&!far?0:1];
  for(const s of[-1,1]){if(s<0&&z<-5)continue;/* nobody sees the back */for(let i=0;i<n;i++){const k=(i+.5)/n,y=h+rh*(1-k)+.02,Z=z+s*D*k;for(let j=0;j<m;j++){const u=-w/2-.4+(j+.5)*W;put(b,g,shade(c,.70,1.20).lerp(C(0x6a6a5a),r()<.10?r(.2,.5):0),[x+u,y+r(-.006,.006),Z],{r:[s>0?an-.06+r(-.02,.02):-(an-.06),s>0?0:PI,r(-.012,.012)],s:[W*1.02,.62,sl/n*1.30],k:3,ax:2});}}
   put(b,board(w+.84,.10,.045,.008),shade(0x5b4334),[x,h+.02-.05,z+s*(D+.01)],{k:1,ax:0});if(!far)for(let j=0;j<Math.round(w/.55);j++)put(b,board(.07,.09,.36,.008),0x5b4334,[x-w/2+.2+j*.55,h-.10,z+s*(d/2+.20)],{r:[s*.2,0,0],k:1,ax:2});}
  const rn=Math.round((w+.8)/.36);for(let j=0;j<rn;j++)put(b,cyl(.085,.095,(w+.8)/rn+.02,8),shade(c,.62,.95),[x-w/2-.4+(j+.5)*(w+.8)/rn,h+rh+.035,z],{r:[0,0,PI/2],k:3});
@@ -128,6 +129,6 @@ export function curtain(b,x,y1,z,w,h,c,sd0){const g=new THREE.PlaneGeometry(1,1,
 export function lid(g,mk,y,cam){const q=mk();g.userData.up.push(()=>{const on=cam.position.y<y;for(const m of q)m.colorWrite=m.depthWrite=on;});}
 // a bed of coals, and logs burnt through in the middle
 export function embers(g,x,y,z,s=1){const q=new THREE.SphereGeometry(.5,24,9,0,PI*2,0,PI/2),p=q.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,p.getY(i)*(.6+.9*noise(p.getX(i)*11+3,1,p.getZ(i)*11)));q.computeVertexNormals();const m=coalM();m.uniforms.c.value=0;const k=new THREE.Mesh(q,m);k.position.set(x,y,z);k.scale.set(s,s*.34,s*.8);k.userData.glow=1;g.add(k);return k;}
-export {r as kr,shade,frame,soft,quilt};
+export {lathe,board,drape,r as kr,shade,frame,soft,quilt};
 // a squared beam that still remembers the tree
 export const beam=(l,t,k)=>{const g=new THREE.BoxGeometry(l,t*2,t*2,Math.round(l/.5),2,2),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i);p.setXYZ(i,x,y+(noise(x*.7+k,y*3,z*3)-.5)*t*.34,z+(noise(x*.7+k+9,y*3,z*3)-.5)*t*.34);}g.computeVertexNormals();return g;};
