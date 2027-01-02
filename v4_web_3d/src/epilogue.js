@@ -50,5 +50,6 @@ async function third(){
 // ===================================================================== the same evening
 async function dusk(){await out(1.4);await stage('mint','dusk',{d:12,log:1,far:1});const[y,r]=pair(-.235,.175);y.fix={spine:[.05,0,-.03],head:[.05,.12,-.15],...HY};r.fix={...SIT,spine:[.07,0,.15],head:[.03,-.12,.40],...HR};r.eyes=0;y.emo=r.emo='smile';post.fade=1;
   {const g=new THREE.Group(),m=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8,emissive:c,emissiveIntensity:.12}),b=(w,h,d,c,x,y,z)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m(c));q.position.set(x,y,z);q.castShadow=true;g.add(q);};b(.19,.007,.15,0x2f5cc0,0,.0135,0);b(.19,.007,.15,0x2f5cc0,0,-.0135,0);b(.008,.034,.15,0x2f5cc0,-.095,0,0);b(.178,.020,.140,0xf6efdc,.002,0,0);g.position.set(.175,.524,-.870);g.rotation.x=.22;r.g.parent.add(g);shut=g;}
-  cut({x:0,y:1.05,z:-1.1,dist:3.6,pitch:.05,yaw:.42},{x:0,y:2.4,z:-2,dist:15,pitch:.10,yaw:-.12,fov:32},14,k=>k*k*(3-2*k));petals(-2,-1,60,.7);await inn(1.8);await W(2.6);
-  await W(1.6);await note('같이 봐서 다행이라고, 이번에는 내가 말했다.',4.6);petals(-3,-1,60,.8);await W(3);await out(2.8);}
+  cut({x:0,y:1.05,z:-1.1,dist:3.6,pitch:.05,yaw:.42},{x:0,y:2.4,z:-2,dist:15,pitch:.10,yaw:-.12,fov:32},18,k=>k*k*(3-2*k));petals(-2,-1,60,.7);await inn(1.8);await W(1.4);
+  // what she wrote down that afternoon, and then the line she did not expect to write
+  await note('세 번째 봄. 꽃이 많았음. 그리고 예뻤다고 함.',4.2);await W(1.1);await note('같이 봐서 다행이라고, 이번에는 내가 말했다.',4.6);petals(-3,-1,60,.8);await W(3);await out(2.8);}
