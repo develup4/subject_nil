@@ -21,18 +21,26 @@ export function update(dt){dt*=G.speed;if(G.hitstop>0){G.hitstop-=dt;dt*=.08;}G.
   for(let i=FX.length-1;i>=0;i--){const f=FX[i];f.t+=dt;if(f.t>=f.d)FX.splice(i,1);}}
 // ---- assets
 const IM={},JS={};export const ASSET=n=>(window.EMB&&window.EMB[n])||'a/'+n+(window.AV?'?v='+window.AV:'');
-export const img=n=>IM[n]||(IM[n]=new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>{delete IM[n];j(new Error('img '+n));};i.src=ASSET(n);}));
-export const json=n=>JS[n]||(JS[n]=(window.EMJ&&window.EMJ[n])?Promise.resolve(window.EMJ[n]):fetch('a/'+n+(window.AV?'?v='+window.AV:'')).then(r=>r.json()).catch(e=>{delete JS[n];throw e;}));
+// what does not arrive is asked for again a few times. When it still does not come, a scene that needs it waits for net.ask (the player is told and
+// can try again) instead of stopping; with opt the caller goes on without it
+export const net={ask:null};
+const again=async f=>{for(let t=0;;t++)try{return await f();}catch(e){if(t>=3)throw e;await new Promise(r=>setTimeout(r,500*(t+1)));}};
+const kept=(M,n,f)=>M[n]||(M[n]=again(f).catch(e=>{delete M[n];throw e;}));
+const must=async f=>{for(;;)try{return await f();}catch(e){if(!net.ask)throw e;await net.ask();}};
+const img1=n=>kept(IM,n,()=>new Promise((r,j)=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>j(new Error('img '+n));i.src=ASSET(n);}));
+const json1=n=>window.EMJ&&window.EMJ[n]?Promise.resolve(window.EMJ[n]):kept(JS,n,()=>fetch('a/'+n+(window.AV?'?v='+window.AV:'')).then(r=>{if(!r.ok)throw new Error('json '+n);return r.json();}));
+export const img=(n,opt)=>opt?img1(n):must(()=>img1(n));
+export const json=(n,opt)=>opt?json1(n):must(()=>json1(n));
 const S={};// sprite sheets by key
 export async function loadS(k){if(S[k])return S[k];const[i,j]=await Promise.all([img(`s_${k}.png`),json(`s_${k}.json`)]);const cc=mk(i.width,i.height);cc.x.drawImage(i,0,0);return S[k]={k,i:cc.c,j,t:{}};}
 export const mk=(w,h)=>{const e=document.createElement('canvas');e.width=w;e.height=h;const x=e.getContext('2d',{willReadFrequently:false});x.imageSmoothingEnabled=false;return{c:e,x};};
 const tinted=(s,t)=>{if(!t)return s.i;if(s.t[t])return s.t[t];const o=mk(s.i.width,s.i.height);o.x.drawImage(s.i,0,0);o.x.globalCompositeOperation='multiply';o.x.fillStyle=t;o.x.fillRect(0,0,o.c.width,o.c.height);o.x.globalCompositeOperation='destination-in';o.x.drawImage(s.i,0,0);return s.t[t]=o.c;};
-const B={};export const busts=B;export async function loadB(k){if(B[k])return B[k];const j=await json(`b_${k}.json`);const[i,f]=await Promise.all([img(`b_${k}.webp`),j.fw?img(`f_${k}.webp`):null]);return B[k]={i,f,j};}
+const B={};export const busts=B;export async function loadB(k){if(B[k])return B[k];const j=await json(`b_${k}.json`,1);const[i,f]=await Promise.all([img(`b_${k}.webp`,1),j.fw?img(`f_${k}.webp`,1):null]);return B[k]={i,f,j};}
 // ---- plate
 export let map=null;const TINT={night:'#7f8cc8',indoorNight:'#a4a0c0',dusk:'#ffd9b4',memory:'#f2dcc0',gray:'#c4cad8',forest:'#d4e4d0',day:'',indoor:'#f4e6d4'};
 const ID={house:{indoor:'house',indoorNight:'housen'},cabin:{indoorNight:'cabin'},cemetery:{gray:'cemetery'},hill:{day:'hill',dusk:'hilld',night:'hilln'},market:{day:'market'},street:{dusk:'street'},harbor:{day:'harbor',dusk:'harbord'},plaza:{day:'plaza',dusk:'plazad'},forest:{forest:'forest',night:'forestn'},mountain:{memory:'mountain'}};
 export async function loadMap(n,o={}){let id=ID[n][o.mood]||Object.values(ID[n])[0];const j=await json(`m_${id}.json`);const pl=await img(`m_${id}.webp`),z=await img(`z_${id}.png`);const a=mk(j.W,j.H);a.x.drawImage(pl,0,0);const px=a.x.getImageData(0,0,j.W,j.H).data;const b=mk(j.W,j.H);b.x.drawImage(z,0,0);const zd=b.x.getImageData(0,0,j.W,j.H).data,zz=new Uint8Array(j.W*j.H);for(let i=0;i<zz.length;i++)zz[i]=zd[i*4];
-  map={...j,name:n,mood:o.mood,pl:a.c,px,zz,tint:TINT[o.mood]||'',pend:n==='house'&&o.pendant};PT.length=0;FX.length=0;if(n==='house'&&!o.pendant&&id==='house'){try{const p0=await img('m_house0.webp');a.x.drawImage(p0,0,0);map.px=a.x.getImageData(0,0,j.W,j.H).data;}catch(e){}}bakeLight(map);return map;}
+  map={...j,name:n,mood:o.mood,pl:a.c,px,zz,tint:TINT[o.mood]||'',pend:n==='house'&&o.pendant};PT.length=0;FX.length=0;if(n==='house'&&!o.pendant&&id==='house'){try{const p0=await img('m_house0.webp',1);a.x.drawImage(p0,0,0);map.px=a.x.getImageData(0,0,j.W,j.H).data;}catch(e){}}bakeLight(map);return map;}
 export const cell=(cx,cz)=>[cx-map.w/2+.5,cz-map.h/2+.5+map.oz],toCell=(x,z)=>[Math.floor(x+map.w/2),Math.floor(z-map.oz+map.h/2)];
 // ---- scene light: bloom taken from the plate itself, moving shafts, cloud shade, haze and motes
 const AMB={day:{ray:[255,244,206,.17],cloud:.20,mote:['#fff6d8',14,0],bl:.34},dusk:{ray:[255,176,96,.24],cloud:.16,mote:['#ffd08a',18,0],bl:.42,grade:'rgba(255,120,60,.13)'},night:{ray:[130,170,255,.13],cloud:.22,mote:['#c8ff9a',16,1],bl:.75,fog:.15,vig:.55},gray:{ray:[206,222,240,.12],cloud:.24,mote:['#dfe9f4',10,0],bl:.36,fog:.2,vig:.42},forest:{ray:[236,255,190,.24],cloud:.24,mote:['#f4ffc0',20,0],bl:.36,vig:.34},memory:{ray:[255,240,200,.16],cloud:0,mote:['#fff',22,0],bl:.14},indoor:{ray:[255,222,160,.22],cloud:0,mote:['#ffe8b8',14,0],bl:.55,vig:.45},indoorNight:{ray:[130,160,255,.14],cloud:0,mote:['#ffd8a0',8,0],bl:.5,vig:.6}};
