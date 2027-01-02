@@ -1,6 +1,6 @@
 {
   "name": "subject-nil-web",
-  "version": "4.33.1",
+  "version": "4.33.2",
   "private": true,
   "type": "module",
   "scripts": { "build": "python3 tools/build.py" },

@@ -2,7 +2,7 @@
 // The pictures are now small scenes played live by the 3D cast.
 import {G,cam,post,to,hold,clearFx} from './engine.js';import {opt,el,$} from './ui.js';import {playBgm,nowPlaying} from './audio.js';
 import {A,stage,clear,KEYS} from './scenario.js';import {OLD,DOTS,FIN,GUEST} from './dots.js';
-const K='Kim Seong Hoo',Y='Yu, Hwan-Guk';
+const K='Kim, Seong-Hoo',Y='Yu, Hwan-Guk';
 const shot=(a,b,t=9)=>{if(innerHeight>innerWidth){a={...a,dist:a.dist*2};b=b.dist?{...b,dist:b.dist*2}:b;}hold(cam,...KEYS);Object.assign(cam,{fov:30,raw:1,...a});to(cam,b,t,k=>k);post.ap=.15;post.focus=null;};
 const people=(l)=>l.map(([k,x,z,d],i)=>A('c'+i,k,x,z,d));
 const SC={
