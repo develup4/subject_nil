@@ -2,7 +2,7 @@
 import {G,cam,post,to,hold,tween,part,burst,light,ring,pillar,slash,trail,rnd,camera,view,THREE,scene as S3} from './engine.js';
 import {UI} from './ui.js';import {keep,flags,lines} from './memory.js';import {sfx,playBgm} from './audio.js';import {battle} from './battle.js';import {map} from './world.js';
 import {seat,bed,up,wake,dim,tuck} from './rest.js';import {cup,pail,leaf,bare,layDown} from './cup.js';
-import {gust} from './lodge.js';
+import {gust,bench} from './lodge.js';
 import {settle,mill,graves,names,past1,past2,past3,alone,eve} from './more.js';
 import {A,C,T,W,emo,flashW,unflash,stage,clear,out,away,engage,inn,look,cine,follow,scan,KEYS,PIT,endShot} from './scenario.js';
 const fight=async c=>{await engage();clear();cine(false);return battle(c);};
@@ -150,7 +150,7 @@ async function s30(){
 // a sword put down against the wall, beside whoever sits there
 function laid(a,x,y,z){const w=a.r.w&&a.r.w.clone(true);if(!w)return;w.visible=true;w.scale.setScalar(a.scale);w.position.set(x,y,z);w.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),new THREE.Vector3(-.10,-1,.16).normalize());a.g.parent.add(w);const rm=a.remove.bind(a);a.remove=()=>{w.removeFromParent();rm();};}
 async function s31(){
-  await stage('lodge','indoorNight',{d:9.6,z:-.2,bgm:'memory'});const s=A('슈린츠','syu',-1.1,-.9,1),r=A('리엘','riel',1,-.8,1),f=A('필스','fils',-3.55,-.6,3),k=A('키시스','kisis',3.5,1.9,2),n=A('레나','rena',2.5,2.95,2);seat(s,{x:.5,z:-2.6});seat(r,{x:-.6,z:-2.6});bed(k,2,{side:1});bed(n,2);f.pose='sit';f.y=.13;f.eyes=0;UI.place('눈에 갇힌 사흘째','산장');await inn(1.6);
+  await stage('lodge','indoorNight',{d:9.6,z:-.2,bgm:'memory'});const s=A('슈린츠','syu',-1.1,-.9,1),r=A('리엘','riel',1,-.8,1),f=A('필스','fils',-3.55,-.6,3),k=A('키시스','kisis',3.5,1.9,2),n=A('레나','rena',2.5,2.95,2);seat(s,{x:.5,z:-2.6});seat(r,{x:-.6,z:-2.6});bed(k,2,{side:1});bed(n,2);f.pose='sit';f.y=.13;bench(f);f.eyes=0;UI.place('눈에 갇힌 사흘째','산장');await inn(1.6);
   await T(`슈린츠|르노 섬에는 눈이 오지 않습니다. 그래서 처음 봤을 때는...\n리엘|......\n슈린츠|왜 그러십니까?\n리엘|그 얘기, 아까 했어요. 저녁 먹기 전에. 점심에도요.\n슈린츠|......그렇습니까.\n리엘|민트는요?\n슈린츠|세 잎 남았습니다. 산을 넘을 때까지 아끼고 있습니다.\n리엘|......`);
   await up(r,.4);await r.go([[2,-.9],[1.7,-1.5],[1,-1.1]],1.4);seat(r,{x:-.6,z:-2.2});sfx('step');await UI.item('리엘이 파란 책을 꺼냈다.');
   await T(`슈린츠|마법서입니까?\n리엘|빈 책이에요. 원래는 당신을 감시한 걸 적으려고 가져온 거지만... 뭐, 종이는 종이니까요.\n리엘|오늘 있었던 일을 말해 봐요. 제가 적을 테니까.\n슈린츠|왜 그런 일을 합니까?\n리엘|같은 얘기를 세 번 듣는 것보단 낫잖아요!\n슈린츠|......눈이 많았습니다.\n리엘|또요.\n슈린츠|키시스 씨가 넘어졌습니다. 다섯 번.\n리엘|여섯 번이에요. 또.\n슈린츠|리엘 씨가... 웃었습니다. 필스 씨가 국을 엎었을 때.\n리엘|...제가요?\n슈린츠|예. 그건 잊고 싶지 않다고 생각했습니다.\n리엘|......`);await W(.6);

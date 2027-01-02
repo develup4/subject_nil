@@ -38,6 +38,7 @@ function rugT(){const W=768,H=540,c=document.createElement('canvas');c.width=W;c
 
 // the door opens on the storm: snow comes in with whoever stands there, and stays on their shoulders until the fire has it
 export function gust(a){if(!G.fine)return;if(a&&a.r.u.uSnow)a.r.u.uSnow.value=1;let t=0;const u=dt=>{t+=dt;const s=a&&G.actors.has(a)&&a.r.u.uSnow;if(t<2.6){const n=Math.min(1,t*3)*Math.max(0,1-Math.max(0,t-1.5)/1.1);for(let i=0;i<5;i++)if(Math.random()<n*dt*60)part({x:rnd(-.9,.9),y:rnd(.1,2.3),z:rnd(4.6,5.4),vx:rnd(-.9,.9),vy:rnd(-.5,.5),vz:rnd(-5.2,-2.2),dr:.9,g:.35,l:rnd(1.2,2.8),s:rnd(.022,.060),r:.72,gg:.84,b:1.05,a:.9,k:2,w:rnd(6),fi:0});if(Math.random()<n*dt*7)part({x:rnd(-.7,.7),y:rnd(.3,1.6),z:5,vz:rnd(-2.6,-1.2),dr:.8,l:2,s:.9,s1:2.4,r:.30,gg:.38,b:.52,a:.16,k:2,fi:1});}if(s)s.value=Math.max(.0,1-Math.max(0,t-4)/38);if(t>45||a&&!s)G.updaters.delete(u);};G.updaters.add(u);light(0,1.7,4.3,0x9db8ff,16,1.8);}
+export const bench=a=>{if(G.fine&&a.r.sp){a.r.sp.seat={lo:[-3.86,0,-1.43],hi:[-3.34,.535,.23],fx:1,fz:0};a.r.sp.fresh=true;}};// Fils' bench, for his coat
 export const LODGE={w:9,h:7,block:[],clamp:[1,.8]};
 export function lodge(g,L,o){
  const night=o.mood!=='indoor',hq=G.fine===2,low=G.quality===0,b=new Pile(),seg=hq?18:low?9:13,st=hq?.34:low?1.2:.6,R=(a,c)=>b.r(a,c);b.s=4711;

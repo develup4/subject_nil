@@ -3,18 +3,18 @@ import {THREE,tween,rnd,to,post,G} from './engine.js';
 import {stuff,coat,trunk,disc,K} from './matter.js';
 const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 const hang=(a,o,x,y,z,ry)=>{o.position.set(x,y,z);o.rotation.y=ry;a.g.parent.add(o);if(!a._props){a._props=[];const rm=a.remove.bind(a);a.remove=()=>{drop(a);rm();};}a._props.push(o);return o;};
-const drop=a=>{for(const o of a._props||[]){o.removeFromParent();o.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.dispose();}});}if(a._props)a._props.length=0;};
+const drop=a=>{if(a.r&&a.r.sp)a.r.sp.seat=null;for(const o of a._props||[]){o.removeFromParent();o.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.dispose();}});}if(a._props)a._props.length=0;};
 const L=(g,c,o={},k,ax)=>{const m=new THREE.Mesh(G.fine&&k!==undefined?coat(g,c,k,ax):g,G.fine&&k!==undefined?stuff(G.fine===2,{side:o.side,key:o.side?'d':''}):new THREE.MeshLambertMaterial({color:c,...o}));m.castShadow=m.receiveShadow=true;return m;};
 const YAW=[0,Math.PI,-Math.PI/2,Math.PI/2];
 // a short log (or a block of stone) under someone; they face `face` ({x,z} or a direction) and their feet are on the ground
 export const SEAT=.02;
 export function seat(a,face,kind='log'){if(face&&face.x!==undefined)a.face(face);else if(face!==undefined)a.dir=face;const y=face&&face.x!==undefined?Math.atan2(face.x-a.x,face.z-a.z):YAW[a.dir];a.aim=undefined;a.yaw=y;a.free=y;a.path=null;drop(a);const g=new THREE.Group();
- if(kind==='log'&&G.fine){const s=rnd(40)|0;g.add(L(trunk(1.06,.205,s,G.fine===2?26:16,.08,{rough:.20,bend:.012}),0x6f5542,{},K.log,0));for(const q of[-1,1]){const e=L(disc(.198,G.fine===2?30:18),0xbf9764,{},K.end,0);e.position.x=q*.526;if(q<0)e.rotation.y=Math.PI;g.add(e);}for(const q of[-.3,.3])for(const z of[-.17,.17]){const e=L(new THREE.BoxGeometry(.13,.08,.08),0x6a4e38,{},K.wood,0);e.position.set(q,-.165,z);g.add(e);}}
+ if(kind==='log'&&G.fine){/* a wide skirt hides a short log entirely */const s=rnd(40)|0,w=a.gown?.50:1.06,q0=w/2-.004;g.add(L(trunk(w,.205,s,G.fine===2?26:16,.08,{rough:.20,bend:.012}),0x6f5542,{},K.log,0));for(const q of[-1,1]){const e=L(disc(.198,G.fine===2?30:18),0xbf9764,{},K.end,0);e.position.x=q*q0;if(q<0)e.rotation.y=Math.PI;g.add(e);}for(const q of[-.3*w,.3*w])for(const z of[-.17,.17]){const e=L(new THREE.BoxGeometry(.13,.08,.08),0x6a4e38,{},K.wood,0);e.position.set(q,-.165,z);g.add(e);}}
  else if(kind==='log'){const b=L(new THREE.CylinderGeometry(.20,.215,1.02,12),0x6e4f39);b.rotation.z=Math.PI/2;g.add(b);for(const s of[-1,1]){const e=L(new THREE.CylinderGeometry(.165,.165,.02,12),0xb8966e);e.rotation.z=Math.PI/2;e.position.x=s*.512;g.add(e);}g.rotation.x=rnd(-.2,.2);}
  else{const b=L(new THREE.BoxGeometry(1.0,.40,.46),0x9a958c);b.position.y=.0;g.add(b);}
- const f=V(Math.sin(y),0,Math.cos(y));hang(a,g,a.x-f.x*.10,.20,a.z-f.z*.10,y);a.pose='low';a.y=SEAT;a.eyes=1;return a;}
+ const f=V(Math.sin(y),0,Math.cos(y));hang(a,g,a.x-f.x*.10,.20,a.z-f.z*.10,y);if(G.fine&&kind==='log'&&a.r.sp){/* clothes fall over the log, not through it */const c=Math.cos(y),s=Math.sin(y);a.r.sp.seat={x:a.x-f.x*.10,y:.20,z:a.z-f.z*.10,ux:c,uz:-s,fx:s,fz:c,r:.235,h:a.gown?.29:.55};a.r.sp.fresh=true;}a.pose='low';a.y=SEAT;a.eyes=1;return a;}
 // back to the feet: a step away from the seat, which stays where it is
-export function up(a,d=.5){const y0=a.y,f=a.yaw,x0=a.x,z0=a.z;a.eyes=1;a.pose='stand';return tween(d,t=>{a.y=y0*(1-t);if(!a.path){a.x=x0+Math.sin(f)*.26*t;a.z=z0+Math.cos(f)*.26*t;}},t=>t*t*(3-2*t));}
+export function up(a,d=.5){const y0=a.y,f=a.yaw,x0=a.x,z0=a.z;a.eyes=1;a.pose='stand';return tween(d,t=>{a.y=y0*(1-t);if(!a.path){a.x=x0+Math.sin(f)*.26*t;a.z=z0+Math.cos(f)*.26*t;}},t=>t*t*(3-2*t)).then(()=>{if(a.r.sp)a.r.sp.seat=null;});}
 // the cloth over a sleeper: a sheet that lies on the bones under it
 const SEG=[['chest','hips',.15],['hips','legL',.15],['hips','legR',.15],['legL','shinL',.115],['legR','shinR',.115],['shinL','footL',.11],['shinR','footR',.11],['footL','footL',.19],['footR','footR',.19],['foreL','handL',.06],['foreR','handR',.06]];
 function cover(a,c,y,from){const B=a.r.B,q=V(),cs=Math.cos(y),sn=Math.sin(y),g0=a.y,loc=n=>{const o=B[n]||a.r.b[n];if(!o)return null;o.getWorldPosition(q);const x=q.x-a.x,z=q.z-a.z;return[x*cs-z*sn,q.y-g0,x*sn+z*cs];};
