@@ -3,6 +3,7 @@ import {gi} from './gi.js';
 import * as THREE from 'three';
 import {G} from './engine.js';
 import {fineMat} from './figure.js';
+import {softU} from './soft.js';
 const lib={},V3=THREE.Vector3,Q4=THREE.Quaternion,SKIN={};
 export const has=k=>!!lib[k];
 const bytes=async(k,on)=>{const e=window.ASSETS&&window.ASSETS[k];if(e){const b=atob(e),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u;}const r=await fetch((window.ABASE||'a/')+k+'.bin?v='+(window.AV||''));if(!r.ok)throw new Error(k+' '+r.status);return new Uint8Array(await r.arrayBuffer());};
@@ -43,8 +44,8 @@ vec3 wbend(vec3 N,vec3 V){vec3 sx=dFdx(V),sy=dFdy(V),a=cross(sy,N),b=cross(N,sx)
 `;
 let L=null,ramp;export function setup(l,r){L=l;ramp=r;}
 function mat(map,u,face){if(G.fine&&G.quality>0)return fineMat(map,u,face,L);const m=new THREE.MeshToonMaterial({map,gradientMap:ramp,side:face?THREE.FrontSide:THREE.DoubleSide,transparent:!!face,alphaTest:face?.03:.45});
- m.onBeforeCompile=s=>{gi(s);Object.assign(s.uniforms,u,{uRim:L.rim,uWear:wearU});s.vertexShader='attribute vec2 aFx;varying float vK;varying vec3 vMP,vRN;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvK=aFx.x;vMP=position;vRN=normal;');
- s.fragmentShader='varying float vK;varying vec3 vMP;uniform vec4 uFlash;uniform vec3 uRim,uGlow,uOwn;uniform float uDis,uFade;'+NZ+'\n'+s.fragmentShader.replace('void main() {',WEAR+'void main() {').replace('#include <map_fragment>','#include <map_fragment>\nwear(diffuseColor.rgb);').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(wF>0.)normal=wbend(normal,-vViewPosition);').replace('#include <opaque_fragment>',`
+ m.onBeforeCompile=s=>{gi(s);Object.assign(s.uniforms,u,{uRim:L.rim,uWear:wearU,uSoft:softU});s.vertexShader='attribute vec2 aFx;varying float vK;varying vec3 vMP,vRN;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvK=aFx.x;vMP=position;vRN=normal;');
+ s.fragmentShader='varying float vK;varying vec3 vMP;uniform vec4 uFlash;uniform vec3 uRim,uGlow,uOwn;uniform float uDis,uFade,uSoft;'+NZ+'\n'+s.fragmentShader.replace('void main() {',WEAR+'void main() {').replace('#include <map_fragment>','#include <map_fragment>\nwear(diffuseColor.rgb);').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(wF>0.)normal=wbend(normal,-vViewPosition);').replace('#include <opaque_fragment>',`
   if(uFade<1.&&h31(vec3(gl_FragCoord.xy,1.))>uFade)discard;
   vec3 nn=normalize(normal),vv=normalize(vViewPosition);float fr=1.-clamp(dot(nn,vv),0.,1.);float skin=step(.5,vK)*step(vK,1.5),hr=step(1.5,vK)*step(vK,2.5),ey=step(2.5,vK);
   vec3 alb=diffuseColor.rgb;float lm=dot(outgoingLight,vec3(.33))/max(dot(alb,vec3(.33)),.02);
@@ -54,6 +55,12 @@ function mat(map,u,face){if(G.fine&&G.quality>0)return fineMat(map,u,face,L);con
   if(wF>0.){vec3 hv=normalize(vv+normalize(vec3(-.35,.75,.55)));float ns=max(dot(nn,hv),0.);outgoingLight+=wF*(wL*pow(ns,22.)*.20*vec3(1.,.9,.8)*lm+wM*(pow(ns,38.)*1.1+pow(ns,7.)*.22)*vec3(1.,.86,.55)*lm);}
   // however near a lamp is, a person stays below the point where the picture burns out and starts to glow. The colour of the light is kept
   {float m=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));if(m>.72)outgoingLight*=(.72+.40*(m-.72)/(m-.72+.55))/m;}
+  /* soft focus: in a scene skin glows and lights what is next to it. Only the light is lifted, never the drawing, so eyes and mouth stay as clear as they were */
+  if(uSoft>0.){vec3 w3=vec3(.3,.59,.11);float y=dot(outgoingLight,w3),ya=max(dot(alb,w3),.04),k=clamp(y/ya,0.,1.4),ln=smoothstep(.10,.55,ya);
+   if(skin>.5)outgoingLight=mix(outgoingLight,alb*mix(vec3(1.17,.95,.88),vec3(1.10,.985,.92),clamp(k,0.,1.))*(1.13+.60*k)*mix(.55,1.,ln),uSoft*.92);
+   else if(ey>.5){vec3 e=max(vec3(0.),mix(vec3(dot(alb,w3)),alb,2.1));outgoingLight=mix(outgoingLight,e*max(k,.60)*.86,uSoft*.94);}
+   else if(vK>1.5)outgoingLight*=1.+uSoft*(.28+.6*smoothstep(.25,.75,y));
+   else outgoingLight=max(vec3(0.),mix(vec3(y),outgoingLight,1.+.16*uSoft))*(1.+uSoft*(.24+.60*smoothstep(.30,.70,y))*(1.-.85*smoothstep(.50,.82,y)));}
   outgoingLight+=uOwn*(gl_FrontFacing?smoothstep(.42,.86,fr):.10)*smoothstep(6.,10.,length(vViewPosition))*(1.-ey); // in a fight, seen from above: one of ours in dark clothes
   outgoingLight+=uGlow*pow(fr,1.6);
   if(uDis>0.){float n=n31(vMP*9.)*.75+vMP.y*.14;if(n<uDis)discard;outgoingLight+=vec3(1.2,1.6,2.4)*smoothstep(uDis+.09,uDis,n)*1.6;}

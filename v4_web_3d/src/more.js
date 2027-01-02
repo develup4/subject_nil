@@ -1,6 +1,6 @@
 // The chapters between the chapters: the first night under one roof, three small graves, the winter of the war, a night of writing alone and the
 // hill before the capital. Outline: documents/scenario/synopsis_2026.md
-import {THREE,G,Actor,cam,post,to,part,burst,light,rnd,scene as scene3} from './engine.js';import {map} from './world.js';
+import {THREE,G,Actor,cam,view,post,to,part,burst,light,rnd,scene as scene3} from './engine.js';import {map} from './world.js';
 import {UI} from './ui.js';import {lines} from './memory.js';import {sfx,playBgm} from './audio.js';import {battle} from './battle.js';
 import {seat,bed,up,wake,dim,piggy} from './rest.js';import {cup,notice} from './cup.js';
 import {A,C,T,W,emo,flashW,unflash,stage,clear,out,away,engage,inn,look,cine} from './scenario.js';
@@ -50,7 +50,7 @@ async function graves(){
   const st=await fight({map:'three',mood:'dusk',lv:11,title:'묘비를 지켜라',pick:{alt:'rena',must:['filsA','syu']},goal:'묘비가 부서지지 않게 막으세요',stones:[[3,3],[7,2],[11,3]],allies:[['filsA',7,5],['syu',4,5],['riel',9,6],['kisisA',10,5]],waves:[[['thug',0,4],['thug',13,4],['thug',7,8]],[['thug',0,3],['mage',13,3],['stab',13,5],['thug',1,6]],[['shield',0,4],['thug',13,4],['thug',6,8],['thug',9,8],['mage',1,7]]]});const all=!st||st.stones===undefined||st.stones>2;
   await stage('three','dusk',{d:11,x:0,z:1.4});playBgm('sad');const F=A('필스','fils',-2,1,1),S=A('슈린츠','syu',-.2,1.8,1),V=A('여자','woman1',2.2,1.2,2),K=A('키시스','kisis',3.8,2.2,2),R=A('리엘','riel',-4,2.2,3),N=A('레나','rena',5,1.6,2);F.pose='kneel';await inn(1.4);
   await T(all?`필스|......하나, 둘, 셋. 다 있군.\n필스|다 있어.\n키시스|아저씨, 손에서 피 나.\n필스|괜찮다. 이건 금방 낫는 거야.`:`필스|......쓰러진 건 다시 세우면 된다.\n필스|이름은 우리가 들었으니까. 어디에 누가 있었는지 안다.\n키시스|......같이 세우자. 하나 둘 셋 하면 들어.\n레나|저도요!`);
-  await T(`여자@woman1|저기.\n여자@woman1|왜 다치면서까지 지켜 주셨어요? 아는 아이들도 아닌데.\n필스|......아빠라서.\n여자@woman1|아.\n여자@woman1|그럼, 알 것 같기도 해요.`);await W(.6);await UI.item('묘비에 세 이름을 새로 새겼다.');[S,K,R,N].forEach(o=>o.go([[o.x+9,3]],1.6));await W(1);await F.go([[2,2.8],[9.4,3]],1.7);V.pose='stand';V.dir=3;look(2.4,1.2,6,2.4);await W(1);
+  await T(`여자@woman1|저기.\n여자@woman1|왜 다치면서까지 지켜 주셨어요? 아는 아이들도 아닌데.\n필스|......아빠라서.\n여자@woman1|아.\n여자@woman1|그럼, 알 것 같기도 해요.`);await W(.6);await UI.item('묘비에 세 이름을 새로 새겼다.');[S,K,R,N].forEach(o=>o.go([[o.x+9,3]],1.6));await W(1);await F.go([[2,2.8],[9.4,3]],1.7);V.pose='stand';V.dir=3;look(view.portrait?2.3:2.4,1.2,view.portrait?4.1:6,2.4);await W(1);
   await T(`${all?'*리엘|돌아보니 여자가 길 끝까지 나와 서 있었다. 손을 흔들지는 않았다. 그냥, 끝까지 보고 있었다.\n':''}여자@woman1|한스.\n여자@woman1|미나.\n여자@woman1|......토비.`);await W(1.2);await end();}
 // the last of a candle on a flat stone. It burns lower while they talk, and its light is the one they write by
 function candle(x,z){const g=new THREE.Group(),L=(q,c)=>{const m=new THREE.Mesh(q,new THREE.MeshLambertMaterial({color:c}));m.castShadow=m.receiveShadow=true;g.add(m);return m;},st=L(new THREE.CylinderGeometry(.17,.20,.16,7),0x7a7674);st.position.y=.08;const pan=L(new THREE.CylinderGeometry(.085,.07,.022,14),0xb88a4a);pan.position.y=.172;const wax=L(new THREE.CylinderGeometry(.036,.044,1,12),0xf2ead8),fl=new THREE.Mesh(new THREE.ConeGeometry(.026,.105,8),new THREE.MeshBasicMaterial({color:new THREE.Color(3.6,2.1,.8)}));g.add(fl);g.position.set(x,0,z);scene3.add(g);

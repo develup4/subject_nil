@@ -104,6 +104,7 @@ def mael():
     garment(c,p,paint,1024,sh=np.array([.45,.45,.62]));pants(c,'#24242c',cut=.43);boots(c,'#202026',.48,'#34343f','#a02638')
     coat(c,1.085,.24,(.130,.114),(.33,.31),'#34343f','#a02638',.24,K=11,Rw=4,n=12,tw=.022,H=768,pat='key');belt(c,1.075,.132,.116,.055,'#5e1f2c','#c0c8d8',.01);pauldron(c,'L','#7d889e','#c0c8d8',1.12)
     y=c.y('neck');mantle(c,(y+.075,y+.06,y+.02,y-.02,y-.05),((.088,.086),(.092,.090),(.082,.082),(.105,.098),(.140,.112)),'#34343f','#a02638',n=5,tw=.14);export(c,1.02)
+# his hair was dyed black afterwards: python3 char/hair.py father 62 58 64, and scholar 50 48 58
 def father():
     c=C('father','m',1536);D=hx('#404860')
     face(c,('#142848','#4a72ac','#bcdcff'),'#1c2640','#edcdb4',browk=1.45,browt=-.03,def_=jaw(.07),paint=lambda r,P,N:facehair(r,P,N,'#3a4056',.26))

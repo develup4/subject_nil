@@ -2,7 +2,7 @@ import {G,wait,project,clamp,setQuality,view} from './engine.js';
 import {sfx,vol,setVol,initAudio} from './audio.js';
 import * as BT from './battle.js';
 import {FACE} from './faces.js';
-export const CC={syu:'72,150,255',riel:'255,84,122',fils:'255,146,56',kisis:'186,104,255',rena:'255,212,110',claude:'86,224,128',park:'56,210,214',mael:'214,70,92',roman:'244,186,72',shmar:'120,160,255',scholar:'150,190,255'};
+export const CC={syu:'72,150,255',riel:'255,84,122',fils:'255,146,56',kisis:'186,104,255',rena:'255,212,110',claude:'86,224,128',park:'56,210,214',mael:'214,70,92',roman:'244,186,72',shmar:'120,160,255',scholar:'150,190,255',man1:'112,206,160',woman1:'236,112,150',man2:'240,202,92'};
 export const $=s=>document.querySelector(s);
 // qv marks which default a saved quality was chosen against; an older saved default is not a choice
 export const opt=Object.assign({diff:'normal',auto:true,q:3,m:.55,s:.8,fast:false,big:false,soft:false},(()=>{try{const o=JSON.parse(localStorage.getItem('snw_opt')||'{}');if(!o.qv&&o.q===1||o.qv!==2&&o.q===2)delete o.q;if(!o.av)delete o.auto;return o;}catch(e){return{};}})(),{qv:2,av:1});
