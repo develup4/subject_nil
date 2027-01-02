@@ -12,7 +12,7 @@ export const nU={nT:{value:noise3}},tM={value:0};
 // n3(p,l): value noise, one fetch, already smoothed by distance when l (the level) is given
 export const N3=`uniform highp sampler3D nT;float n3l(vec3 p,float l){vec3 i=floor(p),f=p-i;f=f*f*(3.-2.*f);return textureLod(nT,(i+f+.5)/64.,l).r;}float n3(vec3 p){return n3l(p,0.);}\n`;
 // kinds
-export const K={plain:0,wood:1,stone:2,clay:3,log:4,wool:5,fur:6,iron:7,snow:8,floor:9,end:10,leather:11,dressed:12};
+export const K={plain:0,stone:2,clay:3,log:4,wool:5,fur:6,iron:7,snow:8,floor:9,end:10,leather:11,dressed:12,wood:1,far:13};
 const SURF=`varying vec4 vL;varying vec3 vMW;float mR=.85,mM=0.,mG=0.,mFw;
 float q3(vec3 p,float f){return n3l(p,max(0.,log2(f*mFw*2.6+1e-6)));}
 float wv(float x,float f){return (sin(x*f)*.5)*smoothstep(1.6,.5,mFw*f);}
@@ -28,6 +28,7 @@ float mH(vec3 p,int k){
  if(k==7){return q3(p*46.,46.)*.0022+q3(p*12.,12.)*.003;}
  if(k==8){return q3(p*9.,9.)*.012+q3(p*31.,31.)*.0022;}
  if(k==11){return q3(p*120.,120.)*.0010+q3(p*30.,30.)*.0026;}
+ if(k==13){return q3(p*1.7,1.7)*.16+q3(p*5.,5.)*.07;}
  if(k==12){return q3(p*9.,9.)*.0050+q3(p*40.,40.)*.0016+q3(p*130.,130.)*.0006;}
  return q3(p*24.,24.)*.0024+q3(p*90.,90.)*.0006;}
 void matter(inout vec3 c){int k=int(vL.w+.5);vec3 p=vL.xyz;vec3 fw=max(abs(dFdx(p)),abs(dFdy(p)));mFw=max(fw.x*(k==1||k==9||k==4?.15:1.),max(fw.y,fw.z));
@@ -41,6 +42,7 @@ void matter(inout vec3 c){int k=int(vL.w+.5);vec3 p=vL.xyz;vec3 fw=max(abs(dFdx(
  else if(k==6){vec2 h=mFur(p);c*=.34+.66*h.x+.56*h.y;c*=.8+.4*q3(p*3.,3.);mR=.95;}
  else if(k==7){float a=q3(p*16.,16.),b=q3(p*60.,60.);c*=.66+.5*a;c=mix(c,vec3(.20,.085,.035),smoothstep(.62,.85,a*.6+b*.4)*.55);mR=.42+.3*b;mM=.55;}
  else if(k==8){float a=q3(p*6.,6.);c*=.88+.2*a+.05*step(.80,q3(p*210.,210.));mR=.75;}
+ else if(k==13){/* a wooded slope seen from far off */float a=q3(p*.42,.42),b=q3(p*1.9,1.9),d=q3(p*5.7,5.7);c*=.52+.42*a+.40*b+.30*d;c=mix(c,c*vec3(1.22,1.06,.66),smoothstep(.45,.8,q3(p*.23+4.,.23))*.5);mR=1.;}
  else if(k==12){/* stone that was cut and rubbed smooth */float a=q3(p*2.1,2.1),b=q3(p*11.,11.),d=q3(p*64.,64.);vec3 w=p*1.3+q3(p*2.7+3.,2.7)*1.4;float vn=smoothstep(.030,.0,abs(q3(w,1.5)-.5));c*=.80+.20*a+.14*b+.10*d;c=mix(c,c*vec3(.80,.82,.88),vn*.30);c=mix(c,c*vec3(.94,.88,.76),smoothstep(.55,.85,q3(p*1.1+7.,1.1))*.5);mR=.62+.16*b;}
  else if(k==11){float a=q3(p*22.,22.),b=q3(p*120.,120.);c*=.66+.34*a+.30*b;mR=.52+.2*b;}
  else{float a=q3(p*7.,7.),b=q3(p*60.,60.);c*=.80+.24*a+.14*b;mR=.72;}}

@@ -52,7 +52,7 @@ void frost(inout vec3 c,vec3 n,mat4 vm){if(uSnow<=0.||vK>2.5)return;float u=dot(
 `;
 export function fineMat(map,u,face,L){const m=new THREE.MeshToonMaterial({map,side:face?THREE.FrontSide:THREE.DoubleSide,transparent:!!face,alphaTest:face?.03:.45});
  m.onBeforeCompile=s=>{gi(s);Object.assign(s.uniforms,u,nU,{uRim:L.rim,uRoom:roomU});s.vertexShader='attribute vec2 aFx;varying float vK;varying vec3 vMP,vRN;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvK=aFx.x;vMP=position;vRN=normal;');
- s.fragmentShader=PARS+s.fragmentShader.replace('#include <lights_toon_pars_fragment>',LIGHT).replace('void main() {','uniform vec4 uFlash;uniform vec3 uRim,uGlow,uOwn;uniform float uDis,uFade;'+N3+WEAR+'void main() {').replace('#include <map_fragment>','#include <map_fragment>\nwear(diffuseColor.rgb);').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(wF>0.)normal=wbend(normal,-vViewPosition);frost(diffuseColor.rgb,normal,viewMatrix);if(vK>1.5&&vK<2.5){vec3 t=vT(-vViewPosition,vMP.y),y=viewMatrix[1].xyz;gT=normalize(t*900.+(y-normal*dot(y,normal))*.15);}').replace('#include <opaque_fragment>',`
+ s.fragmentShader=PARS+s.fragmentShader.replace('#include <lights_toon_pars_fragment>',LIGHT).replace('void main() {','uniform vec4 uFlash;uniform vec3 uRim,uGlow,uOwn;uniform float uDis,uFade;'+N3+WEAR+'void main() {').replace('#include <map_fragment>','#include <map_fragment>\nwear(diffuseColor.rgb);').replace('#include <normal_fragment_maps>','#include <normal_fragment_maps>\nif(wF>0.)normal=wbend(normal,-vViewPosition);frost(diffuseColor.rgb,normal,viewMatrix);if(vK>1.5&&vK<2.5){vec3 t=vT(-vViewPosition,vMP.y),y=viewMatrix[1].xyz;t=t*900.+(y-normal*dot(y,normal))*.15;float tl=length(t);gT=tl>1e-4&&tl<1e6?t/tl:y;}').replace('#include <opaque_fragment>',`
   if(uFade<1.&&fract(sin(dot(gl_FragCoord.xy,vec2(12.9,78.2)))*43758.5)>uFade)discard;
   vec3 nn=normalize(normal),vv=normalize(vViewPosition);float fr=1.-clamp(dot(nn,vv),0.,1.),skin=step(.5,vK)*step(vK,1.5),ey=step(2.5,vK);vec3 alb=diffuseColor.rgb;
   /* firelight would turn a fair face to brick: skin keeps part of its own colour */if(skin>.5){float y=dot(outgoingLight,vec3(.3,.59,.11)),ya=max(dot(alb,vec3(.3,.59,.11)),.05);float k=clamp(y/ya,0.,1.);outgoingLight=mix(outgoingLight,alb*(y/ya)*mix(vec3(1.13,.93,.86),vec3(1.02,1.,.97),smoothstep(.18,.62,k)),.50)*1.10;}
@@ -63,5 +63,6 @@ export function fineMat(map,u,face,L){const m=new THREE.MeshToonMaterial({map,si
   {float m=max(outgoingLight.r,max(outgoingLight.g,outgoingLight.b));if(m>.66)outgoingLight*=(.66+.50*(m-.66)/(m-.66+.60))/m;}
   outgoingLight+=uGlow*pow(fr,1.6);
   if(uDis>0.){float n=n3(vMP*9.)*.75+vMP.y*.14;if(n<uDis)discard;outgoingLight+=vec3(1.2,1.6,2.4)*smoothstep(uDis+.09,uDis,n)*1.6;}
+  /* a strand seen end on has no direction: never let that reach the picture */if(!(dot(outgoingLight,vec3(1.))<900.))outgoingLight=alb*.4;
   outgoingLight=mix(outgoingLight,uFlash.rgb,uFlash.a);
   #include <opaque_fragment>`);};m.customProgramCacheKey=()=>'fg'+(face?1:0);return m;}
