@@ -27,6 +27,7 @@
 | title | Sadness Theme | Team 1 | C++ 리메이크 타이틀 |
 | boss | The Goddess of Victory | Blood Moon (Ins. Mine) | |
 | resolve | Defiance Rhapsody | Blood Moon (Ins. Mine) | |
+| agony | Endless agony | blitz (Team 3) | |
 | win, over | Symphony of Victory, Eternar Life | Blood Moon (Ins. Mine) | |
 | sad | The Sadness | Leidian (Ins. Mine) | |
 | fair | Songs from Flourish Town | Leidian (Ins. Mine) | |
