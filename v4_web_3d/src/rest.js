@@ -16,9 +16,14 @@ export function up(a,d=.5){const y0=a.y,f=a.yaw,x0=a.x,z0=a.z;a.eyes=1;a.pose='s
 // the cloth over a sleeper: a sheet that lies on the bones under it
 const SEG=[['chest','hips',.15],['hips','legL',.15],['hips','legR',.15],['legL','shinL',.115],['legR','shinR',.115],['shinL','footL',.11],['shinR','footR',.11],['footL','footL',.19],['footR','footR',.19],['foreL','handL',.06],['foreR','handR',.06]];
 function cover(a,c,y,from){const B=a.r.B,q=V(),cs=Math.cos(y),sn=Math.sin(y),g0=a.y,loc=n=>{const o=B[n]||a.r.b[n];if(!o)return null;o.getWorldPosition(q);const x=q.x-a.x,z=q.z-a.z;return[x*cs-z*sn,q.y-g0,x*sn+z*cs];};
- const S=[];for(const[n,m,r]of SEG){const p=loc(n),t=loc(m);if(p&&t)S.push([p,t,r*a.scale+.035]);}const toe=Math.max(...['footL','footR'].map(n=>(loc(n)||[0,0,.8])[2]))+.20,top=(loc('chest')||[0,0,-.35])[2]+from;
- const nx=20,nz=26,W=.56,g=new THREE.PlaneGeometry(1,1,nx,nz),P=g.attributes.position,se=rnd(9);
+ const S=[];for(const[n,m,r]of SEG){const p=loc(n),t=loc(m);if(p&&t)S.push([p,t,r*a.scale+.035,n]);}for(const q of['L','R']){const f=loc('fore'+q),h=loc('hand'+q);if(f&&h)S.push([h,h.map((v,i)=>v+(v-f[i])*.85),.175*a.scale+.05,'hand'+q]);} // the fingers go on past the wrist
+ const toe=Math.max(...['footL','footR'].map(n=>(loc(n)||[0,0,.8])[2]))+.28,top=(loc('chest')||[0,0,-.35])[2]+from;
+ for(let i=S.length;i--;)if(S[i][3].startsWith('hand')&&S[i][0][2]<top+.2)S.splice(i,1);
+ // the body itself as it lies: where a cuff or a fingertip stands higher than the bones say, the sheet goes over it
+ const body=[],sk=a.r.mesh;if(sk&&sk.isSkinnedMesh){a.g.updateMatrixWorld(true);sk.skeleton.bones.forEach(o=>o.updateWorldMatrix(true,false));const n=sk.geometry.attributes.position.count,v=V();for(let i=0;i<n;i+=3){sk.getVertexPosition(i,v).applyMatrix4(sk.matrixWorld);const x=v.x-a.x,z=v.z-a.z,s=x*sn+z*cs;if(s>top-.03&&s<toe)body.push([x*cs-z*sn,v.y-g0,s]);}}
+ const nx=34,nz=46,W=.56,g=new THREE.PlaneGeometry(1,1,nx,nz),P=g.attributes.position,se=rnd(9);
  for(let i=0;i<P.count;i++){const u=P.getX(i)*2*W,k=P.getY(i)+.5,s=top+(toe-top)*k;let h=.02;for(const[p,t,r]of S){const dx=t[0]-p[0],dz=t[2]-p[2],l=dx*dx+dz*dz||1e-6,w=Math.max(0,Math.min(1,((u-p[0])*dx+(s-p[2])*dz)/l)),d=Math.hypot(u-p[0]-dx*w,s-p[2]-dz*w),yc=p[1]+(t[1]-p[1])*w;h=Math.max(h,d<r?yc+Math.sqrt(r*r-d*d)*.55+r*.45:yc+r*.45-(d-r)*1.9);}
+  {let t=0;const X=u*(1+.04*Math.sin(s*9+se));for(const q of body)if(q[1]>t&&q[1]<h+.16&&Math.abs(q[0]-X)<.045&&Math.abs(q[2]-s)<.05)t=q[1];h=Math.max(h,t+.022);}
   h+=(.010*Math.sin(s*15+u*9+se)+.008*Math.sin(u*23+s*5+se*2))*(h>.05?1:.4)+.012;P.setXYZ(i,u*(1+.04*Math.sin(s*9+se)),h,s);}
  g.computeVertexNormals();const m=L(g,c,{side:THREE.DoubleSide});m.castShadow=false;return m;}
 // what they carry lies next to them
@@ -30,7 +35,7 @@ export function bed(a,dir=a.dir,o={}){drop(a);a.path=null;a.gz=null;a.aim=undefi
  if(o.cover!==0)a.quilt=hang(a,cover(a,c,y,o.from??.10),a.x,a.y,a.z,y);return a;}
 const risen=a=>{a.eyes=1;a.sleep=undefined;a.lean=0;if(a.r.sp)a.r.sp.wrap=false;if(a.hid){a.hid.forEach(q=>q.visible=true);a.hid=null;for(const o of(a._props||[]).slice())if(o.userData.kit){o.removeFromParent();a._props.splice(a._props.indexOf(o),1);}}};
 // woken: the blanket slides off, and the sleeper comes up to sit
-export async function wake(a,d=.55,pose){if(a.quilt){const q=a.quilt;a.quilt=null;tween(d,t=>{q.scale.y=1-.9*t;q.scale.z=1-.45*t;const y=a.yaw;q.position.x=a.x+Math.sin(y)*.34*t;q.position.z=a.z+Math.cos(y)*.34*t;});}
+export async function wake(a,d=.55,pose){if(a.quilt){const q=a.quilt;a.quilt=null;const f=a.gown?1.02:.34,z=a.gown?.66:.45;tween(d,t=>{q.scale.y=1-.9*t;q.scale.z=1-z*t;const y=a.yaw;q.position.x=a.x+Math.sin(y)*f*t;q.position.z=a.z+Math.cos(y)*f*t;});}
  risen(a);a.pose=pose||(a.gown?'down':'rest');const y=a.y;if(!pose)await tween(d,t=>{a.y=y*(1-t);});}
 
 // pull the blanket up over the chest
