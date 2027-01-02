@@ -2,7 +2,7 @@
 // The pictures are now small scenes played live by the 3D cast.
 import {G,cam,post,to,hold,clearFx} from './engine.js';import {opt,el,$} from './ui.js';import {playBgm,nowPlaying} from './audio.js';
 import {A,stage,clear,KEYS} from './scenario.js';import {OLD,DOTS,FIN,GUEST} from './dots.js';
-const K='Kim, Seong-Hoo',Y='Yu, Hwan-Guk';
+const K='Kim, Seong-Hoo',Y='Yu, Hwan-Guk',L='Lee, Byeong-Un'; // L drew Shurintz and the ghost on paper before there were dots
 const shot=(a,b,t=9)=>{if(innerHeight>innerWidth){a={...a,dist:a.dist*2};b=b.dist?{...b,dist:b.dist*2}:b;}hold(cam,...KEYS);Object.assign(cam,{fov:30,raw:1,...a});to(cam,b,t,k=>k);post.ap=.15;post.focus=null;};
 const people=(l)=>l.map(([k,x,z,d],i)=>A('c'+i,k,x,z,d));
 const SC={
@@ -13,7 +13,7 @@ const SC={
 const CAST=[['슈린츠','syu'],['리엘','riel'],['클로드','claude'],['키시스','kisis'],['필스','fils'],['레나 프리아스','rena'],['슈마르트 카르반','shmar'],['파크','park'],['마엘','mael'],['로만 필립','roman'],['트레일','trail'],['벤','ben'],['류미','ryumi'],['아버지','father'],['어린 슈린츠','kid']];
 const PAGES=[
  {t:'STAFF',s:'market',l:[['Programmers'],['Battle Programmer',K],['Designers'],['Scenario Writer',Y],['Battle Designer',Y]]},
- {t:'STAFF',s:'snow',l:[['Artists'],['Character Dot',K],['Interface Artist',K],['Creation'],['Event Creation',Y],['Background Creation',Y]]},
+ {t:'STAFF',s:'snow',l:[['Artists'],['Concept Artist',L],['Character Dot',K],['Interface Artist',K],['Creation'],['Event Creation',Y],['Background Creation',Y]]},
  {t:'STAFF',s:'mint',l:[['Production'],['Lead Programmer',K],['Lead Designer',Y],['Developed by'],['*','팀 유통기한']]}];
 export async function credits(from){
   playBgm(null);const cv=$('#c'),o=el('div');o.id='credit';const win=el('div','win'),pg=el('div','pg'),veil=el('div','veil');o.append(win,pg,veil);$('#ui').append(o);let go=null,out=false;o.onclick=e=>{e.stopPropagation();go&&go();};
